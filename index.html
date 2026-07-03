@@ -943,6 +943,100 @@ function shade(pathD,ang,gap,col,sw,op){ /* pathD 内的区域打排线 */
 function xshade(pathD,ang,gap,col,sw,op){ /* 交叉排线 = 更深的阴影 */
  return shade(pathD,ang,gap,col,sw,op)+shade(pathD,ang+70,gap*1.3,col,sw,(op||0.5)*0.7);
 }
+/* === Tier A 手绘铜版肖像(86x84 胸像:肩线 y≈66,下巴 y≈52,头顶含帽 y≈8) === */
+PORTRAITS.tommy=function(){
+ var INK='#2b2015',SKIN='#c9a878';
+ return ''
+  /* 大衣双肩+高领 */
+  +'<path d="M12 84 L15 64 Q24 54 34 52 L52 52 Q62 54 71 64 L74 84 Z" fill="#241c12"/>'
+  +'<path d="M34 52 L43 64 L52 52 L48 50 L38 50 Z" fill="#15100a"/>'
+  +shade("M12 84 L15 64 Q24 54 34 52 L52 52 Q62 54 71 64 L74 84 Z",18,2.2,"#0d0a06",0.6,0.5)
+  /* 颈 */
+  +'<rect x="38" y="44" width="10" height="10" fill="'+SKIN+'"/>'
+  +shade("M38 44 H48 V54 H38 Z",100,1.8,"#7a5a34",0.5,0.55)
+  /* 脸:窄长,高颧 */
+  +'<path d="M32 20 Q30 34 33 42 Q36 50 43 50 Q50 50 53 42 Q56 34 54 20 Z" fill="'+SKIN+'"/>'
+  /* 左侧面颊:窄月牙沿轮廓,单向排线 */
+  +shade("M32 20 Q30 34 33 42 Q35 47 39 49 Q36 42 35.5 34 Q35 26 36 20 Z",68,1.4,"#6e4e2c",0.5,0.55)
+  +shade("M45 35 Q50 34 53 36 L52.5 40 Q49 41.5 45 40 Z",20,1.4,"#6e4e2c",0.45,0.4)
+  /* 锐利眼:平直上睑 */
+  +'<path d="M35 31 L41 30.4 L41 32.4 L35 32.6 Z" fill="'+INK+'"/><path d="M46 30.4 L52 31 L52 32.6 L46 32.4 Z" fill="'+INK+'"/>'
+  +'<circle cx="38.5" cy="31.6" r="1.1" fill="#120c06"/><circle cx="48.6" cy="31.6" r="1.1" fill="#120c06"/>'
+  +'<path d="M34.5 28.6 L41.5 27.8 L41.5 29 L34.5 29.6 Z" fill="#3a2a16"/><path d="M45.5 27.8 L52.5 28.6 L52.5 29.6 L45.5 29 Z" fill="#3a2a16"/>'
+  /* 鼻+薄唇 */
+  +'<path d="M43 32 L42 40.5 L45 40.5 Z" fill="none" stroke="#6e4e2c" stroke-width="0.8"/>'
+  +'<path d="M39.5 44.5 L47.5 44.5 L47 46 L40 46 Z" fill="#7a4e34"/>'
+  /* 叼烟 */
+  +'<rect x="47" y="44.6" width="12" height="1.6" fill="#e8dcc2"/><rect x="58" y="44.4" width="2" height="2" fill="#d2702f"/>'
+  /* 平顶帽:低冠前倾,前檐短小(peaky 制式) */
+  +'<path d="M29 24 Q28 14 40 11 Q54 9 57 17 L58 23 Q44 19 29 24 Z" fill="'+INK+'"/>'
+  +'<path d="M29 24 Q44 19 58 23 L60 26.5 Q44 23 31 27 Z" fill="#1a130c"/>'
+  +shade("M29 24 Q28 14 40 11 Q54 9 57 17 L58 23 Q44 19 29 24 Z",10,1.6,"#0d0a06",0.5,0.6)
+  /* 刘海:从帽檐斜压左额 */
+  +'<path d="M32 26.5 L42 24.5 L36 30.5 L32 28.5 Z" fill="#241a0e"/>';
+};
+PORTRAITS.polly=function(){
+ var INK='#2b2015',SKIN='#c9a878',HAIR='#241a10';
+ return ''
+  /* 高领连衣+胸针 */
+  +'<path d="M12 84 L16 64 Q26 53 36 51 L50 51 Q60 53 70 64 L74 84 Z" fill="#2a1a1e"/>'
+  +shade("M12 84 L16 64 Q26 53 36 51 L50 51 Q60 53 70 64 L74 84 Z",24,2.1,"#120a0c",0.55,0.5)
+  +'<path d="M36 51 L43 62 L50 51 L46 49 L40 49 Z" fill="#17100a"/>'
+  +'<circle cx="43" cy="66" r="3.2" fill="#b8912e"/><circle cx="43" cy="66" r="1.4" fill="#e8cc7a"/>'
+  /* 颈 */
+  +'<rect x="38.5" y="43" width="9" height="10" fill="'+SKIN+'"/>'
+  +shade("M38.5 43 H47.5 V53 H38.5 Z",100,1.8,"#7a5a34",0.5,0.5)
+  /* 脸:微侧,颧线清晰 */
+  +'<path d="M33 19 Q31 33 34 41 Q37 49 44 49 Q51 48 53.5 40 Q56 32 54 19 Z" fill="'+SKIN+'"/>'
+  +shade("M33 19 Q31 33 34 41 Q36 46 40 48 Q37 41 36.5 33 Q36 25 37 19 Z",75,1.4,"#6e4e2c",0.5,0.5)
+  /* 挑眉侧视:一高一低 */
+  +'<path d="M35 27.5 L41 26.4 L41 27.6 L35 28.6 Z" fill="#3a2a16"/>'
+  +'<path d="M46 27.8 L52 28.8 L52 30 L46 29 Z" fill="#3a2a16"/>'
+  +'<path d="M35.5 30.5 L41 30 L41 32 L35.5 32.2 Z" fill="'+INK+'"/><path d="M46 30.6 L51.5 31.2 L51.5 32.8 L46 32.4 Z" fill="'+INK+'"/>'
+  +'<circle cx="39.4" cy="31.2" r="1.05" fill="#120c06"/><circle cx="49.6" cy="31.8" r="1.05" fill="#120c06"/>'
+  /* 鼻+丰唇 */
+  +'<path d="M44 31 L43 39.5 L46 39.5 Z" fill="none" stroke="#6e4e2c" stroke-width="0.8"/>'
+  +'<path d="M39.5 43.2 Q43.5 41.8 47.5 43.2 Q43.5 45.6 39.5 43.2 Z" fill="#8a3a2e"/>'
+  /* 盘发:高髻+两鬓收拢 */
+  +'<path d="M31 22 Q29 10 43 8.5 Q57 10 55 22 L52 18 Q43 13 34 18 Z" fill="'+HAIR+'"/>'
+  +'<path d="M31 22 L34 18 Q33 26 34.5 32 L31.5 30 Z" fill="'+HAIR+'"/>'
+  +'<path d="M55 22 L52 18 Q53 26 51.5 32 L54.5 30 Z" fill="'+HAIR+'"/>'
+  +'<ellipse cx="43" cy="9.5" rx="6.5" ry="4" fill="'+HAIR+'"/>'
+  +shade("M31 22 Q29 10 43 8.5 Q57 10 55 22 L52 18 Q43 13 34 18 Z",160,1.5,"#0d0a06",0.45,0.55)
+  /* 垂坠耳环 */
+  +'<circle cx="33.5" cy="36" r="1" fill="#c9a44a"/><ellipse cx="33.5" cy="39.5" rx="1.5" ry="2.4" fill="#e0bc5c"/>'
+  +'<circle cx="52.5" cy="36" r="1" fill="#c9a44a"/><ellipse cx="52.5" cy="39.5" rx="1.5" ry="2.4" fill="#e0bc5c"/>';
+};
+PORTRAITS.alfie=function(){
+ var INK='#2b2015',SKIN='#c9a878',BEARD='#3a2c1a';
+ return ''
+  /* 敞领外套 */
+  +'<path d="M10 84 L14 64 Q24 54 34 52 L52 52 Q62 54 72 64 L76 84 Z" fill="#2c241a"/>'
+  +shade("M10 84 L14 64 Q24 54 34 52 L52 52 Q62 54 72 64 L76 84 Z",12,2.3,"#141008",0.55,0.5)
+  +'<path d="M34 52 L40 60 L36 66 L30 56 Z" fill="#1a140c"/><path d="M52 52 L46 60 L50 66 L56 56 Z" fill="#1a140c"/>'
+  /* 脸上半部(下半被胡子盖) */
+  +'<path d="M31 20 Q29 32 32 38 L54 38 Q57 32 55 20 Z" fill="'+SKIN+'"/>'
+  +xshade("M31 20 Q29 32 32 38 L40 38 L39 20 Z",78,1.7,"#6e4e2c",0.5,0.45)
+  /* 眯眼+下弯浓眉(眉眼分离) */
+  +'<path d="M35 30.5 Q37.5 29.8 40.5 30.5 L40.5 31.6 Q37.5 31 35 31.6 Z" fill="'+INK+'"/>'
+  +'<path d="M45.5 30.5 Q48.5 29.8 51 30.5 L51 31.6 Q48.5 31 45.5 31.6 Z" fill="'+INK+'"/>'
+  +'<path d="M33 26 Q37.5 24 42 25.6 L42 27.4 Q37.5 25.9 33 27.8 Z" fill="#2e2010"/>'
+  +'<path d="M44 25.6 Q48.5 24 53 26 L53 27.8 Q48.5 25.9 44 27.4 Z" fill="#2e2010"/>'
+  /* 鼻 */
+  +'<path d="M43 30 L41.5 37 L45.5 37 Z" fill="none" stroke="#6e4e2c" stroke-width="0.9"/>'
+  /* 落腮大胡:盖下半脸,密排线做毛发 */
+  +'<path d="M30 34 Q29 46 33 54 Q38 61 43 61 Q48 61 53 54 Q57 46 56 34 Q50 40 43 40 Q36 40 30 34 Z" fill="'+BEARD+'"/>'
+  +shade("M30 34 Q29 46 33 54 Q38 61 43 61 Q48 61 53 54 Q57 46 56 34 Q50 40 43 40 Q36 40 30 34 Z",85,1.3,"#170f06",0.5,0.6)
+  +shade("M30 34 Q29 46 33 54 Q38 61 43 61 Q48 61 53 54 Q57 46 56 34 Q50 40 43 40 Q36 40 30 34 Z",95,2.6,"#5a4426",0.45,0.4)
+  /* 上唇髭 */
+  +'<path d="M36 38.5 Q43 36 50 38.5 L50 41.5 Q43 39.5 36 41.5 Z" fill="'+BEARD+'"/>'
+  /* 宽檐圆帽:厚檐微垂 */
+  +'<path d="M29 19 Q30 9 43 8 Q56 9 57 19 Z" fill="'+INK+'"/>'
+  +'<path d="M19 21 Q43 15 67 21 L67 23 Q66 26 62 25.5 Q43 21.5 24 25.5 Q20 26 19 23 Z" fill="#19140f"/>'
+  +shade("M29 19 Q30 9 43 8 Q56 9 57 19 Z",6,1.8,"#0d0a06",0.5,0.6)
+  /* 鬓发从帽下露出 */
+  +'<path d="M30 24 L33 24 L32 32 L29.5 30 Z" fill="'+BEARD+'"/><path d="M53 24 L56 24 L56.5 30 L54 32 Z" fill="'+BEARD+'"/>';
+};
 function pinsForThread(thId){
  var m={}; if(thId==="all"){BOARD_PINS.forEach(function(p){m[p.id]=1;});return m;}
  var th=THREADS.filter(function(x){return x.id===thId;})[0];
