@@ -256,6 +256,15 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
  62%{transform:rotate(-7deg) scale(.92)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
 @keyframes inksplat{to{opacity:.5}}
 @media (prefers-reduced-motion: reduce){.verdict .stamp{animation:none;opacity:1;transform:rotate(-7deg)}.stamp::after{animation:none;opacity:.5}}
+/* 板面侦探细节 */
+.bd{position:absolute;z-index:1;pointer-events:none}
+.bd-stain{width:74px;height:66px;border-radius:50%;border:9px solid rgba(92,58,24,.16);filter:blur(.4px)}
+.bd-stain.sm{width:44px;height:40px;border-width:6px}
+.bd-note{font-family:var(--type);font-size:11px;color:#3a2c16;background:#e6d7ac;padding:5px 9px;box-shadow:0 3px 7px rgba(0,0,0,.45);letter-spacing:.06em}
+.bd-note.amber{background:#d9b96a}
+.bd-tape{width:54px;height:16px;background:rgba(214,192,140,.4);border-left:1px dashed rgba(120,90,40,.4);border-right:1px dashed rgba(120,90,40,.4)}
+.tack{box-shadow:0 2px 3px rgba(0,0,0,.6) inset,0 1px 2px rgba(255,255,255,.25)}
+@media (max-width:640px){.bd{display:none}}
 </style>
 </head>
 <body>
@@ -1530,7 +1539,7 @@ function renderBoard(){
  el.innerHTML='<div class="cb"><div class="threads">'+thbtns+'</div>'
   +'<div style="display:flex;gap:8px;align-items:center"><button class="mutebtn" aria-label="mute">'+(state.muted?"🔇":"🔊")+'</button><button class="mapbtn">'+(lang==="zh"?"关系图谱":"The web")+'</button><div class="lang"><button data-l="zh"'+(lang==="zh"?' class="active"':'')+'>中</button><button data-l="en"'+(lang==="en"?' class="active"':'')+'>EN</button></div></div></div>'
   +'<div class="sb"><span class="sblab">'+(lang==="zh"?"按季":"By series")+'</span>'+sgbtns+'</div>'
-  +'<div class="bwrap" id="bwrap"><div class="bframe"></div><svg class="strings" id="strings"></svg><div id="pinlayer"></div><button class="lensplay hidden" id="lensplay"></button></div>';
+  +'<div class="bwrap" id="bwrap"><div class="bframe"></div>'+boardDecor()+'<svg class="strings" id="strings"></svg><div id="pinlayer"></div><button class="lensplay hidden" id="lensplay"></button></div>';
  var pl=el.querySelector("#pinlayer");
  BOARD_PINS.forEach(function(p){
   var d=document.createElement("div");d.className="pin "+p.kind;d.dataset.pin=p.id;
@@ -1548,6 +1557,22 @@ function renderBoard(){
  wireResize();
  filterThread(state.lastThread||"all");
 }
+function yarnPath(ax,ay,bx,by,color,sw,cls){ /* 毛线:阴影底线+主线+受光边 */
+ var sag=Math.min(34,Math.hypot(bx-ax,by-ay)*0.09)+14, mx=(ax+bx)/2, my=(ay+by)/2+sag;
+ var d='M'+ax+' '+ay+' Q'+mx+' '+my+' '+bx+' '+by, k=cls?' class="'+cls+'"':'';
+ return '<path d="'+d+'" fill="none" stroke="#120806" stroke-width="'+(sw+1.8)+'" stroke-linecap="round" opacity="0.5" transform="translate(0,1.2)"'+k+'/>'
+  +'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+sw+'" stroke-linecap="round"'+k+'/>'
+  +'<path d="'+d+'" fill="none" stroke="#f4e0c0" stroke-width="0.7" stroke-linecap="round" opacity="0.3" transform="translate(0,-0.8)"'+k+'/>'
+  +'<circle cx="'+ax+'" cy="'+ay+'" r="3" fill="'+color+'" stroke="#120806" stroke-width="1"/><circle cx="'+bx+'" cy="'+by+'" r="3" fill="'+color+'" stroke="#120806" stroke-width="1"/>';
+}
+function boardDecor(){ /* 板面侦探细节:咖啡渍/便签/胶带 */
+ return '<div class="bd bd-stain" style="left:8%;top:12%"></div>'
+  +'<div class="bd bd-stain sm" style="left:71%;top:80%"></div>'
+  +'<div class="bd bd-note" style="left:3%;top:84%;transform:rotate(-5deg)">BSA · 1919-1934</div>'
+  +'<div class="bd bd-note amber" style="left:88%;top:8%;transform:rotate(4deg)">NO.4826</div>'
+  +'<div class="bd bd-tape" style="left:24%;top:6%;transform:rotate(-32deg)"></div>'
+  +'<div class="bd bd-tape" style="left:58%;top:90%;transform:rotate(24deg)"></div>';
+}
 function renderStrings(thId){
  var w=document.getElementById("bwrap"),svg=document.getElementById("strings");
  if(!w||!svg)return;
@@ -1559,9 +1584,8 @@ function renderStrings(thId){
  });
  var h=lines.map(function(L){var A=pinById(L.a),B=pinById(L.b);if(!A||!B)return"";
   var ax=A.x/100*w.clientWidth,ay=A.y/100*w.clientHeight,bx=B.x/100*w.clientWidth,by=B.y/100*w.clientHeight;
-  var mx=(ax+bx)/2,my=(ay+by)/2+22,sw=thId==="all"?1.8:2.6;
-  return '<path d="M'+ax+' '+ay+' Q'+mx+' '+my+' '+bx+' '+by+'" fill="none" stroke="'+L.c+'" stroke-width="'+sw+'" stroke-linecap="round"/>'
-   +'<circle cx="'+ax+'" cy="'+ay+'" r="2.6" fill="'+L.c+'"/><circle cx="'+bx+'" cy="'+by+'" r="2.6" fill="'+L.c+'"/>';
+  var sw=thId==="all"?1.8:2.6;
+  return yarnPath(ax,ay,bx,by,L.c,sw);
  }).join("");
  svg.innerHTML=h;
 }
@@ -1670,7 +1694,7 @@ function renderCaseBoard(el){
    +'<div class="case-ev"><span class="lab">'+t("evidenceLab")+'</span>'+evChips+'</div>'
    +'<div class="case-prompt">'+prompt+'</div><div class="case-stephint">'+stepHint+'</div>'
    +'<button class="case-hunch">'+t("hunch")+' ✦</button></div>'
-   +'<div class="bwrap" id="bwrap"><div class="bframe"></div><svg class="strings" id="strings"></svg><div id="pinlayer"></div></div>';
+   +'<div class="bwrap" id="bwrap"><div class="bframe"></div>'+boardDecor()+'<svg class="strings" id="strings"></svg><div id="pinlayer"></div></div>';
   paintCasePins(c,st); paintCaseStrings();
   el.querySelector(".case-back").onclick=function(){ exitToCasebook(); };
   el.querySelectorAll(".evchip").forEach(function(b){ b.onclick=function(){ examineEvidence(b.dataset.ev); }; });
@@ -1700,9 +1724,7 @@ function paintCasePins(c,st){
 function linkPath(aId,bId,color,sw,w){
   var A=pinById(aId),B=pinById(bId); if(!A||!B)return"";
   var ax=A.x/100*w.clientWidth,ay=A.y/100*w.clientHeight,bx=B.x/100*w.clientWidth,by=B.y/100*w.clientHeight;
-  var mx=(ax+bx)/2,my=(ay+by)/2+22;
-  return '<path d="M'+ax+' '+ay+' Q'+mx+' '+my+' '+bx+' '+by+'" fill="none" stroke="'+color+'" stroke-width="'+sw+'" stroke-linecap="round" class="caseline"/>'
-   +'<circle cx="'+ax+'" cy="'+ay+'" r="2.6" fill="'+color+'"/><circle cx="'+bx+'" cy="'+by+'" r="2.6" fill="'+color+'"/>';
+  return yarnPath(ax,ay,bx,by,color,sw,"caseline");
 }
 function paintCaseStrings(){
   var w=document.getElementById("bwrap"),svg=document.getElementById("strings");
