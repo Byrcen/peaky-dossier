@@ -198,10 +198,14 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .final h2{font-family:var(--stencil);color:var(--amber);letter-spacing:.05em}
 .final-stats{color:var(--amber);font-family:var(--type);margin:10px 0 20px}
 .final-line{color:#d9c8a4;max-width:600px;line-height:1.8;font-style:italic}
-#title:not(.hidden),#board:not(.hidden),#casebook:not(.hidden),#dossier:not(.hidden){animation:vfade .3s ease}
+#board:not(.hidden),#casebook:not(.hidden){animation:paperin .38s cubic-bezier(.2,.7,.3,1)}
+#title:not(.hidden),#scene:not(.hidden){animation:vfade .3s ease}
+#dossier:not(.hidden){animation:sheetin .3s cubic-bezier(.2,.7,.3,1)}
+@keyframes paperin{from{opacity:0;transform:translateY(14px) rotate(.4deg)}to{opacity:1;transform:none}}
+@keyframes sheetin{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes vfade{from{opacity:0}to{opacity:1}}
 .case-toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:#2a1a12ee;color:#e7c98a;border:1px solid #6a5a3a;border-radius:6px;padding:8px 16px;font-family:var(--type);font-size:13px;max-width:88%;text-align:center;pointer-events:none}
-@media (prefers-reduced-motion: reduce){#title:not(.hidden),#board:not(.hidden),#casebook:not(.hidden),#dossier:not(.hidden){animation:none}}
+@media (prefers-reduced-motion: reduce){#title:not(.hidden),#board:not(.hidden),#casebook:not(.hidden),#dossier:not(.hidden),#scene:not(.hidden){animation:none}}
 @media (max-width:640px){
  .case-title{font-size:14px}.case-brief{font-size:12px}.case-prompt{font-size:13px}
  .cb-grid{grid-template-columns:1fr 1fr}.cb-head h2{font-size:18px}
