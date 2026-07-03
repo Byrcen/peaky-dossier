@@ -277,6 +277,22 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .sc-art .ly-mid{transform:translate(calc(var(--px,0)*13px),calc(var(--py,0)*6px))}
 .sc-art .ly-fg{transform:translate(calc(var(--px,0)*22px),calc(var(--py,0)*10px))}
 @media (max-width:640px),(prefers-reduced-motion: reduce){.sc-art svg{animation:none}.sc-art .ly{transform:none!important}}
+/* 场景:环境动效 */
+.fx-fire{transform-box:fill-box;transform-origin:center bottom;animation:firelick 1.15s ease-in-out infinite alternate}
+.fx-fire .fx-fi2{transform-box:fill-box;transform-origin:center bottom;animation:firelick .7s .2s ease-in-out infinite alternate}
+.fx-fire .fx-fi3{transform-box:fill-box;transform-origin:center bottom;animation:firelick .5s .1s ease-in-out infinite alternate}
+@keyframes firelick{from{transform:scaleY(1)}to{transform:scaleY(1.12) scaleX(.96)}}
+.fx-smoke{animation:smokedrift 7s ease-in-out infinite alternate}
+@keyframes smokedrift{from{transform:translate(0,0)}to{transform:translate(14px,-9px);opacity:.45}}
+.fx-dust{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.fx-dust i{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(232,214,170,.35);animation:dustfloat 14s linear infinite}
+@keyframes dustfloat{0%{transform:translate(0,0);opacity:0}12%{opacity:.5}88%{opacity:.4}100%{transform:translate(-46px,-72px);opacity:0}}
+.fx-rain{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.5;
+ background:repeating-linear-gradient(78deg,transparent 0 13px,rgba(208,216,224,.12) 13px 14px);
+ animation:rainfall .42s linear infinite}
+@keyframes rainfall{from{background-position:0 0}to{background-position:-14px 52px}}
+@media (prefers-reduced-motion: reduce){.fx-fire,.fx-fire .fx-fi2,.fx-fire .fx-fi3,.fx-smoke,.fx-dust i,.fx-rain{animation:none!important}}
+@media (max-width:640px){.fx-dust i:nth-child(n+7){display:none}}
 </style>
 </head>
 <body>
@@ -341,8 +357,8 @@ function figS(x,by,kind,sc,col){
  var coat='<polygon points="-16,0 -16,-46 -9,-58 9,-58 16,-46 16,0"/>';
  return '<g class="ly ly-fg"><g transform="translate('+x+','+by+') scale('+sc+')" fill="'+col+'">'+coat+head+hat+'</g></g>';
 }
-function fire(x,y,sc){ sc=sc||1; return '<g transform="translate('+x+','+y+') scale('+sc+')"><polygon points="-22,0 0,-72 22,0" fill="#b3231a"/><polygon points="-14,0 2,-54 18,0" fill="#e0651f"/><polygon points="-7,0 2,-34 12,0" fill="#f2b134"/></g>'; }
-function smoke(x,y,sc){ sc=sc||1; return '<g transform="translate('+x+','+y+') scale('+sc+')" fill="#2a2620" opacity="0.7"><ellipse cx="0" cy="0" rx="26" ry="13"/><ellipse cx="14" cy="-22" rx="22" ry="11"/></g>'; }
+function fire(x,y,sc){ sc=sc||1; return '<g transform="translate('+x+','+y+') scale('+sc+')"><g class="fx-fire"><polygon points="-22,0 0,-72 22,0" fill="#b3231a"/><polygon class="fx-fi2" points="-14,0 2,-54 18,0" fill="#e0651f"/><polygon class="fx-fi3" points="-7,0 2,-34 12,0" fill="#f2b134"/></g></g>'; }
+function smoke(x,y,sc){ sc=sc||1; return '<g transform="translate('+x+','+y+') scale('+sc+')" fill="#2a2620" opacity="0.7"><g class="fx-smoke"><ellipse cx="0" cy="0" rx="26" ry="13"/><ellipse cx="14" cy="-22" rx="22" ry="11"/></g></g>'; }
 function moon(x,y,r,col){ return '<g class="ly ly-mid"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(col||'#cdd2c4')+'"/></g>'; }
 function chimney(x,top,w,col){ return '<g class="ly ly-mid"><rect x="'+x+'" y="'+top+'" width="'+w+'" height="'+(360-top)+'" fill="'+(col||'#120f0c')+'"/></g>'; }
 function horse(x,by,col,faceLeft){ var f=faceLeft?-1:1; return '<g class="ly ly-fg"><g transform="translate('+x+','+by+') scale('+f+',1)" fill="'+col+'"><rect x="-46" y="-52" width="92" height="32" rx="6"/><polygon points="38,-46 64,-84 78,-78 52,-40"/><polygon points="64,-84 85,-88 89,-71 70,-65"/><rect x="-36" y="-22" width="9" height="22"/><rect x="-8" y="-22" width="9" height="22"/><rect x="22" y="-22" width="9" height="22"/><rect x="38" y="-22" width="9" height="22"/><polygon points="-46,-48 -64,-42 -59,-2 -45,-24"/></g></g>'; }
@@ -1965,7 +1981,10 @@ function renderScene(sceneId){
  var prog=lens.label?(lens.label+' · '+(i+1)+'/'+o.length):s.no;
  var propLab=last?(lang==="zh"?"读完 · 回到卷宗":"done — to the board"):(lang==="zh"?pm.lz:pm.le);
  el.classList.remove("in");
- el.innerHTML='<div class="sc-art">'+s.art+'</div><div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
+ var RAIN={"s5-fog":1,"s6-ruby":1,"s2-polly":1};
+ var fx='<div class="fx-dust">'+(function(){var r=idRand(sceneId),ds='';for(var k=0;k<12;k++){ds+='<i style="left:'+(r()*100).toFixed(1)+'%;top:'+(r()*100).toFixed(1)+'%;animation-delay:-'+(r()*14).toFixed(1)+'s;animation-duration:'+(11+r()*9).toFixed(1)+'s"></i>';}return ds;})()+'</div>'
+  +(RAIN[sceneId]?'<div class="fx-rain"></div>':'');
+ el.innerHTML='<div class="sc-art">'+s.art+'</div>'+fx+'<div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
   +'<div class="sc-tag">'+seasonLabel(s.season)+' · '+s.year+'</div><div class="sc-num">'+prog+'</div>'
   +'<div class="sc-cap"><p class="sc-big">'+(lang==="zh"?s.titleZh:s.titleEn)+'</p><p class="sc-small">'+(lang==="zh"?s.taleZh:s.taleEn)+'</p></div>'
   +'<button class="sc-back">&#9664; '+t("backBoard")+'</button>'
