@@ -811,6 +811,8 @@ function __selftest(){
   ok(typeof idRand==="function"&&idRand("x")()===idRand("x")(),"idRand 确定性");
   ok(agedPhoto("tommy").indexOf("halftone")>-1,"agedPhoto 引用共享 defs");
   ok(portraitSvg("tommy").indexOf("<rect")===0&&portraitSvg("nobody").length>0,"portraitSvg 有底色且未知 id 不炸");
+  var _h1=shade("M0 0H86V84H0Z",30,3,"#000"),_h2=shade("M0 0H86V84H0Z",30,3,"#000");
+  ok(_h1.indexOf("clipPath")>-1&&_h1.match(/id="hcl\d+"/)[0]!==_h2.match(/id="hcl\d+"/)[0],"shade clip id 唯一");
   var _bk=localStorage.getItem("pbd"), _bs=JSON.stringify(state);
   state.lastBeat="s3-grace"; state.lang="en"; save();
   state.lastBeat=null; state.lang="zh"; load();
@@ -926,6 +928,20 @@ function portraitSvg(cid){
  var c=charById(cid)||{id:cid,portrait:""};
  var inner=PORTRAITS[cid]? PORTRAITS[cid]() : variantPortrait(c);
  return '<rect width="86" height="84" fill="#d8c69c"/>'+inner+agedPhoto(cid);
+}
+/* 铜版排线:在 86x84 画布上生成整幅平行线,再用 clipPath 裁进指定形状 */
+function hatch(ang,gap,col,sw,op){
+ var L=130,n=Math.ceil(L/gap),s='';
+ for(var i=-n;i<=n;i++){ var off=(i*gap).toFixed(1); s+='<line x1="-65" y1="'+off+'" x2="65" y2="'+off+'"/>'; }
+ return '<g transform="translate(43,42) rotate('+ang+')" stroke="'+col+'" stroke-width="'+(sw||0.55)+'" opacity="'+(op||0.5)+'" stroke-linecap="round">'+s+'</g>';
+}
+var _clipSeq=0;
+function shade(pathD,ang,gap,col,sw,op){ /* pathD 内的区域打排线 */
+ var uid='hcl'+(_clipSeq++);
+ return '<clipPath id="'+uid+'"><path d="'+pathD+'"/></clipPath><g clip-path="url(#'+uid+')">'+hatch(ang,gap,col,sw,op)+'</g>';
+}
+function xshade(pathD,ang,gap,col,sw,op){ /* 交叉排线 = 更深的阴影 */
+ return shade(pathD,ang,gap,col,sw,op)+shade(pathD,ang+70,gap*1.3,col,sw,(op||0.5)*0.7);
 }
 function pinsForThread(thId){
  var m={}; if(thId==="all"){BOARD_PINS.forEach(function(p){m[p.id]=1;});return m;}
