@@ -209,6 +209,38 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
  .stamp{font-size:32px}.predq{font-size:16px}.predopt{padding:9px 14px;font-size:14px}
 }
 @media (prefers-reduced-motion: reduce){.caseline{animation:none;stroke-dashoffset:0}.stamp{animation:none;opacity:1}.pin.wrong{animation:none}.ccard.justsolved{animation:none}}
+/* === 档案质感(2026-07) === */
+#casebook{background:
+ radial-gradient(ellipse 90% 70% at 50% 8%, rgba(224,166,78,.13), transparent 60%),
+ repeating-linear-gradient(93deg,#241a10 0 90px,#281d12 90px 180px,#221810 180px 270px),
+ linear-gradient(#1c1409,#150f07)}
+#casebook::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.28' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E")}
+.ccard.fo{position:relative;min-height:120px;background:linear-gradient(168deg,#c8ae7e,#b89a68 70%,#a8895a);border:1px solid #8a7048;border-radius:3px 8px 3px 3px;
+ box-shadow:0 1px 0 #d8c294 inset,0 6px 14px rgba(0,0,0,.55);padding:26px 14px 12px;overflow:visible;transition:transform .18s,box-shadow .18s}
+.ccard.fo::before{content:"";position:absolute;inset:0;opacity:.1;mix-blend-mode:multiply;border-radius:3px 8px 3px 3px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.ccard.fo:not(.locked):hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 1px 0 #d8c294 inset,0 12px 22px rgba(0,0,0,.6)}
+.fo-tab{position:absolute;top:0;left:12px;background:#b89a68;border:1px solid #8a7048;border-bottom:none;border-radius:4px 4px 0 0;
+ padding:2px 12px;font-family:var(--type);font-size:12px;color:#4a3418;transform:translateY(-72%);box-shadow:0 -2px 4px rgba(0,0,0,.2)}
+#casebook .cb-grid{padding-top:14px;row-gap:26px}
+.fo-ttl{display:block;font-family:var(--disp);font-weight:700;font-size:17px;color:#33240f;text-align:left;line-height:1.25}
+.fo-hint{position:absolute;bottom:10px;left:14px;font-family:var(--type);font-size:11px;color:#7c5a2c;letter-spacing:.08em}
+.fo-open{position:absolute;bottom:0;left:0;right:0;height:7px;background:linear-gradient(#efe2bd,#d8c294);border-top:1px solid #8a7048;border-radius:0 0 3px 3px}
+.fo-rope{position:absolute;inset:0;border-radius:3px 8px 3px 3px;background:
+ repeating-linear-gradient(115deg,transparent 0 46px,rgba(58,40,20,.5) 46px 50px),
+ repeating-linear-gradient(65deg,transparent 0 46px,rgba(58,40,20,.5) 46px 50px)}
+.fo-seal{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-9deg);font-family:var(--stencil);font-size:15px;letter-spacing:.2em;
+ color:#7c1f17;border:2.5px solid #7c1f17;padding:2px 10px;opacity:.8;
+ -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='40'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+ mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='40'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+#casebook .ccard.locked{opacity:.75;filter:saturate(.6) brightness(.75)}
+.fo-stamp{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);font-family:var(--stencil);font-size:14px;letter-spacing:.14em;
+ color:#8a2318;border:2.5px solid #8a2318;padding:1px 8px;opacity:.85}
+.fo-stars{position:absolute;bottom:8px;right:12px;font-size:13px;color:#8a5a1c;letter-spacing:.1em}
+.fo-stars i{font-style:normal;font-family:var(--type);font-size:10px;color:#7c1f17;margin-left:6px}
+.ccard.fo.current{border-color:var(--brass);box-shadow:0 1px 0 #d8c294 inset,0 0 0 2px rgba(202,146,47,.5),0 8px 18px rgba(0,0,0,.6)}
+@media (max-width:640px){.ccard.fo{min-height:96px;padding:20px 10px 10px}.fo-ttl{font-size:14px}.fo-seal{font-size:12px}.fo-stamp{font-size:11px}}
 </style>
 </head>
 <body>
@@ -1771,11 +1803,12 @@ function renderCasebook(){
   var cards=CASES.map(function(c){
     var stt=caseStatus(c.id), sv=state.cases.solved[c.id];
     var stars=sv?("★★★".slice(0,sv.rating)+"☆☆☆".slice(0,3-sv.rating)):"";
-    var sub=stt==="solved"?(t("solvedLab")+" "+stars):stt==="locked"?t("lockedLab"):"";
     var fresh=(state.cases.justSolved===c.id)?" justsolved":"";
-    return '<button class="ccard '+stt+fresh+'" data-c="'+c.id+'"'+(stt==="locked"?" disabled":"")+'>'
-      +'<span class="cno">'+c.no+'</span><span class="cttl">'+(lang==="zh"?c.titleZh:c.titleEn)+'</span>'
-      +'<span class="csub">'+sub+'</span></button>';
+    var inner='<span class="fo-tab">'+c.no+'</span><span class="fo-ttl">'+(lang==="zh"?c.titleZh:c.titleEn)+'</span>';
+    if(stt==="locked") inner+='<span class="fo-rope"></span><span class="fo-seal">SEALED</span>';
+    else if(stt==="solved") inner+='<span class="fo-stamp">CASE CLOSED</span><span class="fo-stars">'+stars+(sv.wrong?'<i>✕'+sv.wrong+'</i>':'')+'</span>';
+    else inner+='<span class="fo-open"></span><span class="fo-hint">'+(lang==="zh"?"侦办中":"open file")+'</span>';
+    return '<button class="ccard fo '+stt+fresh+'" data-c="'+c.id+'"'+(stt==="locked"?" disabled":"")+'>'+inner+'</button>';
   }).join("");
   var el=document.getElementById("casebook");
   el.innerHTML='<div class="cb-head"><button class="cb-back">&#9664; '+t("freeBrowse")+'</button><h2>'+t("casebook")+'</h2><div class="cb-inst">'+inst+'</div></div>'
