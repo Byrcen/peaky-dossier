@@ -293,6 +293,13 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes rainfall{from{background-position:0 0}to{background-position:-14px 52px}}
 @media (prefers-reduced-motion: reduce){.fx-fire,.fx-fire .fx-fi2,.fx-fire .fx-fi3,.fx-smoke,.fx-dust i,.fx-rain{animation:none!important}}
 @media (max-width:640px){.fx-dust i:nth-child(n+7){display:none}}
+/* 场景:胶片语言 */
+#scene.in .sc-art{animation:reelin .45s steps(3) 1}
+@keyframes reelin{0%{opacity:.4;transform:scale(1.004) translateY(2px)}60%{opacity:.85;transform:scale(1) translateY(-1px)}100%{opacity:1;transform:none}}
+.fx-scratch{position:absolute;top:0;bottom:0;width:1px;z-index:6;pointer-events:none;background:rgba(240,230,208,.14);opacity:0;animation:scratchpop 9s steps(1) infinite}
+@keyframes scratchpop{0%,88%{opacity:0;left:22%}89%,91%{opacity:1;left:22%}92%,95%{opacity:0;left:22%}96%,98%{opacity:1;left:71%}99%,100%{opacity:0;left:71%}}
+.fx-burn{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse 120% 105% at 50% 46%,transparent 62%,rgba(122,42,10,.14) 88%,rgba(150,60,14,.2) 100%)}
+@media (prefers-reduced-motion: reduce){#scene.in .sc-art{animation:none}.fx-scratch{animation:none;opacity:0}}
 </style>
 </head>
 <body>
@@ -1984,7 +1991,7 @@ function renderScene(sceneId){
  var RAIN={"s5-fog":1,"s6-ruby":1,"s2-polly":1};
  var fx='<div class="fx-dust">'+(function(){var r=idRand(sceneId),ds='';for(var k=0;k<12;k++){ds+='<i style="left:'+(r()*100).toFixed(1)+'%;top:'+(r()*100).toFixed(1)+'%;animation-delay:-'+(r()*14).toFixed(1)+'s;animation-duration:'+(11+r()*9).toFixed(1)+'s"></i>';}return ds;})()+'</div>'
   +(RAIN[sceneId]?'<div class="fx-rain"></div>':'');
- el.innerHTML='<div class="sc-art">'+s.art+'</div>'+fx+'<div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
+ el.innerHTML='<div class="sc-art">'+s.art+'</div>'+fx+'<div class="fx-scratch"></div><div class="fx-burn"></div><div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
   +'<div class="sc-tag">'+seasonLabel(s.season)+' · '+s.year+'</div><div class="sc-num">'+prog+'</div>'
   +'<div class="sc-cap"><p class="sc-big">'+(lang==="zh"?s.titleZh:s.titleEn)+'</p><p class="sc-small">'+(lang==="zh"?s.taleZh:s.taleEn)+'</p></div>'
   +'<button class="sc-back">&#9664; '+t("backBoard")+'</button>'
