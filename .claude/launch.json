@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "peaky", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4790"], "port": 4790 }
+    { "name": "peaky", "runtimeExecutable": "npx", "runtimeArgs": ["-y", "serve", "-l", "4790", "."], "port": 4790 }
   ]
 }
