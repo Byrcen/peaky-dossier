@@ -170,9 +170,8 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .caseline{stroke-dasharray:600;stroke-dashoffset:600;animation:drawline .5s forwards}
 @keyframes drawline{to{stroke-dashoffset:0}}
 .verdict,.predict,.final{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:640px}
-.stamp{font-family:var(--stencil);font-size:44px;letter-spacing:.08em;border:5px solid currentColor;padding:6px 20px;transform:rotate(-7deg);opacity:0;animation:stampin .35s forwards}
-.verdict.ok .stamp{color:#3a8f4a}.verdict.cold .stamp{color:var(--blood)}
-@keyframes stampin{0%{opacity:0;transform:rotate(-7deg) scale(2)}80%{opacity:1;transform:rotate(-7deg) scale(.94)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
+.stamp{font-family:var(--stencil);font-size:44px;letter-spacing:.08em;border:5px solid currentColor;padding:6px 20px;transform:rotate(-7deg);opacity:0}
+.verdict.ok .stamp{color:#2e6e3c}.verdict.cold .stamp{color:#8a2318}
 .vbecause{color:#d9c8a4;max-width:560px;margin:20px 0;line-height:1.7;font-size:15px}
 .vbtn{font-family:var(--stencil);background:#2a1a12;color:var(--amber);border:1px solid #4a3a24;border-radius:5px;padding:9px 22px;cursor:pointer;font-size:15px}
 .predq{color:#fff;font-size:19px;margin-bottom:22px;line-height:1.4}
@@ -241,6 +240,22 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .fo-stars i{font-style:normal;font-family:var(--type);font-size:10px;color:#7c1f17;margin-left:6px}
 .ccard.fo.current{border-color:var(--brass);box-shadow:0 1px 0 #d8c294 inset,0 0 0 2px rgba(202,146,47,.5),0 8px 18px rgba(0,0,0,.6)}
 @media (max-width:640px){.ccard.fo{min-height:96px;padding:20px 10px 10px}.fo-ttl{font-size:14px}.fo-seal{font-size:12px}.fo-stamp{font-size:11px}}
+/* 判决纸+盖章 */
+.vpaper{background:linear-gradient(172deg,#eee2c2,#dccba2);border:1px solid #9a865d;border-radius:2px;padding:34px 38px 26px;
+ box-shadow:0 18px 40px rgba(0,0,0,.6);position:relative;display:flex;flex-direction:column;align-items:center;max-width:560px}
+.vpaper::before{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:multiply;border-radius:2px;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.vpaper .vbecause{color:#3a2c16}
+.verdict .stamp{position:relative;animation:stampslam .55s cubic-bezier(.5,0,.6,1) forwards}
+.stamp::after{content:"";position:absolute;inset:-14px;border-radius:50%;opacity:0;pointer-events:none;
+ background:radial-gradient(circle,currentColor 0 2px,transparent 3px) 12% 80%/9px 9px no-repeat,
+ radial-gradient(circle,currentColor 0 1.5px,transparent 2px) 88% 16%/7px 7px no-repeat,
+ radial-gradient(circle,currentColor 0 1px,transparent 2px) 94% 78%/5px 5px no-repeat;
+ animation:inksplat .3s .34s forwards}
+@keyframes stampslam{0%{opacity:0;transform:rotate(-18deg) scale(3)}55%{opacity:1;transform:rotate(-7deg) scale(.92)}
+ 62%{transform:rotate(-7deg) scale(.92)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
+@keyframes inksplat{to{opacity:.5}}
+@media (prefers-reduced-motion: reduce){.verdict .stamp{animation:none;opacity:1;transform:rotate(-7deg)}.stamp::after{animation:none;opacity:.5}}
 </style>
 </head>
 <body>
@@ -1751,9 +1766,9 @@ function doPredict(st){
 function verdictOverlay(ok,because,autoReveal,onContinue){
   var d=document.getElementById("dossier");
   var stamp=ok?t("caseClosed"):t("coldCase"), btn=ok?"&#9656;":t("revealNow");
-  d.innerHTML='<div class="verdict '+(ok?"ok":"cold")+'"><div class="stamp">'+stamp+'</div>'
+  d.innerHTML='<div class="verdict '+(ok?"ok":"cold")+'"><div class="vpaper"><div class="stamp">'+stamp+'</div>'
    +(because?'<p class="vbecause"><b>'+t("becauseLab")+':</b> '+because+'</p>':'')
-   +'<button class="vbtn">'+btn+'</button></div>';
+   +'<button class="vbtn">'+btn+'</button></div></div>';
   d.onclick=null; d.classList.remove("hidden");
   d.querySelector(".vbtn").onclick=function(){ d.classList.add("hidden");
     if(ok){ if(onContinue) onContinue(); }
