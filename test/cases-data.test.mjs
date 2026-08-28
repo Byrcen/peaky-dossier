@@ -125,6 +125,38 @@ const costMarketIds = [];
   });
 });
 
+// === 各案 evidence 幕互不重叠(赔率梯度的隔离前提) ===
+// state.cases.examined 是一张**全局** sceneId→1 的自由映射,没有按案分区;
+// examinedCount(c) (src/ui/render.js) 只是拿本案 evidence 去这张全局表里数命中。
+// 只要两案共用同一幕,在 A 案查它就会顺手把 B 案的赔率也压下来、把 B 案的落注窗口
+// 也推近关闭 —— 玩家还没坐到 B 案那一夜,盘面已经被改过了。
+// 这条性质今天成立,但此前只写在注释里;这里把它钉成断言。
+{
+  const owner = new Map();          // sceneId -> 第一个用到它的 caseId
+  const clashes = [];
+  (G.CASES || []).forEach((c) => {
+    (c.evidence || []).forEach((e) => {
+      if (owner.has(e.scene) && owner.get(e.scene) !== c.id) {
+        clashes.push(`${e.scene} 同时是 ${owner.get(e.scene)} 与 ${c.id} 的证物`);
+      } else if (!owner.has(e.scene)) {
+        owner.set(e.scene, c.id);
+      }
+    });
+  });
+  ok(clashes.length === 0,
+    `各案 evidence 幕必须互不重叠(examinedCount 的隔离前提):${clashes.join(' / ')}`);
+
+  // 同一案内也不该把同一幕列两遍 —— 那会让这一案的"已查证条数"凭空多算一条
+  (G.CASES || []).forEach((c) => {
+    const ids = (c.evidence || []).map((e) => e.scene);
+    ok(new Set(ids).size === ids.length, `case ${c.id} 的 evidence 幕不应重复:[${ids.join(',')}]`);
+  });
+
+  // 证物幕总数 = 去重后的幕数(上面两条的合计口径,顺带把统计口径本身钉住)
+  const total = (G.CASES || []).reduce((a, c) => a + (c.evidence || []).length, 0);
+  ok(total === owner.size, `全部证物条目数(${total})应等于去重幕数(${owner.size})`);
+}
+
 // === 盘口花名册:每案 id 集合与 EXPECTED_MARKET_IDS 完全一致 ===
 Object.keys(EXPECTED_MARKET_IDS).forEach((caseId) => {
   const c = (G.CASES || []).find((x) => x.id === caseId);

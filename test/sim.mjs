@@ -2,11 +2,21 @@
 //
 // Reuses `loadSandbox` from test/run.mjs (per task-7-brief.md) to load the real
 // src/engine/{market,seats,save}.js into a DOM-less vm sandbox. Runs three deterministic
-// strategy bots (盲押/全查/均衡) over 1000 synthetic games each (7 cases × 3 markets/case
-// + 1 extra trap market on case 0, built in-file — real CASES[].markets data doesn't
-// exist yet outside c1-mole; Task 10 Step 2 swaps this fixture for the real one and
-// re-runs the same gate), and checks the acceptance-gate assertions. Exits 1 if the
-// gate (on ANY canonical seed) or the determinism check fails; exits 0 otherwise.
+// strategy bots (盲押/全查/均衡) over 1000 synthetic games each and checks the
+// acceptance-gate assertions. Exits 1 if the gate (on ANY canonical seed) or the
+// determinism check fails; exits 0 otherwise.
+//
+// THE FIXTURE IS PERMANENT — do not "swap it for the real data".
+// The market table below (7 cases × 3 markets + 1 trap on case 0) is built in-file.
+// It was originally a placeholder for the not-yet-written CASES[].markets, but the
+// standing ruling is that it stays synthetic: this file is an *economy* gate, not a
+// content regression. A fixture with an even spread of kinds/windows/oddsBase probes
+// the tuning constants far harder than the 20 shipped markets do, and it doesn't move
+// underfoot every time a writer retunes one prompt — a gate whose pass/fail depends on
+// content edits stops being a gate. Running the same bots over the real CASES data is a
+// separate, OPTIONAL exercise (plan T13) answering a different question ("is the
+// shipped content balanced?"), and it would be a new file, not a replacement for this
+// one. The engine under test (market.js / seats.js / save.js) is real either way.
 //
 // AMENDED GATE SPEC (controller amendment, supersedes the original task-7-brief.md —
 // see the "Fix round" section of task-7-report.md for the full rationale):

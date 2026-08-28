@@ -43,6 +43,17 @@ ok(G.windowOpen({...M,window:undefined},999)===true, 'undefined window always op
 ok(G.marketOpen(M,{})===true, 'no requires => market open');
 ok(G.marketOpen({...M,requires:["s1-grace","s1-campbell"]},{"s1-grace":true,"s1-campbell":true})===true, 'all requires visited => open');
 ok(G.marketOpen({...M,requires:["s1-grace","s1-campbell"]},{"s1-grace":true})===false, 'partial requires => still gated');
+// requires:[] — `[]` is truthy, so the `!m.requires` shortcut does NOT fire and the
+// call falls through to [].every(...) === true. Same answer as "no requires", by a
+// different route; a data author writing `requires:[]` instead of omitting the key
+// gets an open market either way. Pinned because the two code paths differ.
+ok(G.marketOpen({...M,requires:[]},{})===true, 'requires:[] => open (empty every() is vacuously true)');
+ok(G.marketOpen({...M,requires:[]},{"s1-grace":true})===true, 'requires:[] stays open regardless of what has been examined');
+// falsy `requires` values take the `!m.requires` shortcut instead — same answer again
+ok(G.marketOpen({...M,requires:null},{})===true, 'requires:null => open (shortcut path)');
+ok(G.marketOpen({...M,requires:undefined},{})===true, 'requires:undefined => open (shortcut path)');
+// marketOpen must tolerate a missing/odd visitedMap rather than throwing at render time
+ok(G.marketOpen(M,undefined)===true, 'no requires + no visitedMap => open, does not throw');
 
 // === oddsFor: veteran boost applies ONLY to cost/method/inverse; outcome frozen; others unboosted ladder ===
 ok(G.oddsFor({...M,kind:"method"},0,"veteran")===10, 'veteran method ×2');

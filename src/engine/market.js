@@ -39,7 +39,12 @@ function settleBet(bet, m){
   return { won: won, payout: won ? Math.round(bet.stake * bet.odds) : 0 };
 }
 
-/* 串关：各腿赔率连乘，四舍五入到 1 位小数，封顶 ×40。空腿视为中性倍率 1。 */
+/* 串关：各腿赔率连乘，四舍五入到 1 位小数，封顶 ×40。空腿视为中性倍率 1。
+   ⚠️ P1 未接线（已知欠账，非遗漏）：本函数正确、有单测，但**没有调用方**。
+   设计稿 §2.1 的「S4 血仇四跳链招牌局」(m-c4-chain) 在 P1 里退化成了单选盘 ——
+   玩家押"链子的哪一环"，而不是把四跳串起来吃连乘。拖线串关的 UI 与结算是
+   P2 的一个具名任务（见 docs/2026-08-28-peaky-dossier-v4-plan-p1.md 的
+   「P2 待办」段与 README 的已知取舍）。改动 chain 盘前先读那两处。 */
 function parlayOdds(legs){
   var product = (legs || []).reduce(function(acc, o){ return acc * o; }, 1);
   var rounded = Math.round(product * 10) / 10;

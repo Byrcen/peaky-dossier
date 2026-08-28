@@ -125,6 +125,41 @@ ok(G.entryFee(freshSeat({wealth:31}))===3, 'entryFee: round(3.1)=3');
   ok(seat.wealth===9, 'errandPay: c2 payout added on top of c1 payouts');
 }
 
+// === CLERK_TUNING: the numbers themselves ===
+// Everything below asserts against CLERK_TUNING.*, which proves the WIRING but can
+// never catch tuning drift — a retune to loanOwed:5 would keep every one of those
+// assertions green while quietly making borrowing free. These two blocks are the
+// counterweight: one deliberately literal snapshot, and the invariants that must
+// hold at ANY tuning.
+{
+  const T = G.CLERK_TUNING;
+  // DELIBERATELY LITERAL — update these three numbers when the table is retuned.
+  // 18/21/16 are Task 7's fix-round values (raised from 10/12/8 to lift blind's
+  // post-bankruptcy floor); they are provisional pending playtest, and this line
+  // is what makes a retune a visible, reviewed edit instead of a silent one.
+  ok(T.loanPrincipal === 18 && T.loanOwed === 21 && T.garrisonRefill === 16,
+     `debt-line snapshot: loanPrincipal/loanOwed/garrisonRefill should be 18/21/16, got ${T.loanPrincipal}/${T.loanOwed}/${T.garrisonRefill}`);
+  ok(T.startWealth === 20, 'starting purse snapshot: startWealth should be 20 (deliberately literal)');
+
+  // Invariants — true at any tuning, and each one is load-bearing:
+  ok(T.loanOwed > T.loanPrincipal,
+     'INVARIANT: loanOwed > loanPrincipal — Polly charges interest; equal values make borrowing free and red-ink costless');
+  ok(T.garrisonRefill > 0,
+     'INVARIANT: garrisonRefill > 0 — the second-bankruptcy floor must lift the seat off zero, or checkLoan re-fires forever (soft-lock)');
+  ok(T.loanPrincipal > 0, 'INVARIANT: loanPrincipal > 0 — a loan that pays nothing leaves the seat bankrupt on the spot');
+  ok(T.errandPay > 0 && T.errandCapPerCase > 0,
+     'INVARIANT: the errand must actually pay, and be available at least once per case (the free way back from a broke purse)');
+  ok(T.entryFeeFloor > 0 && T.entryFeeRate > 0 && T.entryFeeRate < 1,
+     'INVARIANT: entry fee has a positive floor and a rate strictly inside (0,1) — the seat is never free, never confiscatory');
+  ok(T.trustFamily > 0 && T.wealthAmerica > T.startWealth,
+     'INVARIANT: the family/america endings sit above the starting position — neither is reachable by doing nothing');
+  ok(T.gypsyEyeMinCostBets >= 2,
+     'INVARIANT: the gypsy-eye hidden ending needs a real streak, not a single lucky cost bet');
+  ok(Array.isArray(T.trustGate) && T.trustGate.length > 0 &&
+     T.trustGate.every((v, i, a) => v >= 0 && (i === 0 || v >= a[i-1])),
+     'INVARIANT: trustGate is a non-empty, non-decreasing ladder (a dip would un-gate tier-2 as the game goes on)');
+}
+
 // === checkLoan: first bankruptcy -> loan; second (with debt) -> garrison ===
 {
   const seat = freshSeat({wealth:0, debt:0});
