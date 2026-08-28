@@ -743,13 +743,158 @@ hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
  {id:"s6-diagnosis",season:6,no:"34",year:"1934",titleZh:"假死之局",titleEn:"The false diagnosis",
   taleZh:"莫斯利买通霍尔福德医生,谎称汤米患「结核瘤」将死、诱他自尽;另一头,亚瑟戒毒归来,芬恩被逐出家门。",
   taleEn:"Mosley buys Dr. Holford to tell Tommy a 'tuberculoma' will kill him, hoping he ends himself; meanwhile Arthur kicks his habit and Finn is cast out.",
-  cast:["tommy","holford","mosley","arthur","finn"],threads:[],art:svgScene(bg([['#16181c',360],['#0a0c0e',200]])+ground(360,'#0c0e10')+'<rect x="260" y="120" width="160" height="200" fill="#1a1e22"/>'+'<g fill="#cdd2d8" opacity="0.45"><circle cx="340" cy="190" r="34"/><rect x="322" y="220" width="36" height="44"/></g>'+figS(220,470,'fedora',2.4,'#0a0807')+figS(440,470,'cap',2.3,'#0a0807'))},
+  cast:["tommy","holford","mosley","arthur","finn"],threads:[],hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
+hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
+hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
+hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
+hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
+  art:(function(){eReset();
+   return svgScene(
+    eDefs('<linearGradient id="kjB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f2"/><stop offset="1" stop-color="#cdd6d4"/></linearGradient>'
+     +ePats("kja","#06090b",0.6,1,6,"fmx")+ePats("kjb","#e6ecea",0.3,1,-58,"fm")
+     +eGlowDef("kjg","#dfe8e6",0.55)+eSmokeF("kjm",12))
+    /* 诊室暗墙:一排药柜剪影 + 高处一扇小气窗 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#15181c"/><path d="M0 0h680v560H0Z" fill="url(#kjax)" opacity=".66"/>'
+     +'<path d="M76 44h112v56H76Z" fill="#3d454a"/><path d="M76 44h112v56H76Z" fill="url(#kjam)" opacity=".3"/>'
+     +'<path d="M76 44h112v56H76Z" fill="none" stroke="#0a0d10" stroke-width="7"/><path d="M132 44v56" stroke="#0a0d10" stroke-width="5"/>'
+     +'<path d="M40 132h176v226H40Z" fill="#171b20"/><path d="M40 132h176v226H40Z" fill="url(#kjax)" opacity=".4"/>'
+     +'<path d="M40 196h176v6H40ZM40 262h176v6H40ZM40 326h176v6H40Z" fill="#0d1114"/>'
+     +'<path d="M60 168h12v28H60zM82 162h13v34H82zM136 164h13v32h-13zM64 234h12v28H64zM92 228h13v34H92zM152 230h13v32h-13z" fill="#0d1114"/>'
+     +eLine("M41 133h174M41 133v224M41 197h174","#7e8a8e",1.4,0.26)
+     +'<path d="M520 128h136v230H520Z" fill="#171b20"/><path d="M520 196h136v6H520ZM520 272h136v6H520Z" fill="#0d1114"/>'
+     +eLine("M521 129h134M521 129v228M521 197h134","#7e8a8e",1.4,0.26))
+    /* 中景:灯箱 = 全幅唯一光源 → 药柜里那只药瓶 → 左坐的汤米、右立的霍尔福德 */
+    +ly("mid",'<path d="M-30 358H710V562H-30Z" fill="#0f1215"/><path d="M-30 358H710V562H-30Z" fill="url(#kjax)" opacity=".5"/>'
+     +eLine("M-30 359H710","#8c979a",1.5,0.3)
+     +'<g filter="url(#kjm)"><path d="M330 192h130v144H330Z" fill="#cfd8d6" opacity=".5"/></g>'
+     /* 壁挂药柜:一格里那只被光扫到的药瓶(advance 锚) */
+     +'<path d="M316 104h156v82H316Z" fill="#20262b"/><path d="M316 104h156v82H316Z" fill="url(#kjax)" opacity=".45"/>'
+     +'<path d="M316 148h156v5H316Z" fill="#0d1114"/>'
+     +'<path d="M334 120h12v26h-12zM356 126h11v20h-11zM436 118h13v28h-13zM340 160h12v24h-12zM432 158h12v26h-12z" fill="#0f1317"/>'
+     +'<path d="M400 138h16v42h-16zM404 130h8v9h-8z" fill="#c8d2d0"/>'
+     +'<path d="M400 138h16v42h-16z" fill="url(#kjax)" opacity=".28"/>'
+     +eLine("M317 105h154M317 105v80M401 139v40M405 131h6","#9fabae",1.4,0.4)
+     +eProp("bottle",408,157,{g:"kjg",r:13,star:0.26,cr:1.6,co:0.7,col:"#dfeae8",core:"#f4faf8"})
+     /* X 光看片灯箱:惨白方光,片上一团阴影就是「瘤」 */
+     +'<path d="M330 192h130v144H330Z" fill="#0b0e11"/>'
+     +'<path d="M338 200h114v128H338Z" fill="url(#kjB)"/>'
+     +'<path d="M348 208h94v112h-94z" fill="#9aa6a8"/>'
+     +'<path d="M394 208v112" stroke="#5e686a" stroke-width="4" fill="none"/>'
+     +'<path d="M390 222q-28 6-36 26M390 242q-30 6-38 26M390 262q-28 6-36 26M390 282q-26 6-32 24M398 222q28 6 36 26M398 242q30 6 38 26M398 262q28 6 36 26M398 282q26 6 32 24" stroke="#6e797b" stroke-width="2.8" fill="none"/>'
+     +'<ellipse cx="418" cy="252" rx="15" ry="12" fill="#394144"/><ellipse cx="418" cy="252" rx="15" ry="12" fill="url(#kjax)" opacity=".45"/>'
+     +eLine("M331 193h128M331 193v142M339 201h112","#f2f7f4",2,0.7)
+     /* 汤米落座:被自己的「死刑」反打亮半张脸,帽在膝上(intel 锚) */
+     +eFig("sit",279,409,2.6,{col:"#0a0d10",hat:"hair",pid:"kjbf",pid2:"kjam",rim:"#cfd8d8",ro:0.3,rw:1.3,so:0.42})
+     +'<g transform="translate(300,300) rotate(-9) scale(2.6)">'+eHat("cap","#1c2329")+'</g>'
+     +eLine("M280 296q16-12 32-2M302 296q14 2 22 8","#dbe3e2",1.7,0.62)
+     +'<path d="M232 330h74v92h-74z" fill="#0d1114"/><path d="M232 330h74v10h-74z" fill="#151a1e"/>'
+     +eLine("M233 331h72M233 331v90","#8e999c",1.4,0.34)
+     /* 霍尔福德:立在灯箱旁,抬手点片 */
+     +eFig("stand",520,430,2.6,{col:"#0b0e11",hat:"hair",pid:"kjbf",pid2:"kjam",rim:"#d6dedc",ro:0.44,rw:1.4,so:0.42,flip:true})
+     +'<path d="M500 216q-30 12-46 36l18 14q14-22 42-32Z" fill="#0b0e11"/>'
+     +'<path d="M480 260q-20-1-31 11 3 10 16 6l-11 8q7 9 19-1l21-15Z" fill="#0b0e11"/><path d="M436 268h18v5h-18Z" fill="#0b0e11"/>'
+     +eLine("M502 218q-28 12-44 34M452 276l24-14","#e6ecea",1.6,0.55))
+    /* 前景:下缘诊桌一角与一副听诊器 */
+    +ly("fg",'<path d="M-30 442H286l18 120H-30Z" fill="#080b0d"/>'
+     +eLine("M-30 443H286","#b4c0c2",2.2,0.5)
+     +'<path d="M96 448q34 10 66 0" fill="none" stroke="#101418" stroke-width="7"/>'
+     +'<path d="M96 448q-14 40 4 66M162 448q14 40-4 66" fill="none" stroke="#101418" stroke-width="6"/>'
+     +'<path d="M118 512q22-12 42 0 4 16-12 20-22 4-30-8Z" fill="#101418"/>'
+     +eLine("M97 450q32 9 64 0M98 452q-12 36 4 60M120 512q20-10 38 0","#9aa6a8",1.6,0.42)
+     +eMass("M710 562V430q-46 8-60 50-10 30-8 82Z",[["#070a0c"],["url(#kjax)",0.35]])
+     +'<path d="M0 500q340-14 680 0v62H0Z" fill="#070a0c" opacity=".76"/>')
+   ,{tone:0.11,vig:0});})()},
  {id:"s6-finale",season:6,no:"35",year:"1934",titleZh:"烈火与重生",titleEn:"Fire and rebirth",
   taleZh:"他识破了假死的诅咒。火烧 Arrow House,骑上白马遁入晨雾——汤米·谢尔比还活着。",
   taleEn:"He sees through the lie of his own death. Arrow House burns; he rides a white horse into the mist — Tommy Shelby is still alive.",
-  cast:["tommy"],threads:[],art:SVG_FINALE()},
+  cast:["tommy"],threads:[],hotspots:[{kind:"advance",x:235,y:398,prop:"match"},{kind:"intel",x:430,y:270}],
+hotspots:[{kind:"advance",x:235,y:398,prop:"match"},{kind:"intel",x:430,y:270}],
+hotspots:[{kind:"advance",x:235,y:398,prop:"match"},{kind:"intel",x:430,y:270}],
+hotspots:[{kind:"advance",x:235,y:398,prop:"match"},{kind:"intel",x:430,y:270}],
+  art:(function(){eReset();
+   var HOUSE="M448 156H672V344H448ZM372 218H448V344H372Z";
+   return svgScene(
+    eDefs('<linearGradient id="klS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1c22"/><stop offset="0.6" stop-color="#33241a"/><stop offset="1" stop-color="#6b3a17"/></linearGradient>'
+     +ePats("kla","#0a0705",0.6,1,-22,"fmx")+ePats("klb","#ffcf92",0.32,1,-60,"fm")
+     +eGlowDef("klg","#ff8c28",0.66)+eFogF("klf",13))
+    /* 天:右后方被火烧红,烟柱压顶;左边还是没醒的夜 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="url(#klS)"/><path d="M0 0h680v560H0Z" fill="url(#klax)" opacity=".5"/>'
+     +'<ellipse cx="536" cy="250" rx="300" ry="240" fill="url(#klg)" opacity=".62"/>'
+     +'<g filter="url(#klf)" fill="#2a1f18"><ellipse cx="560" cy="96" rx="150" ry="66" opacity=".5"/><ellipse cx="360" cy="40" rx="180" ry="52" opacity=".34"/></g>'
+     +'<g fill="#ffc274"><circle cx="470" cy="112" r="2"/><circle cx="592" cy="70" r="1.6"/><circle cx="418" cy="150" r="1.5"/><circle cx="648" cy="118" r="1.8"/></g>')
+    /* 中景:燃烧的 Arrow House —— 窗洞喷焰,正门是 intel 锚 */
+    +ly("mid",eMass(HOUSE,[["#140e09"],["url(#klbf)",0.16]])
+     +'<path d="M440 138h240v20H440ZM364 202h92v18h-92Z" fill="#100b07"/>'
+     +'<path d="M470 100h26v40h-26zM620 96h26v44h-26z" fill="#100b07"/>'
+     +'<path d="M470 176h26v34h-26zM520 176h26v34h-26zM570 176h26v34h-26zM620 176h26v34h-26zM470 240h26v34h-26zM520 240h26v34h-26zM570 240h26v34h-26zM620 240h26v34h-26zM386 246h24v30h-24zM386 300h24v28h-24z" fill="#d8641c"/>'
+     +'<path d="M470 176h26v34h-26zM570 176h26v34h-26zM620 240h26v34h-26z" fill="#ffcf7c"/><path d="M520 176h26v34h-26zM520 240h26v34h-26z" fill="#3a1c0a"/>'
+     +'<path d="M414 262h34v82h-34z" fill="#e07a20"/><path d="M414 262h34v82h-34z" fill="url(#klbf)" opacity=".3"/>'
+     +'<path d="M406 254h50l6 10h-62Z" fill="#100b07"/>'
+     /* 窗洞舔出的火舌 + 屋脊上一层 */
+     +'<path d="M470 176q6-26 16-40-2 18 2 26 8-18 20-26-6 20-2 32Zm150 0q6-24 16-36-2 16 2 24 8-16 20-24-6 18-2 30Z" fill="#e07a20"/>'
+     +'<path d="M440 142C452 98 464 72 486 48C480 84 484 112 496 140C508 104 518 84 534 66C528 98 532 120 542 140C556 98 570 74 592 50C584 88 590 116 602 140C612 110 622 94 636 82C630 106 634 124 644 142Z" fill="#c85a14"/>'
+     +'<path d="M462 142C472 110 482 90 498 72C494 100 498 120 506 140C516 112 526 96 540 82C534 104 538 120 546 140C558 108 570 88 588 70C582 98 588 118 598 142Z" fill="#e88f2c"/>'
+     +eLine("M441 139h238M365 203h90M449 158v184M673 158v184M415 263h32","#f0a955",1.6,0.5)
+     /* 草坡 */
+     +'<path d="M-30 344q180 20 360 26 180 6 380-10v202H-30Z" fill="#171009"/>'
+     +'<path d="M-30 344q180 20 360 26 180 6 380-10v202H-30Z" fill="url(#klax)" opacity=".45"/>'
+     +eLine("M-30 345q180 20 360 26 180 6 380-10","#c98330",1.6,0.36)
+     +'<path d="M60 424q120-18 250-14M120 470q160-22 320-16" stroke="#0d0906" stroke-width="3" fill="none" opacity=".5"/>'
+     /* 白马 + 回首的汤米:全卷唯一亮色大形,一身暖橙边光 */
+     +eHorse(300,392,2,{col:"#4a4034",pid:"klbf",pid2:"klam",rim:"#ffc078",ro:0.85,flip:true})
+     +eFig("ride",300,236,2,{col:"#0c0906",hat:"none",pid:"klbf",pid2:"klam",rim:"",so:0.35,flip:true})
+     +'<g transform="translate(301,147) scale(2)">'+eHat("cap","#0c0906")+'</g>'
+     +eLine("M374 248q-36-16-68-14M378 262q-2 24-12 42","#ffc078",2.4,0.72)
+     +eLine("M262 218q-58 2-112 8M330 174q10 30 4 60M310 132q10 8 8 22","#ffb964",1.7,0.6)
+     +'<ellipse cx="286" cy="394" rx="130" ry="12" fill="#0a0705" opacity=".45"/>'
+     +'<path d="M216 402l30-8 1.5 5-30 8Z" fill="#4a3620"/><circle cx="249" cy="393" r="3.6" fill="#ffca6a"/>'
+     +eProp("match",235,398,{g:"klg",r:12,star:0.24,cr:1.6,co:0.7}))
+    /* 前景:左下林木枝干(他即将遁入的方向)+ 自左侵入的晨雾 */
+    +ly("fg",'<path d="M2 562q10-198 14-298 2-62 24-116l22 8q-20 54-22 110-4 100 4 296Z" fill="#060403"/>'
+     +'<path d="M84 562q4-142 6-208 1-42 15-72l18 9q-13 28-14 65-2 66 3 206Z" fill="#060403"/>'
+     +'<path d="M28 244q42-30 80-34M38 322q48 4 86 30M100 272q36-26 74-30M24 178q32-24 62-28M-30 214l50-12" stroke="#060403" stroke-width="10" stroke-linecap="round" fill="none"/>'
+     +'<path d="M110 212q30-18 56-16M132 300q28 2 50 16M60 158q20-22 44-28M46 372q34 6 62 24" stroke="#060403" stroke-width="5" stroke-linecap="round" fill="none"/>'
+     +eLine("M18 172q2 90-2 190M30 246q40-28 76-32M40 322q46 4 82 28M106 208q4 80 2 158","#a87b3c",1.5,0.34)
+     +'<g filter="url(#klf)" fill="#c8a882"><ellipse cx="120" cy="446" rx="210" ry="24" opacity=".34"/><ellipse cx="420" cy="472" rx="250" ry="22" opacity=".22"/></g>'
+     +'<path d="M0 508q340-16 680 0v54H0Z" fill="#080503" opacity=".72"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"finale-end",season:7,no:"——",year:"194?",titleZh:"不朽之人",titleEn:"The Immortal Man",
   taleZh:"二战的阴云压向英格兰。汤米·谢尔比骑马遁入晨雾——他还活着,故事尚未终结。待续。",
   taleEn:"The shadow of the Second World War falls over England. Tommy Shelby rides into the mist — still alive, the story not yet over. To be continued.",
-  cast:["tommy"],threads:[],art:svgScene(bg([['#1a1d22',200],['#2a2d30',160],['#3a3d40',200]])+ground(360,'#3a3d40')+'<g fill="#5a5e62" opacity="0.5"><ellipse cx="340" cy="382" rx="200" ry="50"/></g>'+moon(540,90,22,'#cdd2c4')+horse(380,430,'#e8e6df',true)+'<g fill="#15110e"><polygon points="360,386 380,386 384,408 356,408"/><rect x="363" y="370" width="15" height="15"/><rect x="359" y="365" width="23" height="6"/></g>')}
+  cast:["tommy"],threads:[],hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
+hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
+hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
+hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
+hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
+hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
+  art:(function(){eReset();
+   var CLOUD="M-30-40H710V130c-26 40-60 48-98 30-20 12-46 14-72 4-24 46-72 58-116 34-26 6-54 4-78-8-22 26-58 32-90 14-18 8-38 8-56 0-20 20-44 24-66 12-24 14-52 18-84 6-18 4-38 4-56-4-14 2-28 2-42-2Z";
+   return svgScene(
+    eDefs('<linearGradient id="kmS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3138"/><stop offset="0.62" stop-color="#7e878b"/><stop offset="1" stop-color="#cfd6d2"/></linearGradient>'
+     +ePats("kma","#0d1013",0.6,1,-8,"fmx")+ePats("kmb","#e8eee8",0.3,1,-62,"fm")
+     +eGlowDef("kmg","#eef4ee",0.6)+eFogF("kmf",12))
+    /* 天占三分之二:英格兰丘线上翻涌的巨团积雨云,云隙一线冷白晨光 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="url(#kmS)"/>'
+     +eMass(CLOUD,[["#242a31"],["url(#kmax)",0.5],["url(#kmam)",0.16]])
+     +'<path d="M44 96q56 20 112 2 44 26 96 4 50 24 100-2 46 22 96-4 44 20 90-6" stroke="#161b21" stroke-width="3" fill="none" opacity=".5"/>'
+     +'<path d="M40 42q66 18 132-2 56 22 118 0 60 20 120-6 54 18 108-8" stroke="#161b21" stroke-width="2.4" fill="none" opacity=".4"/>'
+     +'<ellipse cx="352" cy="162" rx="240" ry="46" fill="url(#kmg)"/>'
+     +'<path d="M188 172q42-22 96-19 46 3 84-6 52-12 96 4 26 9 42 17-36 13-96 10-46-2-72-8-30 9-74 7-52-2-76-5Z" fill="#dfe8e0"/>'
+     +'<path d="M242 166q40-12 92-9 52 3 92 8 24 3 38 8-32 7-84 4-52-3-78-8-30 5-60 3Z" fill="#f4f8f2"/>'
+     +eProp("cap",340,150,{r:14,star:0.24,cr:1.8,co:0.8,col:"#dfe8e2",core:"#ffffff"}))
+    /* 中景:丘线 → 贴地雾带 → 行向画左的小小骑者 */
+    +ly("mid",'<path d="M-30 366q120-16 250-12 130 4 240 16 130 14 250 4v198H-30Z" fill="#1a1f23"/>'
+     +'<path d="M-30 366q120-16 250-12 130 4 240 16 130 14 250 4v198H-30Z" fill="url(#kmax)" opacity=".6"/>'
+     +eLine("M-30 366q120-16 250-12 130 4 240 16 130 14 250 4","#dbe3dc",1.8,0.5)
+     +'<path d="M40 412q200-20 420-10M-30 448q220-24 460-12" stroke="#12171a" stroke-width="3" fill="none" opacity=".45"/>'
+     +eHorse(300,376,0.82,{col:"#1a1f23",pid:"kmbf",pid2:"kmam",rim:"#e8efe8",ro:0.75,flip:true})
+     +eFig("ride",300,312,0.82,{col:"#14181c",hat:"cap",pid:"kmbf",pid2:"kmam",rim:"#e8efe8",ro:0.6,rw:1,so:0.3,flip:true})
+     +'<g filter="url(#kmf)" fill="#dde5de"><ellipse cx="230" cy="364" rx="310" ry="20" opacity=".7"/><ellipse cx="286" cy="370" rx="150" ry="15" opacity=".62"/><ellipse cx="560" cy="378" rx="210" ry="13" opacity=".46"/></g>'
+     +eLine("M-30 356q160 8 330 4","#f0f5ef",1.5,0.34))
+    /* 前景:下缘一带草浪,压到避让区上缘即止 */
+    +ly("fg",'<path d="M-30 452q64-16 120-2 58 14 116-4 60-18 122 0 62 18 124-4 60-20 118 2 40 14 80 6v112H-30Z" fill="#0c1013"/>'
+     +'<path d="M-30 452q64-16 120-2 58 14 116-4 60-18 122 0 62 18 124-4 60-20 118 2 40 14 80 6" fill="none" stroke="#8e9a92" stroke-width="1.6" opacity=".3"/>'
+     +'<path d="M30 458l-8-20M94 464l7-18M162 456l-9-22M238 452l8-18M308 458l-8-20M384 464l9-20M452 454l-8-18M530 450l8-16M602 458l-9-20" stroke="#0c1013" stroke-width="3" stroke-linecap="round" fill="none"/>'
+     +'<path d="M0 508q340-12 680 0v54H0Z" fill="#080b0d" opacity=".72"/>')
+   ,{tone:0.11,vig:0});})()},
 ];
