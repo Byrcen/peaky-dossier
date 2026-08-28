@@ -628,11 +628,118 @@ var SCENES=[
  {id:"s6-curse",season:6,no:"32",year:"1933",titleZh:"蓝宝石的诅咒",titleEn:"The cursed sapphire",
   taleZh:"那条 Grace 的蓝宝石几经辗转,克死了 Barwell 家七岁的康妮;Evadne 以此诅咒汤米——也将失去七岁的女儿。",
   taleEn:"Grace's sapphire passes hand to hand and kills seven-year-old Connie Barwell; Evadne curses Tommy to lose his own daughter at seven.",
-  cast:["tommy","evadne"],threads:[],art:svgScene(bg([['#1a1620',300],['#0e0a10',260]])+ground(340,'#120e16')+ly('mid',caravan(105,348,0.72,'#221a28','#4a3c30')+orn('horseshoe',95,336,0.42,'#8a6a2a',0.8)+orn('bead',129,317,0.34,'#3e8bd0',0.85))+ly('mid',bonfire(330,356,0.78)+orn('cat',284,348,0.52,'#0a0810',0.95))+'<g fill="#2a1d12"><rect x="420" y="220" width="160" height="100" rx="8"/></g>'+fire(480,320,1.3)+'<polygon points="280,198 298,220 280,246 262,220" fill="#3e8bd0"/><ellipse cx="280" cy="222" rx="22" ry="26" fill="#3e8bd0" opacity="0.25"/>'+figS(180,470,'woman',2.5,'#0a0807'))},
+  cast:["tommy","evadne"],threads:[],hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
+hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
+hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
+hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
+hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
+hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
+  art:(function(){eReset();
+   var FIR="M262 448Q272 424 280 412Q284 430 288 442C294 408 300 386 312 362C312 390 318 412 326 440Q332 424 338 414C344 384 352 352 366 320C366 358 372 392 382 438Q390 420 396 408C402 384 412 360 426 342C422 374 428 404 436 440L440 448Z",
+    FMD="M284 446Q294 426 302 414Q306 430 310 440C316 412 322 392 332 372C332 396 338 414 346 438Q352 422 358 412C364 386 372 360 384 336C384 368 390 396 398 440C404 418 412 400 422 388C418 410 422 428 428 444Z";
+   return svgScene(
+    eDefs(ePats("kha","#08060c",0.6,1,-26,"fmx")+ePats("khb","#ffd28a",0.32,1,-64,"fm")
+     +eGlowDef("khg","#ff9c34",0.62)+eGlowDef("khb2","#5aa8e8",0.5)+eSmokeF("khm",9))
+    /* 夜空压黑:烟直上,左后一辆大蓬车弧顶剪影 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#0d0a10"/><path d="M0 0h680v560H0Z" fill="url(#khax)" opacity=".55"/>'
+     +'<g filter="url(#khm)" fill="#2e2630"><ellipse cx="356" cy="196" rx="40" ry="98" opacity=".17"/><ellipse cx="370" cy="60" rx="52" ry="62" opacity=".1"/></g>'
+          +'<path d="M18 338Q104 262 190 338V346H18Z" fill="#1e1826"/><path d="M28 344h154v52H28Z" fill="#171220"/>'
+          +orn('wheel',74,406,1.15,'#2c2334',0.9)
+     +eLine("M190 338Q150 278 104 268","#c98a4a",1.5,0.38))
+    /* 中景:营地地面 → 篝火 → 火左 Evadne 下咒、火右汤米僵立 → 蓝宝石 */
+    +ly("mid",'<path d="M-30 388H710V562H-30Z" fill="#151019"/><path d="M-30 388H710V562H-30Z" fill="url(#khax)" opacity=".5"/>'
+     +'<ellipse cx="350" cy="424" rx="340" ry="216" fill="url(#khg)" opacity=".8"/><ellipse cx="350" cy="432" rx="176" ry="126" fill="url(#khg)" opacity=".5"/>'
+     +eLine("M-30 389H710","#b0763a",1.4,0.22)
+     /* Evadne:一臂平伸直指汤米,一臂高擎宝石;底光把影子翻上去 */
+     +eFig("point-curse",241,400,2.4,{col:"#0e0b12",hat:"bob",pid:"khbf",pid2:"kham",rim:"",so:0.45})
+     +'<path d="M246 240q4-44 20-84l22 7q-16 38-20 82Z" fill="#1a1420"/>'
+     +eLine("M265 232q7 68 14 118M227 205q13 12 26 1M256 256q38 8 74 20M209 350q33 10 66 0M252 232q7-36 17-66","#f0b268",1.3,0.45)
+     +'<ellipse cx="241" cy="402" rx="40" ry="8" fill="#08060a" opacity=".5"/>'
+     /* 汤米:受光僵立,面朝火 */
+     +eFig("stand",470,406,2.42,{col:"#0e0b12",hat:"cap",pid:"khbf",pid2:"kham",rim:"#f0b268",ro:0.48,rw:1.3,so:0.45,flip:true})
+     +eLine("M457 202q13 12 26 0M437 342q33 10 66-2","#f0b268",1.3,0.45)
+     +'<ellipse cx="470" cy="408" rx="42" ry="8" fill="#08060a" opacity=".5"/>'
+     /* 篝火:交叠的柴 + 三层火,亮心压在火根 */
+     +'<path d="M262 442l176-16 2 11-176 16Z" fill="#2c1a0b"/><path d="M276 424l158 24-2 10-158-24Z" fill="#241509"/>'
+     +'<path d="M266 448h170v11H266Z" fill="#1c1108"/>'
+     +eMass(FIR,[["#a8390e"],["url(#khax)",0.32]])
+     +eMass(FMD,[["#dd7a1e"],["url(#kham)",0.22]])
+     +'<path d="M292 444Q306 434 316 420C320 404 326 390 334 374C334 400 340 418 348 440Q362 430 372 416C376 402 382 390 390 380C388 402 392 424 398 442Q412 436 420 430L424 446Q356 432 292 444Z" fill="#ffcf7c"/>'
+          +eLine("M263 443l174-15M277 425l156 23","#e8a54e",1.5,0.45)
+     /* 火堆旁斜插的护符杆(intel 锚) */
+     +'<path d="M452 412l-30-108 7-2 30 108Z" fill="#33261a"/>'
+     +'<path d="M420 306v10" stroke="#c98a4a" stroke-width="1.7" fill="none"/>'
+     +orn('horseshoe',420,332,0.86,'#d8a24e',0.95)
+     +eLine("M450 410l-29-104","#e0a458",1.5,0.5)
+     /* Evadne 擎起的蓝宝石:全幅唯一冷色点 */
+     +'<ellipse cx="272" cy="158" rx="46" ry="46" fill="url(#khb2)"/>'
+     +'<path d="M272 145l12 12-12 15-12-15Z" fill="#2f6ea8"/><path d="M272 145l12 12h-24Z" fill="#8fc4ea"/>'
+     +eProp("gem",272,157,{r:12,star:0.26,cr:1.7,co:0.75,col:"#bfe0f6",core:"#eaf6ff"}))
+    /* 前景:左下车辕与车轮一角,右下一条挂着护符的绳(Doré 框) */
+    +ly("fg",eMass("M-30 562V468q58-10 102 8 46 18 62 86Z",[["#050308"],["url(#khax)",0.35]])
+     +'<path d="M-30 464q66-14 120 10l-7 17q-48-21-113-7Z" fill="#050308"/>'
+     +'<g fill="none" stroke="#050308" stroke-width="11"><circle cx="90" cy="568" r="112"/></g>'
+     +'<path d="M90 456v224M-22 568h224M10 488l160 160" stroke="#050308" stroke-width="6" fill="none"/>'
+     +eLine("M-30 466q66-13 118 10M4 478A112 112 0 0 1 186 536","#b0783a",1.7,0.42)
+     +eLine("M710 424q-72 18-118 58","#a8783c",2.6,0.55)
+     +'<path d="M664 442v24M624 460v22M590 482v18" stroke="#0a0710" stroke-width="2.6" fill="none"/>'
+     +orn('bead',664,480,0.72,'#8a6230',0.9)+orn('horseshoe',624,498,0.66,'#8a6230',0.9)
+     +'<path d="M0 508q340-16 680 0v54H0Z" fill="#060409" opacity=".78"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s6-ruby",season:6,no:"33",year:"1933",titleZh:"鲁比之死",titleEn:"Ruby's death",
   taleZh:"诅咒应验。汤米的女儿鲁比染肺结核夭折;悲恸之下他血洗了下诅咒的营地。",
   taleEn:"The curse comes due. Tommy's daughter Ruby dies of consumption; in grief he massacres the camp that cursed her.",
-  cast:["tommy","ruby"],threads:["sapphire"],art:svgScene(bg([['#1c1a1e',360],['#0e0c10',200]])+ground(360,'#100e12')+'<rect x="220" y="280" width="240" height="70" rx="6" fill="#2a2028"/><rect x="220" y="250" width="50" height="40" fill="#241a22"/><rect x="280" y="262" width="120" height="20" fill="#3a2e34"/>'+'<line x1="150" y1="220" x2="150" y2="300" stroke="#2a2018" stroke-width="6"/><circle cx="150" cy="212" r="7" fill="#e0a64e"/>'+'<g fill="#caa64a" opacity="0.13"><circle cx="150" cy="212" r="40"/></g>')},
+  cast:["tommy","ruby"],threads:["sapphire"],hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
+hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
+hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
+hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
+  art:(function(){eReset();
+   var MAT="M322 342H566L592 392H294Z";
+   return svgScene(
+    eDefs('<linearGradient id="kiW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#939da6"/><stop offset="1" stop-color="#59636c"/></linearGradient>'
+     +'<linearGradient id="kiL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8d2d6" stop-opacity="0.3"/><stop offset="1" stop-color="#c8d2d6" stop-opacity="0"/></linearGradient>'
+     +ePats("kia","#070a0c",0.6,1,4,"fmx")+ePats("kib","#d8e0e2",0.3,1,-60,"fm"))
+    /* 病房暗墙 + 一扇高窗,窗外落雨;窗台上那粒冷蓝 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#14171b"/><path d="M0 0h680v560H0Z" fill="url(#kiax)" opacity=".62"/>'
+     +eMass("M286 30h184v160H286Z",[["url(#kiW)"],["url(#kiam)",0.24]])
+     +'<path d="M300 44l-13 42M342 38l-15 50M384 42l-14 46M426 36l-15 52M462 46l-13 40M318 106l-13 44M360 102l-14 46M404 108l-13 42M446 100l-14 48" stroke="#b6c0c6" stroke-width="1.5" fill="none" opacity=".42"/>'
+     +'<path d="M286 30h184v160H286Z" fill="none" stroke="#0b0d10" stroke-width="9"/>'
+     +'<path d="M378 30v160M286 108h184" stroke="#0b0d10" stroke-width="6" fill="none"/>'
+     +'<path d="M270 190h216v15H270Z" fill="#232830"/>'+eLine("M271 191h214","#aeb6bc",1.8,0.5)
+     +'<path d="M354 178l12 12-12 15-12-15Z" fill="#2f6ea8"/><path d="M354 178l12 12h-24Z" fill="#8fc4ea"/>'
+     +eProp("gem",354,190,{r:14,star:0.28,cr:1.9,co:0.8,col:"#bfe0f6",core:"#eaf6ff"}))
+    /* 中景:一束窗光落在床单上 → 小床 → 伏在床沿的汤米 */
+    +ly("mid",'<path d="M-30 470H710V562H-30Z" fill="#101418"/>'+eLine("M-30 471H710","#7e888e",1.5,0.3)
+     +'<path d="M300 452h224l40 40H262Z" fill="#c8d2d6" opacity=".07"/>'
+     +'<path d="M302 205h152l74 235H232Z" fill="url(#kiL)"/>'
+     +'<path d="M296 244h28v150h-28z" fill="#191d22"/><path d="M290 236h40v10h-40z" fill="#1e232a"/>'
+     +'<path d="M564 300h28v100h-28z" fill="#191d22"/><path d="M558 292h40v10h-40z" fill="#1e232a"/>'
+     +eLine("M297 245v146M291 237h38M565 301v96M559 293h38","#98a2a8",1.6,0.44)
+     /* 褥面:低机位下几乎是一条窄带;床单从近侧垂下 */
+     +eMass(MAT,[["#3e454a"],["url(#kibf)",0.3]])
+     +'<path d="M330 320q46-16 92 0 10 4 10 22H322q0-18 8-22Z" fill="#c2cac9"/>'
+     +'<path d="M336 326q40-12 80 0" stroke="#8e9899" stroke-width="2" fill="none" opacity=".6"/>'
+     +'<path d="M352 316q20-8 40 2" stroke="#20262a" stroke-width="2.6" fill="none" opacity=".8"/><path d="M366 322q14-5 26 2" stroke="#20262a" stroke-width="1.8" fill="none" opacity=".5"/>'
+     +'<path d="M334 344h150q24 20 20 48H328Z" fill="#cdd4d2"/>'
+     +'<path d="M346 344h124q16 18 14 48H340Z" fill="#e9eeea"/>'
+     +'<path d="M436 344q26 14 30 48M482 344q14 16 16 48M382 344q-4 22-2 48M406 346q-2 22 0 44" stroke="#98a2a0" stroke-width="2.2" fill="none" opacity=".5"/>'
+     +'<path d="M294 392h298v58H294Z" fill="#2c3238"/><path d="M294 392h298v58H294Z" fill="url(#kiax)" opacity=".4"/>'
+     +'<path d="M330 394l-6 54M394 394l-4 54M470 394l4 54M540 394l6 54" stroke="#171b1f" stroke-width="2.6" fill="none"/>'
+     +eLine("M323 343h160M329 393h260M336 396l-5 48M474 396l4 46","#dfe6e2",1.8,0.5)
+     +'<path d="M300 450h16v46h-16zM572 450h16v42h-16z" fill="#12161a"/>'
+     /* 伏在床沿的汤米:整个跪在暗里,只有肩背一线冷光 */
+     +'<g transform="rotate(-9 345 455)">'+eFig("kneel-fallen",345,455,2,{col:"#0a0d10",hat:"cap",pid:"kibf",pid2:"kiam",rim:"#c0cace",ro:0.72,rw:1.9,so:0.34})+'</g>'
+     +eLine("M356 392q44-18 88-2M296 448q26-34 62-42M310 436q30-30 66-38","#c0cace",1.8,0.55))
+    /* 前景:左下椅背上搭着的小外套(缺席感)+ 压暗的下缘 */
+    +ly("fg",'<path d="M196 300h12v192h-12zM278 300h12v192h-12zM192 294h102v12H192Z" fill="#0c0f12"/>'
+     +'<path d="M206 322h76v10h-76zM206 350h76v10h-76z" fill="#0c0f12"/>'
+     +eLine("M197 301v188M279 301v188M193 295h100","#8e989e",1.5,0.4)
+     +'<path d="M222 306q26-8 46 4 8 26 2 56-4 22-14 34l-12-2 4-38-8 36-14-2q6-30 4-52-2-24-8-36Z" fill="#080a0d"/>'
+     +'<path d="M214 316q-10 20-8 44l10 2q-2-24 6-40Z" fill="#080a0d"/>'
+     +eLine("M224 308q24-8 44 4M268 316q6 26 0 52M216 318q-8 20-7 42","#a2acb0",1.5,0.45)
+     +eMass("M710 562V368q-40 6-52 44-10 30-8 90Z",[["#07090b"],["url(#kiax)",0.35]])
+     +'<path d="M0 496q340-14 680 0v66H0Z" fill="#070a0c" opacity=".8"/>')
+   ,{tone:0.11,vig:0});})()},
  {id:"s6-diagnosis",season:6,no:"34",year:"1934",titleZh:"假死之局",titleEn:"The false diagnosis",
   taleZh:"莫斯利买通霍尔福德医生,谎称汤米患「结核瘤」将死、诱他自尽;另一头,亚瑟戒毒归来,芬恩被逐出家门。",
   taleEn:"Mosley buys Dr. Holford to tell Tommy a 'tuberculoma' will kill him, hoping he ends himself; meanwhile Arthur kicks his habit and Finn is cast out.",
