@@ -144,9 +144,8 @@ function paintStrings(lines,svg,w){
 function setLang(l){ lang=l; state.lang=l; save(); render(route); }
 
 /* === 账房席接线层的共享件(Task 9b) ===
-   注:新增的 UI 文案走这里的行内双语,不进 T 词表 —— src/data/* 不在本任务的改动
-   范围内(Task 9a 的组件层出于同样原因用了 _ssT/_mkT)。收敛进 T 词表见报告遗留项。 */
-function nT(zh,en){ return lang==="zh"?zh:en; }
+   行内双语的 nT(zh,en) 已收敛进 src/data/i18n.js(原来这里、market-ui、ledger、
+   seat-screens 各有一份逐字节相同的副本)。 */
 
 /* 开盘夜运行时:入场费已扣标记 / 未结算的注 / 已结算结果。
    state.cases.night 是存档 v2 的**固定形状 schema 键**(见 engine/save.js 的

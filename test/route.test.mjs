@@ -119,6 +119,36 @@ ok(G.ROUTE_SECTIONS.join(",")==="title,board,scene,casebook", 'ROUTE_SECTIONS ma
   G.lang = "zh";
 }
 
+// === nT()/nZH(): the one inline-bilingual helper ===
+// Was four byte-identical copies (nT / _mkT / _ssT / _lgT, each with its own *ZH
+// predicate) across render/market-ui/seat-screens/ledger. Now one definition in the
+// i18n layer — which also means it finally lands in the DOM-less sandbox and can be
+// tested at all.
+{
+  G.lang = "zh";
+  ok(G.nZH()===true, 'nZH() true under zh');
+  ok(G.nT("中","EN")==="中", 'nT picks zh under zh');
+  G.lang = "en";
+  ok(G.nZH()===false, 'nZH() false under en');
+  ok(G.nT("中","EN")==="EN", 'nT picks en under en');
+  // the typeof guard: with no `lang` binding at all, fall back to Chinese (the
+  // source language of the writing) rather than throwing ReferenceError. Probed by
+  // loading i18n.js into a bare context with its own `var lang="zh"` line stripped —
+  // `var` at a vm script's top level is non-configurable, so it can't just be deleted.
+  const i18nSrc = readFileSync('src/data/i18n.js','utf8');
+  const stripped = i18nSrc.replace(/^var lang="zh";$/m, '/* lang binding removed by the guard probe */');
+  ok(stripped !== i18nSrc, 'probe found and stripped the `var lang="zh"` line');
+  const bare = vm.runInNewContext(stripped + '\n;[typeof lang, nZH(), nT("中","EN")]', { console });
+  ok(bare[0]==="undefined", 'probe context really has no lang binding');
+  ok(bare[1]===true && bare[2]==="中", 'nZH()/nT() fall back to zh when lang is undefined (typeof guard holds)');
+  G.lang = "zh";
+  // an empty English string is still a deliberate value, not "missing" — nT does no
+  // fallback of its own (unlike L()), because both halves are written at the call site.
+  G.lang = "en";
+  ok(G.nT("中","")==="", 'nT returns the en half verbatim, even when empty (no L()-style fallback)');
+  G.lang = "zh";
+}
+
 // === t(): back-compat + {placeholder} interpolation ===
 {
   G.lang = "zh";

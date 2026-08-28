@@ -5,8 +5,8 @@
    全部纯构造器,不读 route/state;文案双语走 L()/内置词条。
    ====================================================================== */
 
-function _ssZH(){ return (typeof lang === 'undefined') || lang === 'zh'; }
-function _ssT(zh, en){ return _ssZH() ? zh : en; }
+/* 行内双语的 nZH()/nT(zh,en) 走 src/data/i18n.js 的那一份(本文件原有的
+   _ssZH/_ssT 是它逐字节相同的副本,已删)。 */
 
 /* ---------- 三席定义(文案层在 UI,数值/解锁由传入的 seatsState 决定) ---------- */
 var SEAT_DEFS = [
@@ -70,31 +70,31 @@ function seatHall(seatsState, onEnter){
   var seats = seatsState || {};
   var el = _mkEl('div', 'seat-hall');
   el.setAttribute('role', 'group');
-  el.setAttribute('aria-label', _ssT('席位厅', 'The table'));
+  el.setAttribute('aria-label', nT('席位厅', 'The table'));
 
   var chairs = SEAT_DEFS.map(function(d){
     var s = seats[d.id] || {};
     var unlocked = !!s.unlocked, done = !!s.done;
     var status = unlocked
-      ? (done ? '<span class="seat-badge done">' + _ssT('已收官', 'Finished') + '</span>'
-              : '<span class="seat-badge open">' + _ssT('可入席', 'Open') + '</span>')
-      : '<span class="seat-badge lock">' + d.phase + ' ' + _ssT('上桌', 'to come') + '</span>';
+      ? (done ? '<span class="seat-badge done">' + nT('已收官', 'Finished') + '</span>'
+              : '<span class="seat-badge open">' + nT('可入席', 'Open') + '</span>')
+      : '<span class="seat-badge lock">' + d.phase + ' ' + nT('上桌', 'to come') + '</span>';
     var act = unlocked
       ? '<button class="seat-enter" type="button" data-seat="' + _mkEsc(d.id) + '">'
-        + (done ? _ssT('回到这一席', 'Sit again') : _ssT('入席', 'Take the seat')) + ' &#9656;</button>'
-      : '<span class="seat-lockline">' + _ssT('这把椅子还空着', 'This chair is still empty') + '</span>';
+        + (done ? nT('回到这一席', 'Sit again') : nT('入席', 'Take the seat')) + ' &#9656;</button>'
+      : '<span class="seat-lockline">' + nT('这把椅子还空着', 'This chair is still empty') + '</span>';
     var stat = (unlocked && d.id === 'clerk' && s.wealth != null)
-      ? '<div class="seat-stat"><i>' + _ssT('家底', 'Purse') + '</i><b>' + mktMoney(s.wealth) + '</b>'
-        + '<i>' + _ssT('信誉', 'Standing') + '</i><b>' + (s.trust || 0) + '</b>'
-        + (s.debt > 0 ? '<i class="red">' + _ssT('欠债', 'Debt') + '</i><b class="red">' + mktMoney(s.debt) + '</b>' : '')
+      ? '<div class="seat-stat"><i>' + nT('家底', 'Purse') + '</i><b>' + mktMoney(s.wealth) + '</b>'
+        + '<i>' + nT('信誉', 'Standing') + '</i><b>' + (s.trust || 0) + '</b>'
+        + (s.debt > 0 ? '<i class="red">' + nT('欠债', 'Debt') + '</i><b class="red">' + mktMoney(s.debt) + '</b>' : '')
         + '</div>'
       : '';
     return '<article class="seat-chair ' + (unlocked ? 'on' : 'off') + '" data-seat="' + _mkEsc(d.id) + '">'
       + (unlocked ? '' : _seatChainSvg())
       + '<div class="seat-artwrap">' + _seatChairSvg(d.id) + '</div>'
-      + '<h3 class="seat-name">' + _mkEsc(_ssZH() ? d.nameZh : d.nameEn) + '</h3>'
-      + '<p class="seat-sub">' + _mkEsc(_ssZH() ? d.subZh : d.subEn) + '</p>'
-      + '<p class="seat-line">' + _mkEsc(_ssZH() ? d.lineZh : d.lineEn) + '</p>'
+      + '<h3 class="seat-name">' + _mkEsc(nZH() ? d.nameZh : d.nameEn) + '</h3>'
+      + '<p class="seat-sub">' + _mkEsc(nZH() ? d.subZh : d.subEn) + '</p>'
+      + '<p class="seat-line">' + _mkEsc(nZH() ? d.lineZh : d.lineEn) + '</p>'
       + stat + status
       + '<div class="seat-act">' + act + '</div>'
       + '</article>';
@@ -102,8 +102,8 @@ function seatHall(seatsState, onEnter){
 
   el.innerHTML =
     '<header class="seat-hall-head">'
-    +  '<p class="seat-kicker">' + _ssT('一张桌 · 一部正史 · 三席轮坐', 'One table · one history · three seats') + '</p>'
-    +  '<h2>' + _ssT('挑一把椅子坐下', 'Pick a chair') + '</h2>'
+    +  '<p class="seat-kicker">' + nT('一张桌 · 一部正史 · 三席轮坐', 'One table · one history · three seats') + '</p>'
+    +  '<h2>' + nT('挑一把椅子坐下', 'Pick a chair') + '</h2>'
     + '</header>'
     + '<div class="seat-row">' + chairs + '</div>'
     + '<footer class="seat-foot" aria-hidden="true">'
@@ -127,7 +127,7 @@ function seatHall(seatsState, onEnter){
 function trackSelect(onPick){
   var el = _mkEl('div', 'track-select');
   el.setAttribute('role', 'group');
-  el.setAttribute('aria-label', _ssT('选轨', 'Choose your track'));
+  el.setAttribute('aria-label', nT('选轨', 'Choose your track'));
 
   var CARDS = [
     { id:'fresh',
@@ -144,20 +144,23 @@ function trackSelect(onPick){
 
   el.innerHTML =
     '<header class="track-head">'
-    +  '<p class="track-kicker">' + _ssT('开局一问', 'One question first') + '</p>'
-    +  '<h2>' + _ssT('这二十年,你看过吗?', 'These twenty years — have you seen them?') + '</h2>'
+    +  '<p class="track-kicker">' + nT('开局一问', 'One question first') + '</p>'
+    +  '<h2>' + nT('这二十年,你看过吗?', 'These twenty years — have you seen them?') + '</h2>'
     + '</header>'
     + '<div class="track-row">'
     + CARDS.map(function(c){
         return '<button class="track-card" type="button" data-track="' + c.id + '">'
-          + '<span class="track-cap">' + _mkEsc(_ssZH() ? c.capZh : c.capEn) + '</span>'
-          + '<span class="track-name">' + _mkEsc(_ssZH() ? c.nameZh : c.nameEn) + '</span>'
-          + '<span class="track-line">' + _mkEsc(_ssZH() ? c.lineZh : c.lineEn) + '</span>'
-          + '<span class="track-go">' + _ssT('就这个', 'This one') + ' &#9656;</span>'
+          + '<span class="track-cap">' + _mkEsc(nZH() ? c.capZh : c.capEn) + '</span>'
+          + '<span class="track-name">' + _mkEsc(nZH() ? c.nameZh : c.nameEn) + '</span>'
+          + '<span class="track-line">' + _mkEsc(nZH() ? c.lineZh : c.lineEn) + '</span>'
+          + '<span class="track-go">' + nT('就这个', 'This one') + ' &#9656;</span>'
           + '</button>';
       }).join('')
     + '</div>'
-    + '<p class="track-note">' + _ssT('设置里随时可以改。', 'You can change this later in settings.') + '</p>';
+    /* 这里原来写"设置里随时可以改"—— 这个游戏没有设置页。真实路径是席位厅工具条上的
+       「换轨」,而且带门禁(手上有未结算的注时锁住)。文案照实说,别开空头支票。 */
+    + '<p class="track-note">' + nT('之后在席位厅的「换轨」还能改 —— 但要等这一夜的注都结完。',
+                                    'You can switch later from “Track” at the table — once the night’s stakes have settled.') + '</p>';
 
   el.querySelectorAll('.track-card').forEach(function(b){
     b.addEventListener('click', function(){
@@ -200,7 +203,7 @@ function endingLetter(letterDef, seatState, computed, onClose){
   letterDef = letterDef || {};
   var seat = seatState || {};
   var c = computed || {};
-  var dash = _ssT('（那一笔,你自己知道）', '(that entry — you know the one)');
+  var dash = nT('（那一笔,你自己知道）', '(that entry — you know the one)');
 
   var body = String(L(letterDef, 'body') || '')
     .split('{bestBet}').join(c.bestBet || dash)
@@ -224,7 +227,7 @@ function endingLetter(letterDef, seatState, computed, onClose){
   var el = _mkEl('div', 'ending-letter seat-clerk');
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', L(letterDef, 'title') || _ssT('结局信', 'The letter'));
+  el.setAttribute('aria-label', L(letterDef, 'title') || nT('结局信', 'The letter'));
 
   var opts = (letterDef.opts && letterDef.opts.length) ? letterDef.opts : FOREVER_MARKET.options;
   var foreverOpts = opts.map(function(o, i){
@@ -237,7 +240,7 @@ function endingLetter(letterDef, seatState, computed, onClose){
     '<div class="el-sheet">'
     +  '<div class="el-wax" aria-hidden="true"><svg viewBox="-20 -22 40 44"><use href="#orn-horseshoe"/></svg></div>'
     +  '<header class="el-head">'
-    +    '<p class="el-kicker">' + _ssT('给账房的信', 'A letter to the clerk') + '</p>'
+    +    '<p class="el-kicker">' + nT('给账房的信', 'A letter to the clerk') + '</p>'
     +    '<h2>' + _mkEsc(L(letterDef, 'title')) + '</h2>'
     +  '</header>'
     +  '<div class="el-body">' + paras + '</div>'
@@ -246,20 +249,20 @@ function endingLetter(letterDef, seatState, computed, onClose){
     +      (typeof portraitSvg === 'function'
           ? '<svg viewBox="0 0 86 84" role="img" aria-hidden="true">' + portraitSvg(signer) + '</svg>' : '')
     +    '</span>'
-    +    '<span class="el-signname">' + _mkEsc(_ssZH() ? sname.zh : sname.en) + '</span>'
+    +    '<span class="el-signname">' + _mkEsc(nZH() ? sname.zh : sname.en) + '</span>'
     +  '</div>'
     +  '<div class="el-stats">'
-    +    '<span><i>' + _ssT('家底', 'Purse') + '</i><b>' + mktMoney(seat.wealth || 0) + '</b></span>'
-    +    '<span><i>' + _ssT('信誉', 'Standing') + '</i><b>' + (seat.trust || 0) + '</b></span>'
-    +    '<span><i>' + _ssT('笔数', 'Entries') + '</i><b>' + ((seat.ledger || []).length) + '</b></span>'
-    +    (seat.debt > 0 ? '<span class="red"><i>' + _ssT('欠债', 'Debt') + '</i><b>' + mktMoney(seat.debt) + '</b></span>' : '')
+    +    '<span><i>' + nT('家底', 'Purse') + '</i><b>' + mktMoney(seat.wealth || 0) + '</b></span>'
+    +    '<span><i>' + nT('信誉', 'Standing') + '</i><b>' + (seat.trust || 0) + '</b></span>'
+    +    '<span><i>' + nT('笔数', 'Entries') + '</i><b>' + ((seat.ledger || []).length) + '</b></span>'
+    +    (seat.debt > 0 ? '<span class="red"><i>' + nT('欠债', 'Debt') + '</i><b>' + mktMoney(seat.debt) + '</b></span>' : '')
     +  '</div>'
     +  '<article class="mkt-card seat-clerk big forever" data-mid="' + FOREVER_MARKET.id + '" data-kind="outcome">'
     +    '<div class="mkt-slate">'
     +      '<div class="mkt-rail" aria-hidden="true"><i></i><i></i></div>'
     +      '<header class="mkt-head">'
     +        '<span class="mkt-kind" data-k="outcome">' + _mkEsc(mktKindLabel('outcome')) + '</span>'
-    +        '<span class="mkt-tag big">' + _ssT('尾注', 'Last call') + '</span>'
+    +        '<span class="mkt-tag big">' + nT('尾注', 'Last call') + '</span>'
     +        '<span class="mkt-odds">×?</span>'
     +      '</header>'
     +      '<p class="mkt-prompt">' + _mkEsc(L(FOREVER_MARKET, 'prompt')) + '</p>'
@@ -267,10 +270,10 @@ function endingLetter(letterDef, seatState, computed, onClose){
     +      '<div class="mkt-state"><p class="mkt-note">' + _mkEsc(L(FOREVER_MARKET, 'note')) + '</p></div>'
     +    '</div>'
     +    '<span class="mkt-stampwrap" aria-hidden="true"><span class="mkt-stamp forever">'
-    +      _ssT('永不结算', 'NEVER SETTLES') + '</span></span>'
+    +      nT('永不结算', 'NEVER SETTLES') + '</span></span>'
     +  '</article>'
     +  '<footer class="el-foot"><button class="el-close" type="button">'
-    +    _ssT('合上案卷', 'Close the dossier') + '</button></footer>'
+    +    nT('合上案卷', 'Close the dossier') + '</button></footer>'
     + '</div>';
 
   /* review fix:焦点管理走 market-ui.js 的共用助手(它排在本文件前,直接当全局函数用) */

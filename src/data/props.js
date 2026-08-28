@@ -37,4 +37,5 @@ var PROP_MAP={
  "s6-ruby":{kind:"gem",x:52,y:34,lz:"被诅咒的宝石",le:"the cursed stone"},
  "s6-finale":{kind:"match",x:30,y:40,lz:"点火的火柴",le:"the match"}
 };
- var RAIN={"s5-fog":1,"s6-ruby":1,"s2-polly":1};
+/* 下雨的幕(scene-ui 据此叠一层 .fx-rain) */
+var RAIN={"s5-fog":1,"s6-ruby":1,"s2-polly":1};

@@ -19,9 +19,9 @@ var L = (typeof L !== 'undefined') ? L : function(o, f){
   return o[f + ((typeof lang !== 'undefined' && lang === 'zh') ? 'Zh' : 'En')] || o[f + 'Zh'] || '';
 };
 
-/* ---------- 小工具 ---------- */
-function _mkZH(){ return (typeof lang === 'undefined') || lang === 'zh'; }
-function _mkT(zh, en){ return _mkZH() ? zh : en; }
+/* ---------- 小工具 ----------
+   行内双语的 nZH()/nT(zh,en) 走 src/data/i18n.js 的那一份(本文件原有的
+   _mkZH/_mkT 是它逐字节相同的副本,已删)。 */
 function _mkEsc(s){
   return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
     return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;';
@@ -55,7 +55,7 @@ var MKT_KIND = {
 };
 function mktKindLabel(kind){
   var e = MKT_KIND[kind];
-  return e ? (_mkZH() ? e.zh : e.en) : (kind || '');
+  return e ? (nZH() ? e.zh : e.en) : (kind || '');
 }
 
 /* 赔率显示:统一 1 位小数,永远带 × 前缀 */
@@ -81,10 +81,10 @@ function mktOptionLabel(o){
   if (o.ref){
     var cid = mktOptionRef(o);
     var c = (cid && typeof charById === 'function') ? charById(cid) : null;
-    if (c) return _mkZH() ? c.nameZh : c.nameEn;
+    if (c) return nZH() ? c.nameZh : c.nameEn;
     var pin = (typeof pinById === 'function') ? pinById(o.ref) : null;
     if (pin && pin.kind !== 'photo' && typeof sceneById === 'function'){
-      var s = sceneById(pin.ref); if (s) return _mkZH() ? s.titleZh : s.titleEn;
+      var s = sceneById(pin.ref); if (s) return nZH() ? s.titleZh : s.titleEn;
     }
     return cid || o.ref;
   }
@@ -137,16 +137,16 @@ function mktCard(m, odds, st){
     +  '<div class="mkt-rail" aria-hidden="true"><i></i><i></i></div>'
     +  '<header class="mkt-head">'
     +    '<span class="mkt-kind" data-k="' + _mkEsc(m.kind || '') + '">' + _mkEsc(mktKindLabel(m.kind)) + '</span>'
-    +    (m.big  ? '<span class="mkt-tag big">'  + _mkT('大盘', 'Main')  + '</span>' : '')
-    +    (m.trap ? '<span class="mkt-tag trap">' + _mkT('陷阱', 'Trap')  + '</span>' : '')
-    +    '<span class="mkt-odds" title="' + _mkT('赔率', 'Odds') + '">' + _mkEsc(mktOddsText(odds)) + '</span>'
+    +    (m.big  ? '<span class="mkt-tag big">'  + nT('大盘', 'Main')  + '</span>' : '')
+    +    (m.trap ? '<span class="mkt-tag trap">' + nT('陷阱', 'Trap')  + '</span>' : '')
+    +    '<span class="mkt-odds" title="' + nT('赔率', 'Odds') + '">' + _mkEsc(mktOddsText(odds)) + '</span>'
     +  '</header>'
     +  '<p class="mkt-prompt">' + _mkEsc(L(m, 'prompt')) + '</p>'
     +  '<ol class="mkt-opts">' + _mktOptsHtml(m, st) + '</ol>'
     +  '<div class="mkt-state">' + _mktStateHtml(m, odds, st) + '</div>'
     +  '<div class="mkt-act">' + _mktActHtml(m, st) + '</div>'
     + '</div>'
-    + '<span class="mkt-stampwrap" aria-hidden="true"><span class="mkt-stamp">' + _mkT('封盘', 'CLOSED') + '</span></span>'
+    + '<span class="mkt-stampwrap" aria-hidden="true"><span class="mkt-stamp">' + nT('封盘', 'CLOSED') + '</span></span>'
     + '<span class="mkt-pin" aria-hidden="true"></span>'
     + '<span class="mkt-snip" aria-hidden="true"><i></i><i></i></span>'
     + '<span class="mkt-cross" aria-hidden="true">'
@@ -173,13 +173,13 @@ function _mktOptsHtml(m, st){
   var faceSize = m.big ? 52 : 44;
   return opts.map(function(o, i){
     var c = 'mkt-opt', mark = '';
-    if (bet && bet.choice === i){ c += ' chosen'; mark = _mkT('你押的', 'YOURS'); }
+    if (bet && bet.choice === i){ c += ' chosen'; mark = nT('你押的', 'YOURS'); }
     if (settled){
       if (i === m.answer){
         c += ' answer';
         /* 押中的那一项和"只是正解"的那一项要分得开 —— 前者是玩家的功劳 */
-        mark = (bet && bet.choice === i) ? _mkT('押中了', 'CALLED IT') : _mkT('正解', 'TRUE');
-      } else if (bet && bet.choice === i){ c += ' miss'; mark = _mkT('押砸', 'MISS'); }
+        mark = (bet && bet.choice === i) ? nT('押中了', 'CALLED IT') : nT('正解', 'TRUE');
+      } else if (bet && bet.choice === i){ c += ' miss'; mark = nT('押砸', 'MISS'); }
     }
     return '<li class="' + c + '">'
       + mktFaceHtml(o, faceSize, i)
@@ -200,38 +200,38 @@ function _mktStateHtml(m, odds, st){
     var net = settled.won ? (payout - (bet ? bet.stake : 0)) : -(bet ? bet.stake : 0);
     var money = bet
       ? '<span class="mkt-net ' + (net >= 0 ? 'up' : 'down') + '">' + (net >= 0 ? '+' : '') + mktMoney(net) + '</span>'
-      : '<span class="mkt-net idle">' + _mkT('未落注', 'no stake') + '</span>';
+      : '<span class="mkt-net idle">' + nT('未落注', 'no stake') + '</span>';
     return '<p class="mkt-settleline"><span class="mkt-verdict ' + (settled.won ? 'won' : 'lost') + '">'
-      + (settled.won ? _mkT('押中', 'CALLED') : _mkT('押砸', 'MISSED')) + '</span>' + money + '</p>'
+      + (settled.won ? nT('押中', 'CALLED') : nT('押砸', 'MISSED')) + '</span>' + money + '</p>'
       + '<p class="mkt-settletext">' + _mkEsc(L(m, 'settle')) + '</p>';
   }
   if (st.locked){
     var need = (m.requires || []).map(function(id){
       var s = (typeof sceneById === 'function') ? sceneById(id) : null;
-      return s ? (_mkZH() ? s.titleZh : s.titleEn) : id;
-    }).filter(Boolean).join(_mkT('、', ', '));
+      return s ? (nZH() ? s.titleZh : s.titleEn) : id;
+    }).filter(Boolean).join(nT('、', ', '));
     return '<p class="mkt-note lock">'
-      + (need ? _mkT('未开盘 · 先查证:', 'Not open — examine first: ') + _mkEsc(need)
-              : _mkT('未开盘 · 条件还不够', 'Not open yet — conditions unmet'))
+      + (need ? nT('未开盘 · 先查证:', 'Not open — examine first: ') + _mkEsc(need)
+              : nT('未开盘 · 条件还不够', 'Not open yet — conditions unmet'))
       + '</p>';
   }
   var lines = [];
   if (bet){
-    lines.push('<p class="mkt-betline"><span class="mkt-betlab">' + _mkT('已押', 'Staked') + '</span>'
+    lines.push('<p class="mkt-betline"><span class="mkt-betlab">' + nT('已押', 'Staked') + '</span>'
       + '<b>' + _mkEsc(mktOptionLabel((m.options || [])[bet.choice])) + '</b>'
       + '<span class="mkt-betnum">' + mktMoney(bet.stake) + ' @ ' + mktOddsText(bet.odds) + '</span>'
       + '<span class="mkt-betret">→ ' + mktMoney(Math.round(bet.stake * bet.odds)) + '</span></p>');
   }
   if (st.windowClosed){
-    lines.push('<p class="mkt-note closed">' + _mkT('已封盘 · 不再收注', 'Board closed — no more stakes') + '</p>');
+    lines.push('<p class="mkt-note closed">' + nT('已封盘 · 不再收注', 'Board closed — no more stakes') + '</p>');
   } else if (m.window == null){
-    lines.push('<p class="mkt-note">' + _mkT('小盘 · 随时可押', 'Side market — always open')
-      + (examined ? '<i>' + _mkT('已查证 ' + examined + ' 条', examined + ' examined') + '</i>' : '') + '</p>');
+    lines.push('<p class="mkt-note">' + nT('小盘 · 随时可押', 'Side market — always open')
+      + (examined ? '<i>' + nT('已查证 ' + examined + ' 条', examined + ' examined') + '</i>' : '') + '</p>');
   } else {
     var left = Math.max(0, m.window - examined);
     lines.push('<p class="mkt-note' + (left <= 1 ? ' warn' : '') + '">'
-      + _mkT('落注窗口 · 还剩 ' + left + ' 条查证', 'Window — ' + left + ' more to examine')
-      + '<i>' + _mkT('每查一条,赔率降 1', 'each check drops the odds by 1') + '</i></p>');
+      + nT('落注窗口 · 还剩 ' + left + ' 条查证', 'Window — ' + left + ' more to examine')
+      + '<i>' + nT('每查一条,赔率降 1', 'each check drops the odds by 1') + '</i></p>');
   }
   return lines.join('');
 }
@@ -239,7 +239,7 @@ function _mktStateHtml(m, odds, st){
 function _mktActHtml(m, st){
   if (st.settled || st.locked || st.windowClosed || st.bet) return '';
   return '<button class="mkt-bet" type="button" data-mid="' + _mkEsc(m.id || '') + '">'
-    + _mkT('押一注', 'Place a bet') + '</button>';
+    + nT('押一注', 'Place a bet') + '</button>';
 }
 
 /* 把一张已在 DOM 里的盘口卡切到"已结算"面 —— runSettle 在翻牌到一半时调用,
@@ -327,7 +327,7 @@ function betSlip(m, odds, seatMoney, onConfirm, onCancel){
   var ov = _mkEl('div', 'mkt-slip-ov seat-clerk');
   ov.setAttribute('role', 'dialog');
   ov.setAttribute('aria-modal', 'true');
-  ov.setAttribute('aria-label', _mkT('落注', 'Place a bet'));
+  ov.setAttribute('aria-label', nT('落注', 'Place a bet'));
 
   var optHtml = (m.options || []).map(function(o, i){
     return '<button class="slip-opt" type="button" data-i="' + i + '">'
@@ -341,7 +341,7 @@ function betSlip(m, odds, seatMoney, onConfirm, onCancel){
     var dis = (tr.v <= 0 || tr.v > money);
     return '<button class="slip-tier" type="button" data-v="' + tr.v + '" data-k="' + tr.k + '"'
       + (dis ? ' disabled' : '') + '>'
-      + '<span class="slip-tlab">' + (_mkZH() ? tr.zh : tr.en) + '</span>'
+      + '<span class="slip-tlab">' + (nZH() ? tr.zh : tr.en) + '</span>'
       + '<span class="slip-tval">' + mktMoney(tr.v) + '</span></button>';
   }).join('');
 
@@ -350,22 +350,22 @@ function betSlip(m, odds, seatMoney, onConfirm, onCancel){
     + '<header class="slip-head">'
     +   '<span class="mkt-kind" data-k="' + _mkEsc(m.kind || '') + '">' + _mkEsc(mktKindLabel(m.kind)) + '</span>'
     +   '<span class="slip-odds">' + _mkEsc(mktOddsText(odds)) + '</span>'
-    +   '<button class="slip-x" type="button" aria-label="' + _mkT('取消', 'Cancel') + '">×</button>'
+    +   '<button class="slip-x" type="button" aria-label="' + nT('取消', 'Cancel') + '">×</button>'
     + '</header>'
     + '<p class="slip-prompt">' + _mkEsc(L(m, 'prompt')) + '</p>'
-    + '<div class="slip-sect"><h4>' + _mkT('押哪一个', 'Pick one') + '</h4>'
+    + '<div class="slip-sect"><h4>' + nT('押哪一个', 'Pick one') + '</h4>'
     +   '<div class="slip-opts">' + optHtml + '</div></div>'
-    + '<div class="slip-sect"><h4>' + _mkT('下多少', 'How much') + '</h4>'
+    + '<div class="slip-sect"><h4>' + nT('下多少', 'How much') + '</h4>'
     +   '<div class="slip-tiers">' + tierHtml + '</div></div>'
     + '<div class="slip-calc">'
-    +   '<span class="slip-purse">' + _mkT('家底', 'Purse') + ' <b>' + mktMoney(money) + '</b></span>'
-    +   '<span class="slip-payout" aria-live="polite">' + _mkT('先选一档注码', 'Pick a stake first') + '</span>'
+    +   '<span class="slip-purse">' + nT('家底', 'Purse') + ' <b>' + mktMoney(money) + '</b></span>'
+    +   '<span class="slip-payout" aria-live="polite">' + nT('先选一档注码', 'Pick a stake first') + '</span>'
     + '</div>'
     + '<p class="slip-warn' + (broke ? '' : ' hidden') + '">'
-    +   _mkT('家底不够,先去跑趟腿。', "Not enough in the purse — go run an errand first.") + '</p>'
+    +   nT('家底不够,先去跑趟腿。', "Not enough in the purse — go run an errand first.") + '</p>'
     + '<footer class="slip-foot">'
-    +   '<button class="slip-cancel" type="button">' + _mkT('算了', 'Leave it') + '</button>'
-    +   '<button class="slip-ok" type="button" disabled>' + _mkT('落注', 'Lay it down') + '</button>'
+    +   '<button class="slip-cancel" type="button">' + nT('算了', 'Leave it') + '</button>'
+    +   '<button class="slip-ok" type="button" disabled>' + nT('落注', 'Lay it down') + '</button>'
     + '</footer>'
     + '</div>';
 
@@ -389,12 +389,12 @@ function betSlip(m, odds, seatMoney, onConfirm, onCancel){
     okBtn.disabled = !ready;
     if (stake === null){
       payoutEl.className = 'slip-payout';
-      payoutEl.textContent = _mkT('先选一档注码', 'Pick a stake first');
+      payoutEl.textContent = nT('先选一档注码', 'Pick a stake first');
     } else {
       var pay = Math.round(stake * (Number(odds) || 0));
       payoutEl.className = 'slip-payout live';
       payoutEl.innerHTML = mktMoney(stake) + ' <i>' + _mkEsc(mktOddsText(odds)) + '</i> = <b>' + mktMoney(pay) + '</b>'
-        + '<em>' + _mkT('净赚 ', 'net ') + '+' + mktMoney(pay - stake) + '</em>';
+        + '<em>' + nT('净赚 ', 'net ') + '+' + mktMoney(pay - stake) + '</em>';
     }
   }
 
@@ -450,16 +450,16 @@ function fateSlipCard(thread, st, onWager){
   el.setAttribute('data-thread', thread.id || '');
   el.setAttribute('data-mid', thread.id || '');   /* runSettle 用同一把钥匙找卡 */
   el.setAttribute('role', 'group');
-  el.setAttribute('aria-label', _mkT('命运签', 'Fate slip') + ' · ' + (_mkZH() ? thread.nameZh : thread.nameEn));
+  el.setAttribute('aria-label', nT('命运签', 'Fate slip') + ' · ' + (nZH() ? thread.nameZh : thread.nameEn));
   el._mkt = thread;
 
   var win = thread.stakeWindow || {};
   function caseLabel(id){
     var c = (id && typeof caseById === 'function') ? caseById(id) : null;
-    return c ? (_mkZH() ? c.titleZh : c.titleEn) : (id || '');
+    return c ? (nZH() ? c.titleZh : c.titleEn) : (id || '');
   }
   var winLine = (win.openCase || win.closeCase)
-    ? _mkT('建仓 ', 'Opens ') + caseLabel(win.openCase) + ' → ' + _mkT('平仓 ', 'settles ') + caseLabel(win.closeCase)
+    ? nT('建仓 ', 'Opens ') + caseLabel(win.openCase) + ' → ' + nT('平仓 ', 'settles ') + caseLabel(win.closeCase)
     : '';
 
   var omen = settled
@@ -482,16 +482,16 @@ function fateSlipCard(thread, st, onWager){
     var pay = settled.payout != null ? settled.payout : (bet ? Math.round(bet.stake * bet.odds) : 0);
     var net = settled.won ? pay - (bet ? bet.stake : 0) : -(bet ? bet.stake : 0);
     footHtml = '<span class="fate-verdict ' + (settled.won ? 'won' : 'lost') + '">'
-      + (settled.won ? _mkT('应验', 'It held') : _mkT('落空', 'It missed')) + '</span>'
+      + (settled.won ? nT('应验', 'It held') : nT('落空', 'It missed')) + '</span>'
       + (bet ? '<span class="mkt-net ' + (net >= 0 ? 'up' : 'down') + '">' + (net >= 0 ? '+' : '') + mktMoney(net) + '</span>' : '');
   } else if (bet){
-    footHtml = '<span class="fate-held">' + _mkT('已建仓 ', 'Position open ')
+    footHtml = '<span class="fate-held">' + nT('已建仓 ', 'Position open ')
       + mktMoney(bet.stake) + ' @ ' + mktOddsText(bet.odds) + '</span>';
   } else if (canWager){
     footHtml = '<button class="fate-bet" type="button" data-thread="' + _mkEsc(thread.id || '') + '">'
-      + _mkT('押这一签', 'Take the slip') + '</button>';
+      + nT('押这一签', 'Take the slip') + '</button>';
   } else {
-    footHtml = '<span class="fate-held muted">' + _mkT('这一签已经过了', 'This slip has passed') + '</span>';
+    footHtml = '<span class="fate-held muted">' + nT('这一签已经过了', 'This slip has passed') + '</span>';
   }
 
   el.innerHTML =
@@ -501,8 +501,8 @@ function fateSlipCard(thread, st, onWager){
     + '<svg class="fate-orn bl" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#orn-wheel"/></svg>'
     + '<svg class="fate-orn br" viewBox="-20 -22 40 44" aria-hidden="true"><use href="#orn-horseshoe"/></svg>'
     + '<div class="fate-body">'
-    +   '<div class="fate-tag">' + _mkT('命运签', 'THE FATE SLIP') + '</div>'
-    +   '<h3 class="fate-name">' + _mkEsc(_mkZH() ? thread.nameZh : thread.nameEn) + '</h3>'
+    +   '<div class="fate-tag">' + nT('命运签', 'THE FATE SLIP') + '</div>'
+    +   '<h3 class="fate-name">' + _mkEsc(nZH() ? thread.nameZh : thread.nameEn) + '</h3>'
     +   '<div class="fate-rule" aria-hidden="true"></div>'
     +   '<p class="fate-wager">' + _mkEsc(L(thread, 'wager')) + '</p>'
     +   '<ol class="fate-opts">' + optHtml + '</ol>'
@@ -545,7 +545,7 @@ function mktRemarkToast(host, text, ms, timers){
   if (!col){ col = _mkEl('div', 'mkt-remarks'); host.appendChild(col); }
   var t = _mkEl('div', 'mkt-remark');
   t.innerHTML = '<p>' + _mkEsc(text) + '</p>'
-    + '<button class="mkt-remark-x" type="button" aria-label="' + _mkT('知道了', 'Dismiss') + '">×</button>';
+    + '<button class="mkt-remark-x" type="button" aria-label="' + nT('知道了', 'Dismiss') + '">×</button>';
   function kill(){ if (t.parentNode) t.parentNode.removeChild(t); }
   t.querySelector('.mkt-remark-x').addEventListener('click', kill);
   col.appendChild(t);
@@ -591,7 +591,7 @@ function runSettle(caseData, seatState, betsWithResults, hooks){
   /* 1) 封盘锣 + 封盘章砸下 */
   _mkSfx('gong');
   var gong = _mkEl('div', 'mkt-gong');
-  gong.innerHTML = '<span class="mkt-gong-seal">' + _mkT('封盘', 'BOARD CLOSED') + '</span>';
+  gong.innerHTML = '<span class="mkt-gong-seal">' + nT('封盘', 'BOARD CLOSED') + '</span>';
   host.appendChild(gong);
   _mkFx(gong, 'fx-gong');
   later(function(){

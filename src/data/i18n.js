@@ -49,3 +49,19 @@ function LAlt(obj,field){
  var v=obj[field+(lang==="zh"?"En":"Zh")];
  return (v===undefined||v===null||v==="") ? (obj[field+"Zh"]!==undefined?obj[field+"Zh"]:"") : v;
 }
+
+/* nZH() / nT(zh,en) —— 行内双语。写法上与 t(key) 是两种分工,不是两套体系:
+     t(key)     复用的短标签(按钮/表头/状态词),值住在上面那张 T 表里
+     nT(zh,en)  只出现一次的长文案(开盘夜的旁白、评语、提示条、结局信框架)
+   把只用一次的整句塞进 T 表,读代码时要为每一句多跳一次;把复用的短词写成行内,
+   改一处漏三处。分界线就是"这句话出现几次"。
+
+   曾经这一个函数在四个文件里各有一份逐字节相同的副本(nT/_mkT/_ssT/_lgT,
+   各自还带一份 *ZH 谓词),共 145 处调用 —— 组件层当初想保留"脱离主程序单跑预览页"
+   的能力,代价是四份会各自漂移的真理。现在收敛成这一份,住在 i18n 层:它排在所有
+   ui/* 之前,谁都看得见,而且落在 DOM 无关子集里,test/route.test.mjs 直接测得到。
+
+   typeof 守卫保留:i18n.js 之外的加载顺序意外(或往后有人在 lang 赋值前调用)时,
+   退回中文而不是抛 ReferenceError —— 中文是本作的原文语种。 */
+function nZH(){ return (typeof lang==="undefined") || lang==="zh"; }
+function nT(zh,en){ return nZH() ? zh : en; }

@@ -6,37 +6,31 @@
    —— 纯构造器:不读全局 state,不写存档;关闭由 opts.onClose 决定去哪。
    ============================================================================== */
 
-function _lgZH(){ return (typeof lang === 'undefined') || lang === 'zh'; }
-function _lgT(zh, en){ return _lgZH() ? zh : en; }
+/* 行内双语的 nZH()/nT(zh,en) 走 src/data/i18n.js 的那一份(本文件原有的
+   _lgZH/_lgT 是它逐字节相同的副本,已删)。 */
 
-/* 行内的案/盘口回查(数据缺席时优雅退回 id 本身,预览页也能跑) */
+/* 行内的案回查(数据缺席时优雅退回 id 本身) */
 function _lgCaseTitle(caseId){
   var c = (caseId && typeof caseById === 'function') ? caseById(caseId) : null;
-  return c ? (_lgZH() ? c.titleZh : c.titleEn) : (caseId || '—');
+  return c ? (nZH() ? c.titleZh : c.titleEn) : (caseId || '—');
 }
-function _lgMarket(caseId, marketId){
-  if (typeof CASES === 'undefined' || !marketId) return null;
-  for (var i = 0; i < CASES.length; i++){
-    var ms = CASES[i].markets || [];
-    for (var j = 0; j < ms.length; j++) if (ms[j].id === marketId) return ms[j];
-  }
-  return null;
-}
-function _lgThread(id){
-  if (typeof THREADS === 'undefined' || !id) return null;
-  for (var i = 0; i < THREADS.length; i++) if (THREADS[i].id === id) return THREADS[i];
-  return null;
-}
-/* 一笔账的"押了什么"—— 盘口题面缩写 + 所押选项 */
+/* 一笔账的"押了什么"—— 盘口题面缩写 + 所押选项。
+   盘口/命运签的 id→数据回查走 render.js 的 marketById(它排在本文件之前):
+   原来这里另有一份 _lgMarket/_lgThread,是同一次遍历的第二份实现。
+   区别只在 marketById 会把命运签包成盘口形状(fateMarket),所以下面按
+   wagerOptions 判断该读 prompt 还是 wager —— 包出来的对象两边字段都在。 */
 function _lgRowLabels(r){
-  var m = _lgMarket(r.caseId, r.marketId);
-  var th = m ? null : _lgThread(r.marketId);
+  var found = (typeof marketById === 'function') ? marketById(r.marketId) : null;
+  /* 命运签:marketById 返回的是 fateMarket() 的包装,原线索对象另取(取 name/wager 用) */
+  var th = (found && found.kind === 'thread' && typeof THREADS !== 'undefined')
+    ? THREADS.filter(function(x){ return x.id === r.marketId; })[0] : null;
+  var m = th ? null : found;
   var subject, choice;
   if (m){
-    subject = _mkShort(L(m, 'prompt'), _lgZH() ? 22 : 46);
+    subject = _mkShort(L(m, 'prompt'), nZH() ? 22 : 46);
     choice  = mktOptionLabel((m.options || [])[r.choice]);
   } else if (th){
-    subject = _mkShort(L(th, 'wager'), _lgZH() ? 22 : 46);
+    subject = _mkShort(L(th, 'wager'), nZH() ? 22 : 46);
     choice  = mktOptionLabel((th.wagerOptions || [])[r.choice]);
   } else {
     subject = r.marketId || '—';
@@ -61,27 +55,27 @@ function ledgerPage(seatState, opts){
   var el = _mkEl('div', 'ledger-page seat-clerk');
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', _lgT('总账', 'The family book'));
+  el.setAttribute('aria-label', nT('总账', 'The family book'));
 
   var head =
     '<header class="lg-head">'
     + '<div class="lg-title">'
-    +   '<h2>' + _mkEsc(opts.title || _lgT('总账', 'The Family Book')) + '</h2>'
-    +   '<p class="lg-sub">' + _mkEsc(opts.subtitle || _lgT('谢尔比公司 · 账房记', 'Shelby Company Ltd · kept by the clerk')) + '</p>'
+    +   '<h2>' + _mkEsc(opts.title || nT('总账', 'The Family Book')) + '</h2>'
+    +   '<p class="lg-sub">' + _mkEsc(opts.subtitle || nT('谢尔比公司 · 账房记', 'Shelby Company Ltd · kept by the clerk')) + '</p>'
     + '</div>'
-    + '<button class="lg-x" type="button" aria-label="' + _lgT('合上', 'Close') + '">' + _lgT('合上账本', 'Close the book') + ' ×</button>'
+    + '<button class="lg-x" type="button" aria-label="' + nT('合上', 'Close') + '">' + nT('合上账本', 'Close the book') + ' ×</button>'
     + '</header>'
     + '<div class="lg-stats">'
-    +   '<span class="lg-stat"><i>' + _lgT('家底', 'Purse') + '</i><b>' + mktMoney(seat.wealth || 0) + '</b></span>'
-    +   '<span class="lg-stat"><i>' + _lgT('信誉', 'Standing') + '</i><b>' + (seat.trust || 0) + '</b></span>'
-    +   '<span class="lg-stat"><i>' + _lgT('笔数', 'Entries') + '</i><b>' + rows.length + '</b></span>'
-    +   '<span class="lg-stat"><i>' + _lgT('押中', 'Called') + '</i><b>' + wins + '/' + rows.length + '</b></span>'
+    +   '<span class="lg-stat"><i>' + nT('家底', 'Purse') + '</i><b>' + mktMoney(seat.wealth || 0) + '</b></span>'
+    +   '<span class="lg-stat"><i>' + nT('信誉', 'Standing') + '</i><b>' + (seat.trust || 0) + '</b></span>'
+    +   '<span class="lg-stat"><i>' + nT('笔数', 'Entries') + '</i><b>' + rows.length + '</b></span>'
+    +   '<span class="lg-stat"><i>' + nT('押中', 'Called') + '</i><b>' + wins + '/' + rows.length + '</b></span>'
     + '</div>';
 
   var body;
   if (!rows.length){
-    body = '<div class="lg-empty"><p>' + _lgT('这一页还是空的。', 'This page is still empty.') + '</p>'
-      + '<p class="lg-empty-sub">' + _lgT('先去开一夜盘。', 'Go and open a night of book.') + '</p></div>';
+    body = '<div class="lg-empty"><p>' + nT('这一页还是空的。', 'This page is still empty.') + '</p>'
+      + '<p class="lg-empty-sub">' + nT('先去开一夜盘。', 'Go and open a night of book.') + '</p></div>';
   } else {
     var trs = rows.map(function(r, i){
       var lab = _lgRowLabels(r);
@@ -102,30 +96,30 @@ function ledgerPage(seatState, opts){
     body = '<div class="lg-scroll"><table class="lg-table">'
       + '<thead><tr>'
       +   '<th class="lg-no">#</th>'
-      +   '<th>' + _lgT('案', 'Case') + '</th>'
-      +   '<th>' + _lgT('盘口', 'Market') + '</th>'
-      +   '<th>' + _lgT('押', 'Called') + '</th>'
-      +   '<th class="lg-num">' + _lgT('注码', 'Stake') + '</th>'
-      +   '<th class="lg-num">' + _lgT('赔率', 'Odds') + '</th>'
-      +   '<th class="lg-num">' + _lgT('盈亏', 'P/L') + '</th>'
+      +   '<th>' + nT('案', 'Case') + '</th>'
+      +   '<th>' + nT('盘口', 'Market') + '</th>'
+      +   '<th>' + nT('押', 'Called') + '</th>'
+      +   '<th class="lg-num">' + nT('注码', 'Stake') + '</th>'
+      +   '<th class="lg-num">' + nT('赔率', 'Odds') + '</th>'
+      +   '<th class="lg-num">' + nT('盈亏', 'P/L') + '</th>'
       + '</tr></thead>'
       + '<tbody>' + trs + '</tbody>'
       /* 合计行不复用 注码/赔率 两列 —— 把总额塞进"赔率"栏是错读的 */
       + '<tfoot><tr class="lg-total">'
-      +   '<td colspan="6">' + _lgT('盈亏合计', 'Net for the book')
-      +     '<i>' + _lgT('共押 ', 'staked ') + mktMoney(staked)
-      +     _lgT(' · 回 ', ' · returned ') + mktMoney(back) + '</i></td>'
+      +   '<td colspan="6">' + nT('盈亏合计', 'Net for the book')
+      +     '<i>' + nT('共押 ', 'staked ') + mktMoney(staked)
+      +     nT(' · 回 ', ' · returned ') + mktMoney(back) + '</i></td>'
       +   '<td class="lg-num lg-pnl ' + (net >= 0 ? 'up' : 'down') + '">' + (net > 0 ? '+' : '') + mktMoney(net) + '</td>'
       + '</tr></tfoot>'
       + '</table></div>'
       /* 竖屏下表格在自己的容器里横向滚动 —— 给一句可发现性提示(≥721px 时 CSS 隐藏) */
-      + '<p class="lg-swipe">' + _lgT('← 左右滑动看完整一行', '← swipe the table for the rest of each row') + '</p>';
+      + '<p class="lg-swipe">' + nT('← 左右滑动看完整一行', '← swipe the table for the rest of each row') + '</p>';
   }
 
   var debt = Number(seat.debt) || 0;
   var debtLine = debt > 0
-    ? '<p class="lg-debt">' + _lgT('欠 Polly', 'Owed to Polly') + ' <b>' + mktMoney(debt) + '</b>'
-      + '<i>' + _lgT('红字未销 —— 这一笔比什么都难看。', 'Red ink, unpaid — nothing on this page looks worse.') + '</i></p>'
+    ? '<p class="lg-debt">' + nT('欠 Polly', 'Owed to Polly') + ' <b>' + mktMoney(debt) + '</b>'
+      + '<i>' + nT('红字未销 —— 这一笔比什么都难看。', 'Red ink, unpaid — nothing on this page looks worse.') + '</i></p>'
     : '';
 
   var foot =
