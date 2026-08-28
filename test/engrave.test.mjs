@@ -13,7 +13,8 @@ function loadSandbox(){
   return ctx;
 }
 
-const REDRAWN = ['s1-showdown', 's2-garrison', 's5-fog'];
+/* 重绘完成的判据 = 该幕带了 hotspots 字段。新幕一落地就自动进入全套体检,不必手工登记。 */
+const MIN_REDRAWN = 3;       /* 样板三幕保底,防止 loader 出错时整组检查静默跳过 */
 const ART_MAX = 9216;        /* 每幕 art 字符串预算 9KB */
 const VB_W = 680, VB_H = 560;
 const BAND_L = 211, BAND_R = 469;   /* 375x812 竖屏 slice 裁切后仍然可见的横向区间 */
@@ -51,11 +52,15 @@ function runSuite(){
     });
   });
 
-  /* 逐幕:预算 / filter 数 / hotspots */
-  REDRAWN.forEach(function(id){
-    const sc = G.SCENES.filter(function(s){ return s.id === id; })[0];
-    ok(!!sc, '找不到场景 ' + id);
-    if (!sc) return;
+  /* 逐幕:预算 / filter 数 / hotspots —— 对象为「所有带 hotspots 的幕」 */
+  const REDRAWN = G.SCENES.filter(function(s){ return s.hotspots !== undefined; });
+  ok(REDRAWN.length >= MIN_REDRAWN,
+    '带 hotspots 的幕只有 ' + REDRAWN.length + ' 个,少于保底 ' + MIN_REDRAWN);
+
+  REDRAWN.forEach(function(sc){
+    const id = sc.id;
+    ok(typeof sc.art === 'string' && sc.art.length > 0, id + ' art 应为非空字符串');
+    if (typeof sc.art !== 'string') return;
 
     const bytes = Buffer.byteLength(sc.art, 'utf8');
     ok(bytes <= ART_MAX, id + ' art ' + bytes + 'B 超出 ' + ART_MAX + 'B 预算');
@@ -66,6 +71,23 @@ function runSuite(){
     /* 视差三层都在(渲染层靠它做景深) */
     ['ly-sky','ly-mid','ly-fg'].forEach(function(cls){
       ok(sc.art.indexOf('ly ' + cls) > -1, id + ' 缺分层 ' + cls);
+    });
+
+    /* 画幅:必须是 svgScene 的 680x560,否则热点坐标与安全带全部失准 */
+    ok(sc.art.indexOf('viewBox="0 0 ' + VB_W + ' ' + VB_H + '"') > -1,
+      id + ' 缺 viewBox="0 0 ' + VB_W + ' ' + VB_H + '"');
+
+    /* 路径健全:每条 d 以 M 开头,Z 之后不许直接跟坐标(会让整条路径断在这里) */
+    (sc.art.match(/ d="([^"]*)"/g) || []).forEach(function(d){
+      const v = d.slice(4, -1);
+      ok(/^[Mm]/.test(v), id + ' 路径未以 M 开头:' + v.slice(0, 24));
+      ok(!/[Zz]\s*-?[.\d]/.test(v), id + ' 路径 Z 之后直接跟了坐标(缺 M):' + v.slice(0, 40));
+    });
+    /* fill 值没被拼坏 */
+    (sc.art.match(/fill="([^"]*)"/g) || []).forEach(function(f){
+      const v = f.slice(6, -1);
+      ok(/^(#[0-9a-fA-F]{3,8}|url\(#[\w-]+\)|none|currentColor)$/.test(v),
+        id + ' fill 值不合法:' + f);
     });
 
     const hs = sc.hotspots;
