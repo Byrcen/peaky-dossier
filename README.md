@@ -173,7 +173,8 @@ python3 -m http.server 4792   # 然后打开 http://localhost:4792
 
 ```bash
 # 开发:多 <script src> 直跑源码,改完刷新即可,不用构建
-python3 -m http.server 4792 && open http://localhost:4792/dev.html
+python3 -m http.server 4792 &
+open http://localhost:4792/dev.html
 
 # 构建:src/ → 单文件 index.html(esbuild 走 npx,不进运行时依赖)
 node build.mjs                # 产物 ≤480KB,超了直接 exit 1
