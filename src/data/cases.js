@@ -111,7 +111,7 @@ var CASES=[
     tipZh:"婚礼名单上有个谁都不认识的名字,是从伦敦递进来的。",tipEn:"One name on the wedding list belongs to nobody anyone knows — it came in from London."},
    {scene:"s3-russia",clueZh:"白俄一家与神父休斯设局;另有传闻:伦敦一户意大利人记着仇——儿子 Angel 被 John 弄瞎了眼。",clueEn:"The White Russians and Father Hughes are plotting; and word is an Italian family in London nurses a grudge — a son, Angel, was blinded by John Shelby.",
     tipZh:"伦敦一户意大利人今年停了谢尔比家的酒单,当家的是老维森特。",tipEn:"An Italian house in London cancelled its Shelby liquor account this year; the head of it is old Vicente.",
-    tip2Zh:"Polly 说:那个神父不敲门就进了育婴室。他知道孩子睡在哪一间。",tip2En:"Polly says: that priest walked into the nursery without knocking. He knows which room the boy sleeps in."},
+    tip2Zh:"Polly 说:那神父进育婴室没敲门。他知道哪一间是孩子的。",tip2En:"Polly says: that priest went into the nursery without knocking. He knew which room was the child's."},
    {scene:"s3-tunnel",clueZh:"Tommy 掘隧道劫走俄国人的珍宝——可这是抢劫,不是当众喊'For Angel'的血亲复仇。",clueEn:"Tommy tunnels in and robs the Russians' treasure — but that's theft, not a public 'For Angel' blood-cry.",
     tipZh:"地下挖了六周的土,运土的车走的是煤矿的路条。",tipEn:"Six weeks of spoil hauled out from underground, carted on colliery passes."}
   ],
@@ -170,7 +170,7 @@ var CASES=[
     tipZh:"金家父子的酬劳记在赌坊账上:一半现钱,另一半只写了'另议'。",tipEn:"The Golds' fee sits in the betting-shop books: half in cash, the other half entered only as 'to be agreed'."},
    {scene:"s4-mp",clueZh:"诈死的亚瑟出手了结卢卡;血仇收场。",clueEn:"A faked-dead Arthur finishes Luca; the vendetta ends.",
     tipZh:"亚瑟的葬礼办过一次,棺材钱付了,棺材却没经过殡仪馆的账。",tipEn:"Arthur's funeral was held once already — the coffin was paid for, but it never passed through the undertaker's books.",
-    tip2Zh:"Arthur 说:抓到的那两个西西里人,身上没带钱,也没人来赎。",tip2En:"Arthur says: those two Sicilians we took had no money on them, and nobody came to buy them back."}
+    tip2Zh:"Arthur 说:抓到的那两个西西里人,兜里没有一个子儿,也没人来赎。",tip2En:"Arthur says: those two Sicilians we took hadn't a coin between them, and nobody came to buy them back."}
   ],
   markets:[
    {id:"m-c4-chain",seat:"clerk",kind:"chain",big:true,window:3,oddsBase:6,
