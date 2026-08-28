@@ -479,47 +479,56 @@ var SCENES=[
   hotspots:[{kind:"advance",x:230,y:235,prop:"bottle"},{kind:"intel",x:430,y:150}],
   art:(function(){eReset();
    var FGB="M-130 300a200 62 0 0 1 400 0L278 562L-130 562Z",
-       CONE="M398 178L466 178L300 562L-30 562L-30 246Z";
+       CONE="M398 178L466 178L300 562L-30 562L-30 246Z",
+       /* 两条小臂:形小,用 eShade 直接铺排线;eMass 的 clipPath + 整幅 rect 对这种小件不划算 */
+       FA1="M286 322q34-28 62-32l2 17q-26 5-50 30Z",
+       FA2="M442 326q-34-28-62-32l-2 17q26 5 50 30Z";
    return svgScene(
     eDefs(ePats("a2a","#0c0805",0.5,1,8,"f")+ePats("a2b","#efe0b8",0.3,1,-58,"fm")
      +eGlowDef("a2g","#f6e6b4",0.52)+eSmokeF("a2m",9))
     /* 背景:地窖券拱 + 拱下高处那格采光栅(intel 锚,全幕唯一光源) */
-    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#1e1710"/><path d="M0 0h680v560H0Z" fill="url(#a2af)" opacity=".48"/>'
-     +'<path d="M-30 -20H710V214Q340 26-30 214ZM40 232Q352 108 664 232L664 218Q352 92 40 218Z" fill="#0a0805"/>'
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#332719"/><path d="M0 0h680v560H0Z" fill="url(#a2af)" opacity=".4"/>'
+     +'<path d="M-30 -20H710V214Q340 26-30 214ZM40 232Q352 108 664 232L664 218Q352 92 40 218Z" fill="#100c08"/>'
      +eLine("M-30 214Q340 26 710 214M40 219Q352 93 664 219","#a08a54",1.3,0.28)
      /* 采光栅:开在券拱右腰上,两道 splay 把光引进来 */
      +'<path d="M394 122h76v60h-76Z" fill="#080604"/><path d="M400 128h64v48h-64Z" fill="#ded7ad"/>'
      +'<path d="M418 128h4v48h-4ZM440 128h4v48h-4ZM400 148h64v4h-64Z" fill="#2a2820"/>'
      +eLine("M394 122h76M400 128h64M398 182L354 226M466 182L486 232","#f4eecc",1.6,0.66))
     /* 中景:地面透视 → 右列酒桶纵深 + 面粉袋 → 柔边光片 → 立桶作桌 → 隔桶相握 */
-    +ly("mid",'<path d="M-30 352H710V562H-30Z" fill="#15100a"/>'
-     +'<path d="M-30 562L356 356M130 562L364 356M300 562L369 356M470 562L376 356M700 562L386 356" stroke="#2c2114" stroke-width="1.8" fill="none" opacity=".8"/>'
+    +ly("mid",'<path d="M-30 352H710V562H-30Z" fill="#282015"/>'
+     +'<path d="M-30 562L356 356M130 562L364 356M300 562L369 356M470 562L376 356M700 562L386 356" stroke="#3a2c1a" stroke-width="1.8" fill="none" opacity=".8"/>'
      /* 右列酒桶三只 + 顶上的面粉袋堆 */
-     +'<path d="M596 356q-8 82 0 164 54 18 108 0 8-82 0-164ZM507 372q-6 52 0 104 39 13 78 0 6-52 0-104ZM442 384q-4 34 0 68 28 9 56 0 4-34 0-68Z" fill="#110c07"/>'
-     +'<ellipse cx="650" cy="356" rx="54" ry="15" fill="#271e12"/>'
-     +'<ellipse cx="546" cy="372" rx="39" ry="11" fill="#231b10"/>'
-     +'<path d="M516 372q-12-42 26-46 38 4 26 46ZM606 356q-11-38 24-42 35 4 24 42Z" fill="#191308"/>'
+     +'<path d="M596 356q-8 82 0 164 54 18 108 0 8-82 0-164ZM507 372q-6 52 0 104 39 13 78 0 6-52 0-104ZM442 384q-4 34 0 68 28 9 56 0 4-34 0-68Z" fill="#211708"/>'
+     +'<ellipse cx="650" cy="356" rx="54" ry="15" fill="#332818"/>'
+     +'<ellipse cx="546" cy="372" rx="39" ry="11" fill="#2e2416"/>'
+     +'<path d="M516 372q-12-42 26-46 38 4 26 46ZM606 356q-11-38 24-42 35 4 24 42Z" fill="#231a0d"/>'
      +eLine("M520 344q22-14 44 0M610 330q20-13 40 0","#a89058",1.2,0.3)
      +eLine("M596 356q54 20 108 0M507 372q39 15 78 0M442 384q28 11 56 0M598 466q52 17 104 0M509 448q37 12 74 0","#b8985e",1.3,0.36)
      +eLine("M704 358q8 82 0 162M585 374q6 52 0 102","#dcc68e",1.7,0.5)
      /* 唯一 blur:采光栅斜劈下来的柔边光片 */
-     +'<g filter="url(#a2m)"><path d="'+CONE+'" fill="#e8dcb0" opacity=".16"/></g>'
+     +'<g filter="url(#a2m)"><path d="'+CONE+'" fill="#e8dcb0" opacity=".2"/></g>'
      /* 作桌的那只立桶:桶面被光切亮 */
-     +'<path d="M334 344q-8 78 0 156 42 16 88 0 8-78 0-156Z" fill="#1c1509"/>'
-     +'<ellipse cx="378" cy="344" rx="44" ry="13" fill="#2e2515"/>'
+     +'<path d="M334 344q-8 78 0 156 42 16 88 0 8-78 0-156Z" fill="#271d0e"/>'
+     +'<ellipse cx="378" cy="344" rx="44" ry="13" fill="#3b3020"/>'
      +'<path d="M336 341q42-12 84 0-8 7-42 7t-42-7Z" fill="#dcc48c" opacity=".62"/>'
+     /* 桶面整圈勾出缘光 + 三条桶板缝 —— 别再是一座黑山 */
+     +'<ellipse cx="378" cy="344" rx="44" ry="13" fill="none" stroke="#e6d49c" stroke-width="1.5" opacity=".46"/>'
+     +eLine("M352 350q-4 74 0 150M378 352v150M404 350q4 74 0 150","#8c7040",1.1,0.34)
      +eLine("M335 402q43 16 86 0M335 452q43 15 86 0","#b89a62",1.4,0.4)
-     +eLine("M422 344q8 78 0 156M421 341q-42-12-84 0","#e6d49c",1.8,0.55)
+     +eLine("M422 344q8 78 0 156","#e6d49c",1.8,0.55)
      /* Alfie:体宽、圆帽、头微仰,伸臂来握;脸留在光带之外 */
      +'<g transform="translate(296,486) scale(1.1,1) translate(-296,-486)">'
      +eFig("stand",296,486,2.42,{col:"#080605",hat:"fedora",pid:"a2bf",pid2:"a2bm",rim:"#dfcf98",ro:0.4,rw:1.5,so:0.4})+'</g>'
      /* 汤米:身体不前倾,只伸出一只手 */
      +eFig("stand",428,486,2.3,{col:"#080605",hat:"cap",pid:"a2bf",pid2:"a2bm",rim:"#dfcf98",ro:0.46,rw:1.5,so:0.4,flip:true})
      /* 各自另一只手都藏在身后暗影里,伸出的两只在桶上方相握 */
-     +eMass("M286 322q34-28 62-32l2 17q-26 5-50 30Z",[["#3a2f1d"],["url(#a2bf)",0.3]])
-     +eMass("M442 326q-34-28-62-32l-2 17q26 5 50 30Z",[["#3a2f1d"],["url(#a2bf)",0.3]])
+     +'<path d="'+FA1+'" fill="#3a2f1d"/>'+eShade(FA1,"a2bf",0.3)
+     +'<path d="'+FA2+'" fill="#3a2f1d"/>'+eShade(FA2,"a2bf",0.3)
      +'<path d="M348 288q16-10 32 0l2 16q-18 10-36 0Z" fill="#9a7c46"/>'
-     +eLine("M350 289q14-8 29 0M288 320q33-26 60-30M440 324q-33-26-59-30","#f9efc8",2.1,0.88)
+     +eLine("M350 289q14-8 29 0","#f9efc8",2.1,0.88)
+     /* 两条小臂的缘光在腕口断开,中间留黑缝 —— 不然两只手臂糊成一道白弧 */
+     +eLine("M288 320q30-23 52-27M440 324q-30-23-52-27","#f9efc8",2.1,0.88)
+     +eLine("M345 284q-3 13 0 24M383 284q3 13 0 24","#050403",3,0.92)
      +eLine("M353 290q4-5 9 0M366 288q4-5 9 0M350 297q15 6 31 0","#e8d49c",1.3,0.5)
      +eLine("M300 337q26-26 50-30M428 341q-26-26-49-30","#0f0b07",2.2,0.9))
     /* 前景:悬吊杆秤 + 特大朗姆酒桶,把巷道夹成暗框;桶顶那瓶朗姆是 advance 锚 */
@@ -1452,7 +1461,8 @@ var SCENES=[
   taleEn:"On Black Tuesday, Michael's defiance keeps the money in — and much of the Shelby fortune vanishes overnight.",
   cast:["tommy","michael"],threads:[],hotspots:[{kind:"advance",x:340,y:168,prop:"coin"},{kind:"intel",x:250,y:300}],
   art:(function(){eReset();
-   var CRV="M162 194L206 170L250 182L296 138L334 130L352 200L378 258L420 244L470 272L520 260L578 278L644 292";
+   var CRV="M162 194L206 170L250 182L296 138L334 130L352 200L378 258L420 244L470 272L520 260L578 278L644 292",
+       WDG="M334 130L352 200L378 258L420 244L470 272L520 260L578 278L644 292V308H334Z";
    return svgScene(
     eDefs('<linearGradient id="kaS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0906"/><stop offset="0.6" stop-color="#181208"/><stop offset="1" stop-color="#2e2210"/></linearGradient>'
      +ePats("kaa","#070502",0.55,1,4,"fm")+ePats("kab","#f2dda8",0.3,1,-58,"fm")
@@ -1466,12 +1476,16 @@ var SCENES=[
      +'<path d="M150 60h498v250H150Z" fill="#100c06"/><path d="M150 60h498v250H150Z" fill="url(#kaaf)" opacity=".42"/>'
      +'<path d="M150 60h498v250H150Z" fill="none" stroke="#3c2d13" stroke-width="3.4"/>'
      +'<path d="M150 110h498M150 160h498M150 210h498M150 260h498M250 60v250M450 60v250" stroke="#57431f" stroke-width="1" opacity=".3" fill="none"/>'
-     +'<path d="'+CRV+'" fill="none" stroke="#4e120d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>'
-     +'<path d="'+CRV+'" fill="none" stroke="#a3231d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'
-     +'<path d="M340 160v20M350 174v24" stroke="#7d1c14" stroke-width="1.6" opacity=".55" fill="none"/>')
+     /* 断崖下的排线楔:线本身只是一条刻上去的墨迹,暴跌靠这块阴影读出来 */
+     +'<path d="'+WDG+'" fill="url(#kabm)" opacity=".26"/>'
+     +'<path d="'+CRV+'" fill="none" stroke="#6a2018" stroke-width="1.6"/>')
     /* 中景:两人 → 桌 → 行情机 → 纸带 → 绿罩灯 */
-    +ly("mid",eFig("turn-back",272,522,2.52,{col:"#0a0705",hat:"cap",pid:"kaaf",pid2:"kaam",rim:"#d8b06c",ro:0.4,rw:1.2,so:0.85})
-     +eFig("stand",470,602,3.05,{col:"#080503",hat:"cap",pid:"kaaf",pid2:"kaam",rim:"#f0c880",ro:0.6,rw:1.8,so:0.9,flip:true})
+    +ly("mid",eFig("turn-back",272,522,2.52,{col:"#0a0705",hat:"cap",pid:"kaaf",pid2:"kaam",rim:"#f2cf8c",ro:0.62,rw:1.7,so:0.85})
+     +eFig("stand",470,602,3.05,{col:"#080503",hat:"cap",pid:"kaaf",pid2:"kaam",rim:"#f8dc9e",ro:0.78,rw:2.1,so:0.9,flip:true})
+     /* 帽檐与肩线接住台灯的光(灯在两人之间,各自受光的是朝灯的那一侧)
+        —— 焦点是这两个人,不是墙上那条线 */
+     +eLine("M288 290q6 10-2 22M278 314q14 2 22 12","#f4d494",2.2,0.72)
+     +eLine("M452 318q-8 12 0 28M458 348q-14 6-20 16","#f8dc9e",2.4,0.78)
      /* 桌:台面吃光、立面全黑。汤米前倾拄桌的那条小臂压在台面上 */
      +'<path d="M104 424L586 406L624 462L80 484Z" fill="#2c2010"/><path d="M104 424L586 406L624 462L80 484Z" fill="url(#kabf)" opacity=".32"/>'
      +'<path d="M80 484L624 462L628 530L76 550Z" fill="#0a0705"/>'
