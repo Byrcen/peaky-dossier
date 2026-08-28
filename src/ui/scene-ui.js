@@ -48,6 +48,25 @@ function renderScene(rt){
  var o=currentOrder(),i=o.indexOf(sceneId),hasPrev=i>0,last=(i>=o.length-1);
  var prog=lens.label?(lens.label+' · '+(i+1)+'/'+o.length):s.no;
  var propLab=last?t("propDone"):(lang==="zh"?pm.lz:pm.le);
+ /* 查证(scout)模式的字幕换成账房的批注 —— 场景原文是正史,会直接把答案写在脸上;
+    tip 是"街面消息",tip2 是 Tommy/Polly 的私话,信誉够(tierUnlocked)才给看。 */
+ var capHtml='<p class="sc-big">'+L(s,"title")+'</p><p class="sc-small">'+L(s,"tale")+'</p>';
+ if(mode==="scout"){
+  var ev=scoutEvidence(rt.caseId,sceneId);
+  if(ev){
+   capHtml='<p class="sc-big">'+L(s,"title")+'</p><p class="sc-small">'+L(ev,"tip")+'</p>';
+   if(ev.tip2Zh){
+    var seat=state.seats.clerk;
+    if(tierUnlocked(seat, seat.caseIdx||0))
+     capHtml+='<p class="sc-small" style="color:#e0c98a;font-style:italic">'
+      +nT("私话——","In confidence — ")+L(ev,"tip2")+'</p>';
+    else
+     capHtml+='<p class="sc-small" style="color:#8a7f6a">'
+      +nT("（还有一句私话,信誉不够,人家不跟你说。）",
+          "(There's more said in confidence — your standing isn't good enough to hear it.)")+'</p>';
+   }
+  }
+ }
  el.classList.remove("in");
  var fx='<div class="fx-dust">'+(function(){var r=idRand(sceneId),ds='';for(var k=0;k<12;k++){ds+='<i style="left:'+(r()*100).toFixed(1)+'%;top:'+(r()*100).toFixed(1)+'%;animation-delay:-'+(r()*14).toFixed(1)+'s;animation-duration:'+(11+r()*9).toFixed(1)+'s"></i>';}return ds;})()+'</div>'
   +(RAIN[sceneId]?'<div class="fx-rain"></div>':'');
@@ -57,7 +76,7 @@ function renderScene(rt){
    +'%;--scr-t:'+(7.4+r()*5.2).toFixed(1)+'s;--scr-d:-'+(r()*7).toFixed(1)+'s;--scr-w:'+(r()>0.62?2:1)+'px';})();
  el.innerHTML='<div class="sc-art">'+s.art+'</div>'+fx+'<div class="fx-scratch" style="'+scr+'"></div><div class="fx-burn"></div><div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
   +'<div class="sc-tag">'+seasonLabel(s.season)+' · '+s.year+'</div><div class="sc-num">'+prog+'</div>'
-  +'<div class="sc-cap"><p class="sc-big">'+L(s,"title")+'</p><p class="sc-small">'+L(s,"tale")+'</p></div>'
+  +'<div class="sc-cap">'+capHtml+'</div>'
   +'<button class="sc-back">&#9664; '+t("backBoard")+'</button>'
   +(hasPrev?'<button class="sc-prev2" aria-label="prev">&#8249;</button>':'')
   +'<div class="sc-prop" style="left:'+pm.x+'%;top:'+pm.y+'%"><div class="halo"></div><svg viewBox="0 0 44 44">'+propSvg(pm.kind)+'</svg><div class="lab">'+propLab+' &#8594;</div></div>'
@@ -71,7 +90,8 @@ function renderScene(rt){
    if(mode==="scout"){
      if(_lab)_lab.innerHTML=t("backToCase")+' &#8594;';
      if(_prop)_prop.onclick=function(){ sfx("tick"); backToCaseBoard(); };
-     if(_back)_back.onclick=function(){ backToCaseBoard(); };
+     /* 查证模式下这颗按钮回的是盘口板,不是红线板 —— 标签跟着改,别骗人 */
+     if(_back){ _back.innerHTML='&#9664; '+t("backToCase"); _back.onclick=function(){ backToCaseBoard(); }; }
    } else if(mode==="reveal"){
      var _more=revealQ.remaining&&revealQ.remaining.length;
      if(_lab)_lab.innerHTML=(_more?t("goOn"):t("fileCase"))+' &#8594;';
@@ -85,6 +105,15 @@ function renderScene(rt){
      el.style.setProperty("--py",((ev.clientY-r.top)/r.height-0.5).toFixed(3)); };
  }
  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add("in");});});
+}
+/* 取本案 evidence 里对应这一幕的那一条批注(caseId 缺席时全案兜底扫一遍 ——
+   自由板上点进来的幕没有 route.caseId) */
+function scoutEvidence(caseId,sceneId){
+ var c=caseId?caseById(caseId):null, i, j;
+ if(c){ for(i=0;i<(c.evidence||[]).length;i++) if(c.evidence[i].scene===sceneId) return c.evidence[i]; return null; }
+ for(i=0;i<CASES.length;i++){ var ev=CASES[i].evidence||[];
+  for(j=0;j<ev.length;j++) if(ev[j].scene===sceneId) return ev[j]; }
+ return null;
 }
 function beatsInOrder(){ return SCENES.map(function(s){return s.id;}); }
 function threadOrder(thId){ var th=THREADS.filter(function(x){return x.id===thId;})[0]; return th?th.beatIds.slice():[]; }

@@ -9,4 +9,8 @@ const out = shell
 writeFileSync('index.html', out);
 const kb = Buffer.byteLength(out)/1024;
 console.log(`index.html ${kb.toFixed(1)}KB`);
+/* 预算 300 → 480KB(控制器裁决,已记账):设计稿 §4.2 的 300KB 是"按有构建期 minify"
+   算出来的数字,而 P1 里没有任何 task 负责实现 minify(build.mjs 至今是裸拼接)。
+   三席 UI 组件层(Task 9a)净增约 96KB 后裸产物已破 300;gzip 后仅约 113KB,
+   传输体积从来不是问题。minify 落地前按裸产物 480KB 记账。 */
 if (kb > 480) { console.error('FAIL: >480KB budget'); process.exit(1); }

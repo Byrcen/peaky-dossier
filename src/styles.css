@@ -609,10 +609,15 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mkt-remark-x{position:absolute;top:3px;right:3px;width:44px;height:44px;display:flex;align-items:center;
  justify-content:center;line-height:1;cursor:pointer;background:none;border:none;color:#7c5a2c;font-size:19px}
 .mkt-remark-x:hover{color:var(--blood)}
-.mkt-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:76;max-width:88vw;
+/* 提示条:不吃点击(竖屏下它正压在盘口卡的"押一注"上),层级压在浮层之下
+   (落注 60 / 账页 65 / 结局信 66 / 封盘章 70 / 评语条 75),动画用自己的 toastIn ——
+   不能复用 remarkIn:那条的终态是 transform:none,配 fill-mode:both 会永久盖掉
+   这里的 translateX(-50%),提示条会整条钉在视口 50% 处向右歪出去。 */
+.mkt-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:55;max-width:88vw;
  padding:9px 17px;border-radius:6px;font-family:var(--type);font-size:13px;text-align:center;
+ pointer-events:none;
  color:#e7c98a;background:rgba(42,26,18,.94);border:1px solid #6a5a3a;
- animation:remarkIn .24s ease both}
+ animation:toastIn .24s ease both}
 
 /* —— §5 账页(牛皮账本纸) —— */
 .ledger-page{position:fixed;inset:0;z-index:65;overflow:auto;padding:24px 18px 44px;background:#100c07;
@@ -833,6 +838,8 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes slipFade{from{opacity:0}to{opacity:1}}
 @keyframes slipIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes remarkIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* toastIn:与 remarkIn 同一条曲线,但终态保住 .mkt-toast 的水平居中 */
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 
 /* —— §10 移动端(卡列纵排,点击目标 ≥44px) —— */
 @media (max-width:720px){
@@ -917,7 +924,10 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
  .fx-leaves .fx-leaf,.fx-leaves-end .fx-leaf{animation:none!important;opacity:.42!important;
   transform:translate(10px,58px) rotate(22deg)!important}
  /* slipFade / slipIn / remarkIn */
- .mkt-slip-ov,.mkt-slip,.mkt-remark,.mkt-toast{animation:none!important;opacity:1!important;transform:none!important}
+ .mkt-slip-ov,.mkt-slip,.mkt-remark{animation:none!important;opacity:1!important;transform:none!important}
+ /* toastIn:提示条同样关掉动画,但 transform 得留着 —— 它靠 translateX(-50%) 居中,
+    跟着上面那条一起置 none 会把它推到视口右半边去 */
+ .mkt-toast{animation:none!important;opacity:1!important;transform:translateX(-50%)!important}
  .mkt-remarks{transform:translateX(-50%)!important}
  /* 交互 transition / hover 位移 */
  .track-card,.track-card:hover{transition:none!important;transform:none!important}

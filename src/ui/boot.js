@@ -20,5 +20,20 @@ function __selftest(){
   ok(nextRoute({screen:"board",caseId:"x"},{caseId:null}).caseId===undefined,"nextRoute null 删键");
   return fails.length? ("FAIL("+fails.length+"): "+fails.join(" | ")) : "PASS";
 }
-function boot(){ load(); injectGDefs(); console.assert(__selftest()==="PASS","selftest"); go({screen:"title"}); }
+function boot(){
+  load(); injectGDefs();
+  console.assert(__selftest()==="PASS","selftest");
+  go({screen:"title"});
+  /* v1 存档迁移的首启说明:玩法换代,旧案件进度不迁移,但看过的幕都还在。
+     只弹一次 —— 读完就把旗标落回存档。 */
+  if(state.legacyNote){
+    state.legacyNote=false; save();
+    setTimeout(function(){
+      mktToast(document.getElementById("title"),
+        nT("玩法已换代:旧的案件进度没有迁移过来,你看过的幕都还记得。",
+           "New rules at this table: your old case progress didn't carry over, but every scene you've seen is remembered."),
+        7200);
+    }, 700);
+  }
+}
 boot();
