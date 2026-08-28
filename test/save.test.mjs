@@ -32,7 +32,9 @@ const ok = (c, m) => { checks++; if (!c) { fails++; console.error('FAIL:', m); }
 
 function freshSeatsDefault(){
   return {
-    clerk:     { unlocked:true,  done:false, wealth:20, trust:0, debt:0, caseIdx:0, ledger:[], ending:null },
+    // NOTE: clerk gained errands/loans/garrison (Task 6 fix-round Finding 2) — this fixture
+    // is kept in lockstep with src/engine/save.js's freshState().seats.clerk shape.
+    clerk:     { unlocked:true,  done:false, wealth:20, trust:0, debt:0, caseIdx:0, ledger:[], ending:null, errands:{}, loans:0, garrison:false },
     inspector: { unlocked:false, done:false, credit:0,  soul:0,  blots:[],  ledger:[], ending:null },
     seer:      { unlocked:false, done:false, obols:12,  fogdebt:0, weave:[], ledger:[], ending:null }
   };
@@ -256,6 +258,55 @@ function freshSeatsDefault(){
   ok(m3.cases.onboarded === 1, 'cases passthrough still works alongside other top-level keys');
   ok(m3.junkTop === undefined, 'top-level junk outside cases is still dropped');
   ok(m3.seats.clerk.junkNested === undefined, 'junk nested inside a non-cases fixed-shape subtree (seats.clerk) is still dropped');
+}
+
+// --- Task 6 fix-round FINDING 2: seats.clerk.errands/loans/garrison (runtime keys
+// introduced by src/engine/seats.js) must survive a migrate() round-trip instead of
+// being dropped as unknown keys by _whitelistCopy's fixed-shape walk. ---
+{
+  const G = loadSandbox();
+  const raw = {
+    v: 2,
+    seats: {
+      clerk: {
+        wealth: 42, trust: 3, debt: 0, caseIdx: 1, ledger: [], ending: null,
+        errands: { 'c1-mole': 2, 'c2-bullet': 1 }, loans: 1, garrison: true
+      }
+    }
+  };
+  const m = G.migrate(raw);
+  ok(m.seats.clerk.wealth === 42, 'seats.clerk fix-round sanity: known field still passes through');
+  ok(JSON.stringify(m.seats.clerk.errands) === JSON.stringify({ 'c1-mole': 2, 'c2-bullet': 1 }),
+     'seats.clerk.errands (free-form per-case map) round-trips intact through migrate()');
+  ok(m.seats.clerk.loans === 1, 'seats.clerk.loans (bankruptcy counter) round-trips intact through migrate()');
+  ok(m.seats.clerk.garrison === true, 'seats.clerk.garrison (episode flag) round-trips intact through migrate()');
+}
+
+// --- FINDING 2 backfill: a v2 save whose seats.clerk predates these three keys
+// (i.e. omits them entirely) backfills to freshState()'s defaults rather than
+// leaving them undefined or throwing. ---
+{
+  const G = loadSandbox();
+  const raw = { v: 2, seats: { clerk: { wealth: 7, trust: 0, debt: 0, caseIdx: 0, ledger: [], ending: null } } };
+  const m = G.migrate(raw);
+  ok(m.seats.clerk.wealth === 7, 'backfill fix-round sanity: known pre-existing field still passes through');
+  ok(typeof m.seats.clerk.errands === 'object' && Object.keys(m.seats.clerk.errands).length === 0,
+     'seats.clerk.errands backfills to {} when absent from an old-shaped v2 save');
+  ok(m.seats.clerk.loans === 0, 'seats.clerk.loans backfills to 0 when absent from an old-shaped v2 save');
+  ok(m.seats.clerk.garrison === false, 'seats.clerk.garrison backfills to false when absent from an old-shaped v2 save');
+}
+
+// --- FINDING 2: freshState() itself carries the three new clerk keys with the
+// documented defaults (belt-and-suspenders alongside the freshSeatsDefault() fixture
+// check baked into the existing "v1 migration seats reset" / "corrupt seats resets"
+// assertions above, which were updated in lockstep with this fix). ---
+{
+  const G = loadSandbox();
+  const f = G.freshState();
+  ok(typeof f.seats.clerk.errands === 'object' && Object.keys(f.seats.clerk.errands).length === 0,
+     'freshState().seats.clerk.errands defaults to empty map');
+  ok(f.seats.clerk.loans === 0, 'freshState().seats.clerk.loans defaults to 0');
+  ok(f.seats.clerk.garrison === false, 'freshState().seats.clerk.garrison defaults to false');
 }
 
 console.log(`save.test: ${checks} checks, ${fails} failures`);

@@ -13,7 +13,12 @@ var CLERK_TUNING = {
   loanPrincipal: 10,
   loanOwed: 12,
   garrisonRefill: 8,
-  trustGate: [0, 1, 2, 3, 4, 5, 6]
+  trustGate: [0, 1, 2, 3, 4, 5, 6],
+  trustWinDelta: 1,
+  trustAllinLossDelta: 1,
+  gypsyEyeMinCostBets: 3,
+  trustFamily: 8,
+  wealthAmerica: 120
 };
 
 /* 开夜入场费：max(entryFeeFloor, round(wealth*entryFeeRate))。 */
@@ -44,8 +49,8 @@ function applyResult(seat, m, bet, res, caseId){
   });
   seat.wealth += res.payout;
   seat.trust = seat.trust || 0;
-  if (res.won && (m.kind === "cost" || m.kind === "method")) seat.trust += 1;
-  if (bet.allin && !res.won) seat.trust -= 1;
+  if (res.won && (m.kind === "cost" || m.kind === "method")) seat.trust += CLERK_TUNING.trustWinDelta;
+  if (bet.allin && !res.won) seat.trust -= CLERK_TUNING.trustAllinLossDelta;
   seat.trust = Math.max(0, seat.trust);
   return seat;
 }
@@ -88,24 +93,25 @@ function repayDebt(seat, amt){
   return repaid;
 }
 
-/* tier-2 门槛：trust >= trustGate[min(caseIdx,6)]。 */
+/* tier-2 门槛：trust >= trustGate[min(caseIdx, trustGate.length-1)]。 */
 function tierUnlocked(seat, caseIdx){
-  return seat.trust >= CLERK_TUNING.trustGate[Math.min(caseIdx, 6)];
+  return seat.trust >= CLERK_TUNING.trustGate[Math.min(caseIdx, CLERK_TUNING.trustGate.length - 1)];
 }
 
 /* 结局判定矩阵 — 顺序即优先级，不可重排（5 个结局，判定轴见 task-6-brief）：
-   1) debt>0                 → "red-ink"    （欠债最丢人，压过一切，包括吉普赛之眼）
-   2) 吉普赛之眼命中          → "gypsy-eye"  （ledger 中 kind==="cost" 的盘至少 3 笔且全部命中；
-                                              覆盖 family/america/garrison，但压不过 red-ink）
-   3) trust>=8                → "family"
-   4) wealth>=120              → "america"
-   5) 否则                    → "garrison"
-   eye 参数当前不参与判定，为未来数值/剧情调优保留（见 Task 7 仿真）。 */
+   1) debt>0                              → "red-ink"    （欠债最丢人，压过一切，包括吉普赛之眼）
+   2) 吉普赛之眼命中                       → "gypsy-eye"  （ledger 中 kind==="cost" 的盘至少
+                                             gypsyEyeMinCostBets 笔且全部命中；覆盖 family/america/
+                                             garrison，但压不过 red-ink）
+   3) trust>=trustFamily                  → "family"
+   4) wealth>=wealthAmerica               → "america"
+   5) 否则                                → "garrison"
+   （数值见 CLERK_TUNING；eye 参数当前不参与判定，为未来数值/剧情调优保留，见 Task 7 仿真）。 */
 function clerkEnding(seat, eye){
   if (seat.debt > 0) return "red-ink";
   var costBets = (seat.ledger || []).filter(function(r){ return r.kind === "cost"; });
-  if (costBets.length >= 3 && costBets.every(function(r){ return r.won === true; })) return "gypsy-eye";
-  if (seat.trust >= 8) return "family";
-  if (seat.wealth >= 120) return "america";
+  if (costBets.length >= CLERK_TUNING.gypsyEyeMinCostBets && costBets.every(function(r){ return r.won === true; })) return "gypsy-eye";
+  if (seat.trust >= CLERK_TUNING.trustFamily) return "family";
+  if (seat.wealth >= CLERK_TUNING.wealthAmerica) return "america";
   return "garrison";
 }
