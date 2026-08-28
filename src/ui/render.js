@@ -64,19 +64,23 @@ function screenHostReset(){
 }
 
 /* 固定层(账页/结局信/落注浮层/封盘章/评语条)不属于任何 section,
-   换屏时必须自己收干净,否则会跨屏残留。 */
+   换屏时必须自己收干净,否则会跨屏残留。#dossier 是 shell 里的常驻容器,
+   不能摘掉,只能藏起来并清空(卷宗弹窗/关系图谱/还债确认框都住在里面)。 */
 var ROUTE_OVERLAYS=[".ledger-page",".ending-letter",".mkt-slip-ov",".mkt-gong",".mkt-remarks",".mkt-toast"];
 function clearOverlays(){
  for(var i=0;i<ROUTE_OVERLAYS.length;i++){
   var ns=document.querySelectorAll(ROUTE_OVERLAYS[i]);
   for(var j=0;j<ns.length;j++){ if(ns[j].parentNode) ns[j].parentNode.removeChild(ns[j]); }
  }
+ var d=document.getElementById("dossier");
+ if(d && !d.classList.contains("hidden")){ d.classList.add("hidden"); d.onclick=null; d.innerHTML=""; }
 }
 
 /* 分发器。overlay(dossier 弹窗/判决/预测)不是 screen,不走这里。 */
 function render(r){
  r=r||route;
  if(typeof cancelSettle==="function") cancelSettle();
+ if(typeof cancelNotices==="function") cancelNotices();
  clearOverlays();
  if(typeof fxCancelAll==="function") fxCancelAll();
  switch(r.screen){
@@ -152,23 +156,6 @@ function setLang(l){ lang=l; state.lang=l; save(); render(route); }
    范围内(Task 9a 的组件层出于同样原因用了 _ssT/_mkT)。收敛进 T 词表见报告遗留项。 */
 function nT(zh,en){ return lang==="zh"?zh:en; }
 
-/* .mkt-toast 有三处对接线层不合用,组件层不在本任务改动范围内,统一在这里兜(三条都已
-   作为组件改动请求记入 Task 9b 报告):
-   1) 它复用了 `remarkIn` 关键帧,而该帧的终态是 `transform:none`,配 fill-mode:both
-      会永久盖掉基础规则里的 `translateX(-50%)` —— 提示条其实从来没有居中过,而是左边缘
-      钉在 50%。动画终态压得过普通声明,只有 !important 压得过它。
-   2) 没有 pointer-events:none:竖屏下它正压在"押一注"上,能吞掉几秒钟的点击。
-   3) z-index 76 高过落注浮层/账页/结局信(60/65/66),提示条会盖在浮层正文上。 */
-function nightToast(host,msg,ms){
- var el=mktToast(host||document.body,msg,ms);
- if(el&&el.style){
-  el.style.setProperty("transform","translateX(-50%)","important");
-  el.style.pointerEvents="none";
-  el.style.zIndex="55";
- }
- return el;
-}
-
 /* 开盘夜运行时:入场费已扣标记 / 未结算的注 / 已结算结果。
    挂在 state.cases 下 —— 存档 v2 只给这棵子树开了 passthroughExtra,
    挂在 state.seats.clerk 上的自定义键会被白名单迁移丢掉(见 engine/save.js)。 */
@@ -197,6 +184,32 @@ function fateSlipsFor(caseId){
   var w=th.stakeWindow;
   return !!(w&&th.wagerOptions&&(w.openCase===caseId||w.closeCase===caseId));
  });
+}
+/* 建仓案与平仓案之间的那几夜:整张牌不出,但仓位得看得见 —— 否则一笔押出去的钱
+   要隔两三个案子才再露面,玩家会以为它丢了。返回 [{th,bet}]。 */
+function fateHoldingsFor(caseId){
+ var rt=nightRuntime(), i=caseIndex(caseId), out=[];
+ THREADS.forEach(function(th){
+  var w=th.stakeWindow; if(!w||!th.wagerOptions) return;
+  if(!(i>caseIndex(w.openCase) && i<caseIndex(w.closeCase))) return;
+  var bet=rt.bets[th.id];
+  if(bet && !rt.settled[th.id]) out.push({th:th, bet:bet});
+ });
+ return out;
+}
+/* 换轨门禁用的"未结算盘口注"。轨会改变一案开哪些盘(暗盘多出陷阱盘)——
+   已经押下、还没结算的盘口注一旦被 marketsFor 过滤掉就永远结不了账:本金扣了、盘没了。
+   命运签不参与统计:它不吃 marketsFor 的过滤,倍率也是常量,换轨动不到它,
+   而它的仓位一压就是两三个案子,拿它拦换轨等于把这个开关焊死。 */
+function openMarketStakes(){
+ var rt=nightRuntime(), isThread={}, out=[], id;
+ THREADS.forEach(function(th){ if(th.wagerOptions) isThread[th.id]=1; });
+ for(id in rt.bets){
+  if(!Object.prototype.hasOwnProperty.call(rt.bets,id)) continue;
+  if(isThread[id]||rt.settled[id]) continue;
+  out.push(id);
+ }
+ return out;
 }
 /* 把一条命运签包成盘口形状,好让 placeBet/settleBet/applyResult 一视同仁地处理。
    kind 取 "thread":既不进 applyResult 的信誉加成,也不进 clerkEnding 的代价盘统计。 */

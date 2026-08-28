@@ -173,47 +173,121 @@ function renderTitle(r){
            → 破产检查 → 还债问询 → 下一夜 … c7 之后 → ending(结局信)→ hall
    ============================================================================================ */
 
-/* 未落地的提示条:很多提示产生在导航之前(扣入场费、借债),得等目标屏渲染出来才有宿主。 */
-var nightNotice=[];
+/* 未落地的提示条:很多提示产生在导航之前(扣入场费、借债),得等目标屏渲染出来才有宿主。
+   排队的定时器句柄要留着 —— 换屏时一并收掉,否则上一屏的提示条会飘到下一屏上。 */
+var nightNotice=[], noticeTimers=[];
 function notice(msg){ nightNotice.push(msg); }
 function flushNotices(host){
  if(!nightNotice.length) return;
  var q=nightNotice.slice(); nightNotice.length=0;
- q.forEach(function(m,i){ setTimeout(function(){ nightToast(host||document.body,m,4600); }, i*3600); });
+ q.forEach(function(m,i){
+  noticeTimers.push(setTimeout(function(){ mktToast(host||document.body,m,4600); }, i*3600));
+ });
 }
-/* 当前结算编排;切屏时收掉挂起的定时器,免得回调打在已重建的 DOM 上。 */
-var settleRun=null;
-function cancelSettle(){ if(settleRun){ settleRun.cancel(); settleRun=null; } }
+function cancelNotices(){
+ for(var i=0;i<noticeTimers.length;i++) clearTimeout(noticeTimers[i]);
+ noticeTimers.length=0;
+}
+
+/* 当前结算编排 + 它那一批算好的结果。切屏时收掉挂起的定时器,免得回调打在已重建的 DOM 上;
+   但**账不能丢** —— 注在 placeBet 那一刻就扣过款了,翻牌动画只是演出。所以中途被打断时
+   把剩下的结果同步补进账本(不播动画、不弹评语),再把收尾链推到本轮 render 之后跑
+   (在 render() 内部再 go() 会重入)。封盘后板上的导航键已经全部按灭,这条路正常走不到,
+   是留给"万一"的安全网。 */
+var settleRun=null, settlePending=null;
+function fastForwardSettle(p){
+ var rt=nightRuntime(), seat=clerkSeat(), n=0;
+ (p.list||[]).forEach(function(it){
+  var id=it.m.id, e=p.byId[id];
+  if(!e||rt.settled[id]) return;
+  applyResult(seat,e.mk,e.bet,e.res,p.c.id);
+  rt.settled[id]=e.res;
+  state.eye.total++; if(e.res.won) state.eye.correct++;
+  n++;
+ });
+ if(n) save();
+ return n;
+}
+function cancelSettle(){
+ if(!settleRun) return;
+ var p=settlePending;
+ settleRun.cancel(); settleRun=null; settlePending=null;
+ if(!p) return;
+ fastForwardSettle(p);
+ setTimeout(function(){ if(!settleRun) afterSettle(p.c); },0);
+}
 
 function enterSeats(){
  if(!state.track){ go({screen:"track", caseId:null, sceneId:null, sceneMode:null}); return; }
  go({screen:"hall", caseId:null, sceneId:null, sceneMode:null});
 }
 
-/* ---------- 选轨屏 ---------- */
+/* ---------- 选轨屏 ----------
+   开局第一次进来没有退路(必须选一条);从席位厅的「换轨」进来的,得给一条原路返回。 */
 function renderTrack(r){
  var host=screenHost(); if(!host) return;
+ var revisit=!!state.track;
+ if(revisit){
+  var bar=document.createElement("div");
+  bar.className="cb";
+  bar.innerHTML='<button class="cb-back track-back">&#9664; '+nT("席位厅","The table")+'</button>';
+  bar.querySelector(".track-back").onclick=function(){ go({screen:"hall", caseId:null}); };
+  host.appendChild(bar);
+ }
  host.appendChild(trackSelect(function(tr){
+  var changed=(state.track!==tr);
   state.track=tr; save();
+  if(changed&&revisit){
+   notice(tr==="veteran"
+    ? nT("换到暗盘。陷阱盘开出来了,成败盘折成 ×1.0。","Switched to the insiders' board: the trap markets open, outcome bets fold to ×1.0.")
+    : nT("换到明盘。陷阱盘收起来了,成败盘恢复真悬念。","Switched to the open board: the trap markets close, outcome bets are real suspense again."));
+  }
   go({screen:"hall", caseId:null, sceneId:null, sceneMode:null});
  }));
 }
 
-/* ---------- 席位厅 ---------- */
+/* ---------- 席位厅 ----------
+   「换轨」只挂在席位厅这一条工具条上(盘口板上没有),而且要过门禁:手上还有未结算的
+   盘口注时不许换。两条被证过的后果 ——
+   (a) 孤注:在暗盘押了陷阱盘,换到明盘后 marketsFor 把它过滤掉,本金扣了、这盘再也不开,
+       永远结不了账;
+   (b) 倍率套利:切到暗盘吃代价/方式盘的 ×2,再切回明盘躲开成败盘被折成 ×1.0 ——
+       已落注的赔率是锁死的,一夜之内来回切就等于两条轨的好处全拿。
+   门禁把两条一起堵死:一夜之内只要下了注就锁轨,结完账(案子推进)才能改。 */
 function hallBar(){
  var b=document.createElement("div");
  b.className="cb";
+ var open=openMarketStakes();
+ var gated=open.length>0;
+ var why=gated
+  ? nT("手上还有 "+open.length+" 笔注没结算 —— 换轨会把某些盘从板上撤走,那些注就再也结不了账。封完这一夜再来换。",
+       "You still have "+open.length+" unsettled stake(s). Switching can take a market off the board and those stakes could never settle. Close the night first.")
+  : "";
  b.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
   +'<button class="cb-back hall-title">&#9664; '+nT("标题页","Title")+'</button>'
   +'<button class="thb hall-ledger">'+nT("账页","The book")+'</button>'
   +'<button class="thb hall-archive">'+t("freeBrowse")+'</button>'
-  +'<button class="thb hall-track">'+nT("换轨","Track")+' · '
-   +(state.track==="veteran"?nT("暗盘","Insiders"):nT("明盘","Open"))+'</button></div>'
+  +'<button class="thb hall-track"'+(gated?' aria-disabled="true" title="'+_mkEsc(why)+'" style="opacity:.45;cursor:not-allowed"':'')+'>'
+   +nT("换轨","Track")+' · '
+   +(state.track==="veteran"?nT("暗盘","Insiders"):nT("明盘","Open"))
+   +(gated?' &#128274;':'')+'</button></div>'
   +toolbar({});
  b.querySelector(".hall-title").onclick=function(){ go({screen:"title", caseId:null, sceneId:null, sceneMode:null}); };
  b.querySelector(".hall-ledger").onclick=function(){ go({screen:"ledger", caseId:null}); };
  b.querySelector(".hall-archive").onclick=function(){ go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
- b.querySelector(".hall-track").onclick=function(){ go({screen:"track", caseId:null}); };
+ /* 上锁时按钮**照样可点** —— 真 disabled 的按钮点了没反应,触屏上连 title 提示都看不到,
+    玩家只会以为坏了。点一下弹一条说明,比闷着强。 */
+ b.querySelector(".hall-track").onclick=function(){
+  if(gated){ mktToast(document.body, why, 5200); return; }
+  clerkConfirm(
+   nT("换轨","SWITCH TRACK"),
+   nT("换轨会改这一席的盘面:暗盘多开陷阱盘、代价/方式盘倍率翻倍、成败盘折成 ×1.0;明盘反之。"
+      +"已经落账的注不受影响,新规矩从下一夜起算。要去改吗?",
+      "Switching changes what this seat is offered: the insiders' board opens the trap markets, doubles cost/method odds and folds outcome bets to ×1.0 — the open board does the reverse. "
+      +"Settled entries are untouched; the new rules start with the next night. Go and change it?"),
+   nT("去选轨","Choose a track"), nT("算了","Leave it"),
+   function(){ go({screen:"track", caseId:null, sceneId:null, sceneMode:null}); }, null);
+ };
  wireToolbar(b);
  return b;
 }
@@ -356,7 +430,7 @@ function openBetSlip(m,odds){
   var bet;
   try{ bet=placeBet(seat,"wealth",m,choice,stake,odds); }
   catch(e){
-   nightToast(document.getElementById("board"),
+   mktToast(document.getElementById("board"),
     nT("家底不够,先去跑趟腿。","Not enough in the purse — go run an errand first."));
    return;
   }
@@ -380,7 +454,6 @@ function nightBlockReason(c){
  });
  return locked?"locked":(unbet?"unbet":null);
 }
-function nightReady(c){ return nightBlockReason(c)===null; }
 /* 本夜是否已经结过账(重载恰好落在揭晓幕中间时用来接上进度) */
 function nightSettled(c){
  var rt=nightRuntime(), ids=marketsFor(c,"clerk",state.track).map(function(m){return m.id;});
@@ -403,6 +476,7 @@ function closeNight(){
   byId[th.id]={mk:mk,bet:b,res:res}; list.push({m:th,bet:b,res:res});
  });
  sealBoardUi();
+ settlePending={c:c, byId:byId, list:list};
  settleRun=runSettle(c, seat, list, {
   host: document.getElementById("board"),
   remarkFor: familyRemark,
@@ -413,14 +487,17 @@ function closeNight(){
    state.eye.total++; if(e.res.won) state.eye.correct++; /* 眼力:每一笔结算都进 */
    save();
   },
-  done: function(){ settleRun=null; afterSettle(c); }
+  done: function(){ settleRun=null; settlePending=null; afterSettle(c); }
  });
 }
-/* 敲锣之后板上不再收注:直接把按钮按灭,不重绘(重绘会把卡片换成新节点,
-   runSettle 手上那批 [data-mid] 就翻不到了,粉笔赔率动效也会重播一遍)。 */
+/* 敲锣之后板上什么都不能点:直接把按钮按灭,不重绘(重绘会把卡片换成新节点,
+   runSettle 手上那批 [data-mid] 就翻不到了,粉笔赔率动效也会重播一遍)。
+   **导航键必须一起按灭** —— 席位厅/账页/中英切换任何一个都会触发 render(),
+   把翻牌序列拦腰打断、揭晓幕直接跳过。落注键与导航键是同一类风险,不是两件事。 */
 function sealBoardUi(){
  var el=document.getElementById("board"); if(!el) return;
- el.querySelectorAll(".mkt-bet,.fate-bet,.evchip,.night-close,.night-errand").forEach(function(b){
+ el.querySelectorAll(".mkt-bet,.fate-bet,.evchip,.night-close,.night-errand,"
+  +".night-back,.night-ledger,.mutebtn,.lang button").forEach(function(b){
   b.disabled=true; b.style.opacity=".4"; b.style.pointerEvents="none";
  });
 }
@@ -447,9 +524,9 @@ function runErrand(){
  var seat=clerkSeat(), c=caseById(route.caseId); if(!c) return;
  var got=errandPay(seat,c.id); save();
  var host=document.getElementById("board");
- if(!got){ nightToast(host, nT("今晚的腿跑完了。","No more errands to run tonight.")); return; }
+ if(!got){ mktToast(host, nT("今晚的腿跑完了。","No more errands to run tonight.")); return; }
  sfx("coin");
- nightToast(host, nT("替卷毛跑了趟马棚,挣 "+mktMoney(got)+"。",
+ mktToast(host, nT("替卷毛跑了趟马棚,挣 "+mktMoney(got)+"。",
                    "Ran to the stables for Curly. "+mktMoney(got)+" in the pocket."));
  render(route);
 }

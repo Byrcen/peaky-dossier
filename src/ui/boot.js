@@ -29,7 +29,7 @@ function boot(){
   if(state.legacyNote){
     state.legacyNote=false; save();
     setTimeout(function(){
-      nightToast(document.getElementById("title"),
+      mktToast(document.getElementById("title"),
         nT("玩法已换代:旧的案件进度没有迁移过来,你看过的幕都还记得。",
            "New rules at this table: your old case progress didn't carry over, but every scene you've seen is remembered."),
         7200);

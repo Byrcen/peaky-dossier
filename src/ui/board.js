@@ -225,6 +225,31 @@ function openRelMap(){
 function beatsForChar(cid){ return SCENES.filter(function(s){return (s.cast||[]).indexOf(cid)>-1;}).map(function(s){return s.id;}); }
 function beatsForSeason(n){ return SCENES.filter(function(s){return s.season===n;}).map(function(s){return s.id;}); }
 
+/* 长线仓的"持仓条":建仓案与平仓案之间的夜里,整张命运签不出,只留这一条横贯的
+   提醒(注码 + 赔率 + 平仓在哪一案 + 帕姨那句谶语),不可押。
+   样式走行内量 —— Task 9a 的组件层没有这个变体,本任务也不该往它的 styles 里加件。 */
+function fateHoldChip(h){
+ var th=h.th, bet=h.bet, w=th.stakeWindow||{};
+ var cc=caseById(w.closeCase);
+ var d=document.createElement("div");
+ d.className="fate-hold";
+ d.setAttribute("role","note");
+ d.style.cssText="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;"
+  +"padding:12px 18px;border-radius:8px;color:#e8dcae;"
+  +"background:linear-gradient(166deg,#26324c,#1a2333);"
+  +"border:1px solid rgba(214,182,102,.5);box-shadow:0 8px 20px rgba(0,0,0,.45)";
+ d.innerHTML='<span style="font-family:var(--stencil);font-size:10.5px;letter-spacing:.22em;color:#d6b666">'
+   +nT("命运签 · 持仓中","FATE SLIP · HELD")+'</span>'
+  +'<b style="font-family:var(--disp);font-size:17px;color:#f2e6c8">'+_mkEsc(L(th,"name"))+'</b>'
+  +'<span style="font-family:var(--type);font-variant-numeric:tabular-nums;font-size:13px">'
+   +_mkEsc(nT("已建仓 ","Position ")+mktMoney(bet.stake)+" @ "+mktOddsText(bet.odds))+'</span>'
+  +'<span style="font-family:var(--type);font-size:12px;color:#9fb0cc">'
+   +_mkEsc(nT("平仓 · ","Settles at · ")+(cc?L(cc,"title"):w.closeCase||""))+'</span>'
+  +'<p style="flex-basis:100%;margin:2px 0 0;font-size:13px;line-height:1.6;font-style:italic;color:#c2cfe4">'
+   +_mkEsc(L(th,"omen"))+'</p>';
+ return d;
+}
+
 /* ===================== v4 Task 9b · 开盘夜盘口板 =====================
    头部:案号/题引 + 家底条 + 证物 chip 列 + 跑腿/封盘;主体:盘口卡列 + 命运签。
    赔率随「本案已查证条数」实时重算,每次重绘卡片都会重播一次粉笔擦出动效 ——
@@ -282,15 +307,21 @@ function renderNightBoard(el,r){
   +'<div style="flex:1;overflow:auto;padding:16px 14px 34px"><div class="mkt-list" id="mktlist"></div></div>';
 
  var list=el.querySelector("#mktlist");
+ /* 长线仓的中途持仓条(建仓案与平仓案之间的那几夜):横贯整行,不可押,只是提醒
+    "你还压着一张签"。整张牌只在建仓/平仓那两夜出。 */
+ fateHoldingsFor(c.id).forEach(function(h){ list.appendChild(fateHoldChip(h)); });
  ms.forEach(function(m){
   var bet=rt.bets[m.id]||null, settled=rt.settled[m.id]||null;
   /* 已落注的卡显示落注那一刻锁定的赔率,未落注的跟着查证进度实时走 */
   var odds=bet? bet.odds : oddsFor(m, ex, state.track);
+  /* 封盘优先于未开盘:窗口都关了就该盖"封盘"章,再说"先去查证 XX"是误导 ——
+     那条路已经走不通了。 */
+  var wclosed=done || !windowOpen(m, ex);
   list.appendChild(mktCard(m, odds, {
    examined: ex,
    bet: bet, settled: settled,
-   windowClosed: done || !windowOpen(m, ex),
-   locked: !marketOpen(m, state.cases.examined||{}),
+   windowClosed: wclosed,
+   locked: !wclosed && !marketOpen(m, state.cases.examined||{}),
    onBet: done? null : function(mm){ openBetSlip(mm, odds); }
   }));
  });
