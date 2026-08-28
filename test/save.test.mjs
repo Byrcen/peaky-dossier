@@ -9,6 +9,24 @@ function loadSandbox(){
   return ctx;
 }
 
+// in-memory localStorage shim, for testing save()/load()'s actual persistence
+// round-trip (the plain loadSandbox() above has no localStorage at all, which
+// is fine for exercising migrate()/freshState() directly, but not for the
+// bare-load-mutates-state-in-place contract that src/ui/boot.js depends on).
+function makeStorageShim(){
+  const d = Object.create(null);
+  return {
+    getItem: k => (k in d ? d[k] : null),
+    setItem: (k, v) => { d[k] = String(v); },
+    removeItem: k => { delete d[k]; },
+  };
+}
+function loadSandboxWithStorage(){
+  const ctx = vm.createContext({ console, localStorage: makeStorageShim() });
+  for (const p of DOMLESS) vm.runInContext(readFileSync(p, 'utf8'), ctx, { filename: p });
+  return ctx;
+}
+
 let fails = 0, checks = 0;
 const ok = (c, m) => { checks++; if (!c) { fails++; console.error('FAIL:', m); } };
 
@@ -159,6 +177,85 @@ function freshSeatsDefault(){
   ok(m && m.eye.correct === 0 && m.eye.total === 0, 'corrupt eye (wrong type) falls back to defaults');
   ok(m && JSON.stringify(m.cases) === JSON.stringify({ solved: {}, current: null, step: 0, examined: {}, connected: {} }), 'corrupt cases (wrong type) falls back to defaults');
   ok(m && m.instinct.correct === 0 && m.instinct.total === 0, 'corrupt instinct (null) falls back to defaults');
+}
+
+// --- v2 input keeps legacyNote false (only the v1 legacy path ever sets it true) ---
+{
+  const G = loadSandbox();
+  const m = G.migrate({ v: 2, seats: { clerk: { wealth: 5 } } });
+  ok(m.legacyNote === false, 'v2 migrate input keeps legacyNote false');
+}
+
+// --- nested junk key is dropped, not just top-level junk ---
+{
+  const G = loadSandbox();
+  const m = G.migrate({ v: 2, seats: { clerk: { wealth: 5, junk: 'nope' } } });
+  ok(m.seats.clerk.wealth === 5, 'seats.clerk.wealth kept alongside nested junk');
+  ok(m.seats.clerk.junk === undefined, 'nested seats.clerk.junk key dropped (fixed-shape subtree, not free-form)');
+}
+
+// --- FINDING 1 fix: bare `load()` (return discarded) mutates the existing
+// `state` global in place, restoring a previously save()'d value — this is
+// the exact contract src/ui/boot.js's boot() and its round-trip selftest
+// depend on (they never use load()'s return value).
+{
+  const G = loadSandboxWithStorage();
+  ok(G.state.v === 2, 'sandbox-with-storage also boots to a fresh v2 state (no prior save)');
+
+  G.state.lastBeat = 's3-grace';
+  G.state.lang = 'en';
+  G.save();
+  G.state.lastBeat = null;
+  G.state.lang = 'zh';
+  const stateRefBefore = G.state;
+  G.load(); // bare call, return value intentionally discarded — mirrors boot.js
+  ok(G.state === stateRefBefore, 'load() mutates the SAME state object in place rather than replacing the global');
+  ok(G.state.lastBeat === 's3-grace', 'bare load() restores lastBeat into the existing state object');
+  ok(G.state.lang === 'en', 'bare load() restores lang into the existing state object');
+
+  // load()'s return value is still usable directly, for callers that do use it
+  const returned = G.load();
+  ok(returned === G.state, "load()'s return value is the same (mutated) state object");
+}
+
+// --- FINDING 2 fix: ad-hoc cases.onboarded/justSolved runtime flags survive a
+// migrate() round-trip (they're written directly onto state.cases by
+// src/ui/screens.js at runtime, outside the fixed 5-key v1-compat schema) ---
+{
+  const G = loadSandbox();
+  const raw = {
+    v: 2,
+    cases: {
+      solved: { 'c1-mole': { rating: 3 } },
+      current: 'c2-bullet',
+      step: 1,
+      examined: { 's1-intro': 1 },
+      connected: {},
+      onboarded: 1,
+      justSolved: 'c1-mole'
+    }
+  };
+  const m = G.migrate(raw);
+  ok(m.cases.onboarded === 1, 'cases.onboarded (ad-hoc runtime flag) survives migrate() round-trip');
+  ok(m.cases.justSolved === 'c1-mole', 'cases.justSolved (ad-hoc runtime flag) survives migrate() round-trip');
+  // the 5 known/fixed cases fields are still validated + backfilled as before
+  ok(m.cases.solved['c1-mole'].rating === 3, 'known cases.solved subtree still passed through (free-form map)');
+  ok(m.cases.current === 'c2-bullet' && m.cases.step === 1, 'known cases.current/step still copied through');
+  ok(m.cases.examined['s1-intro'] === 1, 'known cases.examined subtree still passed through (free-form map)');
+  ok(typeof m.cases.connected === 'object', 'known cases.connected still backfilled as an object');
+
+  // a v2 save whose cases subtree is missing entirely still backfills the 5
+  // known defaults (passthroughExtra must not skip backfill when raw is absent)
+  const m2 = G.migrate({ v: 2 });
+  ok(JSON.stringify(m2.cases) === JSON.stringify({ solved: {}, current: null, step: 0, examined: {}, connected: {} }),
+     'cases subtree still fully backfills to fixed defaults when entirely absent from raw');
+
+  // this passthrough is scoped to `cases` only — sibling top-level junk keys
+  // (and junk nested inside other fixed-shape subtrees) are still dropped
+  const m3 = G.migrate({ v: 2, cases: { onboarded: 1 }, junkTop: 1, seats: { clerk: { junkNested: 1 } } });
+  ok(m3.cases.onboarded === 1, 'cases passthrough still works alongside other top-level keys');
+  ok(m3.junkTop === undefined, 'top-level junk outside cases is still dropped');
+  ok(m3.seats.clerk.junkNested === undefined, 'junk nested inside a non-cases fixed-shape subtree (seats.clerk) is still dropped');
 }
 
 console.log(`save.test: ${checks} checks, ${fails} failures`);

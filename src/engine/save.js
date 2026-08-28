@@ -29,14 +29,24 @@ function _shallowCopyObj(x){ var out={}; for(var k in x){ if(Object.prototype.ha
 /* Whitelist copy: walk `def`'s own shape, pull matching-typed values from `raw`,
    backfilling anything missing/mismatched from `def`. An object with no fixed
    subkeys of its own (visited, cases.solved/examined/connected) is a free-form
-   map — passed through wholesale when raw supplies a plain object, else reset. */
-function _whitelistCopy(raw, def){
+   map — passed through wholesale when raw supplies a plain object, else reset.
+   `passthroughExtra` additionally lets *unknown* sibling keys of a fixed-shape
+   object survive verbatim alongside the known/backfilled ones — used only for
+   the transitional `cases` subtree (see migrate() below), since live UI code
+   stashes ad-hoc runtime flags (onboarded/justSolved) on it that aren't part
+   of the v1-compat schema proper. */
+function _whitelistCopy(raw, def, passthroughExtra){
   if (Array.isArray(def)) return Array.isArray(raw) ? raw.slice() : def.slice();
   if (_isPlainObj(def)){
     var keys=[]; for(var k in def){ if(Object.prototype.hasOwnProperty.call(def,k)) keys.push(k); }
     if (keys.length===0) return _isPlainObj(raw) ? _shallowCopyObj(raw) : {};
     var out={}, src=_isPlainObj(raw)?raw:{};
     for (var i=0;i<keys.length;i++){ var kk=keys[i]; out[kk]=_whitelistCopy(src[kk], def[kk]); }
+    if (passthroughExtra && _isPlainObj(raw)){
+      for (var pk in raw){
+        if (Object.prototype.hasOwnProperty.call(raw,pk) && !Object.prototype.hasOwnProperty.call(out,pk)) out[pk]=raw[pk];
+      }
+    }
     return out;
   }
   if (raw===undefined) return def;
@@ -55,17 +65,36 @@ function migrate(raw){
     fresh.legacyNote=true;
     return fresh;
   }
-  var out=_whitelistCopy(raw, fresh);
+  var out={};
+  for (var k in fresh){
+    if (!Object.prototype.hasOwnProperty.call(fresh,k)) continue;
+    /* transitional v1-compat — removed in Task 9: `cases` carries ad-hoc runtime
+       flags (onboarded/justSolved) that live outside the fixed schema; let them
+       pass through untouched instead of being dropped as "junk". */
+    out[k] = _whitelistCopy(raw[k], fresh[k], k==="cases");
+  }
   out.v=2;
   return out;
 }
 
 function save(){ try{ localStorage.setItem("pbd", JSON.stringify(state)); }catch(e){} }
+/* Returns the migrated state. When a global `state` object already exists
+   (every call after the module's own initial `var state=load()`), the result
+   is also merged into it IN PLACE so existing bare `load();` call sites (e.g.
+   src/ui/boot.js's boot() and its save/load round-trip selftest) keep seeing
+   their mutations reflected on the `state` they already hold a reference to. */
 function load(){
+  var m;
   try{
     var r=localStorage.getItem("pbd");
-    return migrate(r ? JSON.parse(r) : null);
-  }catch(e){ return freshState(); }
+    m=migrate(r ? JSON.parse(r) : null);
+  }catch(e){ m=freshState(); }
+  if (typeof state!=="undefined" && state && typeof state==="object"){
+    for (var k in state){ if(Object.prototype.hasOwnProperty.call(state,k)) delete state[k]; }
+    for (var k2 in m){ if(Object.prototype.hasOwnProperty.call(m,k2)) state[k2]=m[k2]; }
+    return state;
+  }
+  return m;
 }
 
 var state=load();
