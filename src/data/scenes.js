@@ -767,7 +767,54 @@ var SCENES=[
  {id:"s4-mp",season:4,no:"23",year:"1926",titleZh:"复仇终局 + 当选议员",titleEn:"Vendetta's end & elected MP",
   taleZh:"诈死的亚瑟枪杀 Luca;汤米在海滩枪击身患癌症的 Alfie;并靠出卖共产党名单当选下议院议员。",
   taleEn:"A faked-dead Arthur shoots Luca; Tommy guns down the cancer-ridden Alfie on the beach; and wins a seat in Parliament by selling out the communists.",
-  cast:["tommy","arthur","luca","alfie"],threads:[],art:svgScene(bg([['#3a4452',180],['#5a6470',120]])+'<rect y="300" width="680" height="40" fill="#6a7480"/>'+ground(340,'#9aa0a8')+figS(300,470,'cap',2.6,'#0a0807')+figS(420,470,'fedora',2.5,'#0a0807')+'<circle cx="332" cy="404" r="10" fill="#f2d27a"/><circle cx="332" cy="404" r="4" fill="#fff"/>')},
+  cast:["tommy","arthur","luca","alfie"],threads:[],hotspots:[{kind:"advance",x:316,y:308,prop:"gun"},{kind:"intel",x:432,y:382}],
+  art:(function(){eReset();
+   return svgScene(
+    eDefs(ePats("m4a","#242b34",0.55,1,-24,"fm")+ePats("m4b","#e8eef2",0.3,1,-58,"fm")
+     +'<linearGradient id="m4s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c4854"/><stop offset=".7" stop-color="#8e9ca8"/><stop offset="1" stop-color="#e2e9ee"/></linearGradient>'
+     +eFogF("m4f",12))
+    /* 海平线那一线灰白天光是全画唯一的光 —— 所以两个人只能是剪影 */
+    +ly("sky",'<path d="M0 0h680v192H0Z" fill="url(#m4s)"/><path d="M0 0h680v192H0Z" fill="url(#m4af)" opacity=".26"/>'
+     +'<path d="M-30 186H710V232H-30Z" fill="#78848f"/><path d="M-30 180H710V189H-30Z" fill="#eef4f8"/>'
+     +eLine("M-30 186h740","#ffffff",1.7,0.62)
+     /* 远处 margate 栈桥,淡得只剩一道横线和几条腿 */
+     +'<path d="M470 168h180v9H470Z" fill="#5e6a76" opacity=".5"/>'
+     +'<path d="M488 177v10M518 177v10M548 177v10M578 177v10M608 177v10M638 177v10" stroke="#5e6a76" stroke-width="3" opacity=".45" fill="none"/>'
+     +'<path d="M636 148h18v20h-18Z" fill="#5e6a76" opacity=".45"/>'
+     /* 两只低翔的海鸥 */
+     +'<path d="M240 126q10-9 17 0q7-9 17 0M300 100q8-7 14 0q6-7 14 0" fill="none" stroke="#2b333d" stroke-width="2.6"/>')
+    /* 中景:潮退后的湿滩把天光整片反上来,两人隔着四步空沙 */
+    +ly("mid",'<path d="M-30 228H710V288H-30Z" fill="#6a7580"/><path d="M-30 288H710V362H-30Z" fill="#5c6671"/>'
+     +'<path d="M-30 362H710V448H-30Z" fill="#4d5762"/><path d="M-30 448H710V562H-30Z" fill="#333c47"/>'
+     +'<path d="M-30 228H710V562H-30Z" fill="url(#m4af)" opacity=".26"/>'
+     +eLine("M-30 254q180 10 350 2t360-4M-30 320q190 12 350 2t360-6M-30 402q170 14 350 0t360-8M-30 500q180 16 350 0t360-10","#e2ebf0",1.5,0.22)
+     /* 两人在湿沙上的倒影,被水面拉长又抹碎 */
+     +'<g fill="#20272f" opacity=".28"><path d="M222 438h40l-14 74h-18ZM462 396h34l-12 62h-15Z"/></g>'
+     /* 汤米:侧身平举手枪 —— 枪管上缘是他身上唯一亮的一条线 */
+     +eFig("stand-gun-raised",240,437,1.9,{col:"#111820",hat:"cap",pid:"m4bf",pid2:"",rim:"#dae4ea",ro:0.34,rw:1.2,so:0.26})
+     +eLine("M306 300h31M258 300q10-8 22-6","#ffffff",2,0.8)
+     +eProp("gun",316,308,{r:9,star:0.14,cr:2,co:0.7,core:"#ffffff"})
+     /* 阿尔菲:拄杖面对枪口不闪不避,大衣被海风掀起一角 */
+     +'<path d="M500 322q32 12 44 42l-16 26q-14-34-40-44Z" fill="#111820"/>'
+     +eFig("stand",478,396,1.62,{col:"#111820",hat:"fedora",pid:"m4bf",pid2:"",rim:"#e2ebf0",ro:0.42,rw:1.3,so:0.26,flip:true})
+     +eLine("M501 324q32 12 43 40M459 250Q478 231 497 250","#f0f6fa",1.9,0.66)
+     /* 杖:杖头与杖尖各拾到一点海光,杖尖那一点就是 intel 锚 */
+     +'<path d="M453 292l7 2-23 90-7-2Z" fill="#0f151c"/><circle cx="457" cy="288" r="6" fill="#0f151c"/>'
+     +eLine("M454 296l6 2M457 282a6 6 0 0 1 5 6","#ffffff",1.9,0.85)
+     +'<ellipse cx="433" cy="384" rx="11" ry="3.4" fill="#20272f" opacity=".5"/>'
+     +eLine("M424 383q9-4 18 0","#f4f9fc",1.8,0.8)
+     /* 海面薄雾:枪还没响,画的是响之前 */
+     +'<g filter="url(#m4f)"><ellipse cx="290" cy="220" rx="340" ry="19" fill="#e6edf2" opacity=".42"/>'
+     +'<ellipse cx="566" cy="208" rx="180" ry="13" fill="#e6edf2" opacity=".3"/></g>')
+    /* 前景:左下一列朽烂的防波木桩斜着退向海里,几丛滨草 */
+    +ly("fg",'<path d="M2 396h42v166H2ZM56 424h32v138H56ZM100 448h24v114h-24ZM136 464h18v98h-18Z" fill="#0d131a"/>'
+     +'<path d="M2 396l14-10 12 8 16-6v14L28 398l-12 8-14-6ZM56 424l10-8 12 6 10-4v10l-10 6-12-6-10 6ZM100 448l8-6 8 6 8-4v8l-8 4-8-4-8 4Z" fill="#0d131a"/>'
+     +eLine("M4 392l12-8 12 8M58 420l10-6 10 6M4 400V556M58 428V552M102 452V548","#c3d0da",1.6,0.4)
+     +'<path d="M22 424q56 12 116 6" fill="none" stroke="#0d131a" stroke-width="5"/>'
+     +'<g fill="#0d131a"><path d="M170 562q-8-46 4-74 2 30 10 74ZM192 562q-2-40 12-62-4 26 0 62ZM60 562q-10-34 0-56 0 24 8 56Z"/></g>'
+     +eLine("M174 556q-6-38 0-64M196 556q0-32 8-50","#b8c6d2",1.4,0.34)
+     +'<path d="M0 522Q340 504 680 522L680 562L0 562Z" fill="#0d131a" opacity=".72"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s5-crash",season:5,no:"24",year:"1929",titleZh:"华尔街股灾",titleEn:"The Wall Street Crash",
   taleZh:"黑色星期二,迈克尔抗命未及时套现,谢尔比家的财富一夜蒸发大半。",
   taleEn:"On Black Tuesday, Michael's defiance keeps the money in — and much of the Shelby fortune vanishes overnight.",
