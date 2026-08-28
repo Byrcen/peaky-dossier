@@ -509,11 +509,130 @@ var SCENES=[
  {id:"s4-noose",season:4,no:"19",year:"1925",titleZh:"绞架下的圣诞",titleEn:"Christmas under the gallows",
   taleZh:"被捕的全家面临绞刑;平安夜,汤米在最后一刻换来赦免。",
   taleEn:"The arrested family faces the noose; on Christmas Eve, Tommy buys their pardons at the last moment.",
-  cast:["tommy","arthur","polly","michael"],threads:[],art:svgScene(bg([['#1c1a16',360],['#0e0b08',200]])+ground(360,'#100d0a')+'<g fill="#caa64a" opacity="0.3"><circle cx="120" cy="64" r="20"/></g>'+'<g fill="#2a2418"><rect x="196" y="98" width="288" height="14"/><rect x="196" y="98" width="14" height="120"/><rect x="470" y="98" width="14" height="120"/></g>'+'<line x1="300" y1="112" x2="300" y2="210" stroke="#15100a" stroke-width="4"/><line x1="380" y1="112" x2="380" y2="210" stroke="#15100a" stroke-width="4"/>'+figS(300,470,'cap',2.2,'#0a0807')+figS(380,470,'cap',2.2,'#0a0807'))},
+  cast:["tommy","arthur","polly","michael"],threads:[],hotspots:[{kind:"advance",x:412,y:238,prop:"key"},{kind:"intel",x:282,y:362}],
+  art:(function(){eReset();
+   /* 绳套:外圈一道黑晕、中间灰绳身、朝月亮那一侧再补一条亮弧 —— 黑底上要读出一个圈,得靠三层 */
+   var NOOSE=function(cx,cy,rx,ry,rot){var e='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+rot+' '+cx+' '+cy+')"/>';
+    return '<g fill="none" stroke="#04060b" stroke-width="13">'+e+'</g><g fill="none" stroke="#28323f" stroke-width="8">'+e+'</g>';};
+   return svgScene(
+    eDefs(ePats("n4a","#080a11",0.6,1,-28,"fm")+ePats("n4b","#cfdcea",0.34,1,-58,"fm")
+     +eGlowDef("n4g","#cfe2f8",0.5)+eSmokeF("n4d",11))
+    /* 狱墙与那一弯冷月 —— 全幕唯一光源,吊在绞架横梁下面 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#0c0f17"/><path d="M0 0h680v560H0Z" fill="url(#n4af)" opacity=".55"/>'
+     +'<g filter="url(#n4d)"><ellipse cx="146" cy="180" rx="84" ry="74" fill="#cfe0f4" opacity=".32"/></g>'
+     +'<circle cx="146" cy="180" r="23" fill="#e8f1fc"/><circle cx="133" cy="172" r="21" fill="#0c0f17"/>'
+     +'<path d="M-30 214H710V476H-30Z" fill="#141922"/><path d="M-30 214H710V476H-30Z" fill="url(#n4af)" opacity=".46"/>'
+     +'<path d="M-30 204H710V218H-30Z" fill="#080b11"/>'
+     +eLine("M-28 206h740","#a9c0d8",1.8,0.4)
+     +eLine("M-30 268h740","#8fa3ba",1.1,0.2)
+     /* 狱墙高处那扇带栏的小窗:唯一的开口,里面也是黑的 */
+     +'<path d="M518 238h66v80h-66Z" fill="#04060c"/>'
+     +'<path d="M540 238v80M562 238v80M518 278h66" stroke="#8298ae" stroke-width="2.2" fill="none" opacity=".5"/>'
+     +eLine("M519 239h64M519 319h64","#b3c7dc",1.4,0.44))
+    /* 中景:月光斜切下来,先落在活板门上,再落到绳套内圈和那一纸赦免令 */
+    +ly("mid",'<path d="M-30 430H710V562H-30Z" fill="#0a0d14"/><path d="M-30 430H710V562H-30Z" fill="url(#n4af)" opacity=".44"/>'
+     +'<path d="M-30 428H710V434H-30Z" fill="#7f93a9" opacity=".24"/>'
+     /* 活板门:我们在门下仰看,只见一线台沿和整片前脸 */
+     +'<path d="M166 356h318l36 16H146Z" fill="#1b232e"/>'
+     +'<path d="M146 372h372v68H146Z" fill="#080b12"/>'
+     /* 月光锥:从月亮下缘泼下来,只照亮活板门这一块 */
+     +'<path d="M118 210L44 546h382L262 210Z" fill="#c6dbf2" opacity=".085"/>'
+     +'<ellipse cx="272" cy="366" rx="158" ry="22" fill="url(#n4g)" opacity=".55"/>'
+     +eLine("M168 357h314M148 373h368","#c3d8ee",1.6,0.55)
+     /* 两扇门板之间那道缝(intel 锚)—— 人还站在上面,缝还没开 */
+     +'<path d="M281 356l-8 84h-10l8-84Z" fill="#04060b"/>'
+     +eLine("M282 359l-7 78","#d2e4f8",1.3,0.6)
+     /* 两只空悬的绳套,还在微微摆:内圈吃到月光,外圈全黑 */
+     +'<path d="M272 104q-8 46 0 82h9q-8-36 0-82Z" fill="#04060b"/>'
+     +'<path d="M344 104q7 40 1 76h9q6-36-1-76Z" fill="#04060b"/>'
+     +'<path d="M274 106q-7 44 0 78h5q-7-34 0-78Z" fill="#293441"/>'
+     +'<path d="M346 106q6 38 0 72h5q6-34 0-72Z" fill="#293441"/>'
+     +eLine("M275 108q-7 42 0 76M347 108q6 38 0 70","#cadeef",1.4,0.5)
+     +NOOSE(282,214,17,25,-7)+NOOSE(352,204,16,23,6)
+     +eLine("M266 204q-3 24 13 34M337 196q-3 22 13 31","#e2eefa",2.4,0.85)
+     +'<path d="M271 182h22v14h-22ZM341 172h21v14h-21Z" fill="#04060b"/>'
+     /* 亚瑟与迈克尔:头罩已摘,手还缚在身前,还不敢从活板门上挪一步 */
+     +eFig("stand",232,356,1.86,{col:"#04060c",hat:"cap",pid:"n4bf",pid2:"n4bm",rim:"#cadeef",ro:0.6,rw:1.4,so:0.62})
+     +eFig("stand",320,356,1.82,{col:"#04060c",hat:"cap",pid:"n4bf",pid2:"",rim:"#b3c7dc",ro:0.48,rw:1.25,so:0.55})
+     +'<path d="M218 290h27v15h-27ZM306 292h26v15h-26Z" fill="#04060b"/>'
+     +eLine("M219 291h25M307 293h24M246 302q30 13 60-1","#dceafa",1.6,0.66)
+     /* 狱吏:半步之外,把那张纸举进月光里 */
+     +eFig("stand",486,492,1.98,{col:"#03050a",hat:"police",pid:"n4bf",pid2:"",rim:"#9db2c8",ro:0.44,rw:1.25,so:0.5})
+     +'<g fill="#03050a"><path d="M448 352L466 342L436 272L416 282Z"/><circle cx="422" cy="274" r="9"/></g>'
+     +eLine("M450 350L465 341M424 279L440 271","#b3c7dc",1.4,0.5)
+     /* 赦免令:全画最亮的一块,比绞索快了半分钟(advance 锚) */
+     +'<path d="M384 206l52-12 16 56-54 14Z" fill="#f4f9fe"/>'
+     +'<path d="M384 206l52-12 16 56-54 14Z" fill="url(#n4af)" opacity=".14"/>'
+     +'<path d="M392 219l40-9M397 240l38-8" stroke="#8ba0b8" stroke-width="1.7" fill="none"/>'
+     +eLine("M385 207l50-11 15 54","#ffffff",1.8,0.92)
+     +eProp("key",412,238,{g:"n4g",r:13,star:0.32,cr:2.2,co:0.9,core:"#ffffff"}))
+    /* 前景:绞架的立柱与横梁扣成一个 L,把这片狱院整个压住 */
+    +ly("fg",'<path d="M-30 16H620V112H-30Z" fill="#03050a"/>'
+     +'<path d="M16 20h84v542H16Z" fill="#03050a"/><path d="M100 112h60l-60 48Z" fill="#03050a"/>'
+     +eLine("M100 24V556M-28 114h648M-28 18h650M102 116l54 43","#a9c0d8",1.8,0.5)
+     +'<path d="M568 476h132v20H568ZM600 496h100v20H600Z" fill="#04060b"/>'
+     +eLine("M570 477h128M602 497h96","#8296ae",1.3,0.34)
+     +'<path d="M0 526Q340 510 680 526L680 562L0 562Z" fill="#03050a" opacity=".82"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s4-luca",season:4,no:"20",year:"1925",titleZh:"西西里复仇 卢卡·尚格莱特",titleEn:"The Changretta vendetta",
   taleZh:"纽约黑手党卢卡·尚格莱特渡海而来,为死去的父亲维森特与兄弟安吉尔向谢尔比一家索命。",
   taleEn:"New York mafioso Luca Changretta crosses the ocean to avenge his father Vicente and brother Angel against the whole Shelby family.",
-  cast:["luca","tommy","vicente"],threads:[],art:svgScene(bg([['#181410',360],['#0a0806',200]])+'<rect x="60" y="120" width="560" height="240" fill="#120e0a"/>'+windowsRow(150,90,[100,260,420],54,'#241a12')+ground(360,'#100b08')+'<rect x="300" y="300" width="80" height="56" fill="#1a1208"/>'+figS(340,470,'fedora',2.9,'#0a0807'))},
+  cast:["luca","tommy","vicente"],threads:[],hotspots:[{kind:"advance",x:388,y:330,prop:"knife"},{kind:"intel",x:238,y:388}],
+  art:(function(){eReset();
+   return svgScene(
+    eDefs(ePats("l4a","#07090d",0.6,1,-26,"fm")+ePats("l4b","#e8c98c",0.3,1,-58,"fm")
+     +eGlowDef("l4g","#f6cf86",0.62)+eFogF("l4f",12)
+     +'<linearGradient id="l4r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d193" stop-opacity=".26"/><stop offset="1" stop-color="#f0d193" stop-opacity="0"/></linearGradient>')
+    /* 码头夜:唯一光源是他背后那盏煤气灯,所以人是纯逆光 —— 面孔全黑,只剩一圈边 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#0d1016"/><path d="M0 0h680v560H0Z" fill="url(#l4af)" opacity=".6"/>'
+     +'<ellipse cx="348" cy="128" rx="176" ry="150" fill="url(#l4g)"/>'
+     +'<path d="M330 98h37v9h-37ZM346 84h6v14h-6Z" fill="#0a0d12"/>'
+     +'<path d="M334 107h29v44h-29Z" fill="#0a0d12"/><path d="M339 112h19v34h-19Z" fill="#ffe0a2"/>'
+     +'<path d="M344 148h9v312h-9Z" fill="#07090d"/>'
+     +eLine("M335 108h27M340 113h17M345 152v300","#ffeec2",1.4,0.62)
+     /* 远处那条客轮:一大块黑船体 + 一根歪着的烟囱 */
+     +'<path d="M400 292q50-20 140-20h172v70H400Z" fill="#1b222c"/>'
+     +'<path d="M402 292l11-70 25 4-6 66Z" fill="#1b222c"/><path d="M410 218h29v9h-29Z" fill="#0f151d"/>'
+     +'<path d="M596 256h84v14h-84ZM618 240h42v16h-42Z" fill="#1b222c"/>'
+     +'<path d="M528 224h5v50h-5ZM606 218h5v40h-5Z" fill="#1b222c"/>'
+     +eLine("M402 293q50-20 138-20h172M404 290l10-66M598 257h80M529 226v46","#e2bf82",1.7,0.5)
+     +'<g fill="#ffdc9c" opacity=".55"><circle cx="470" cy="306" r="3.2"/><circle cx="512" cy="304" r="2.8"/><circle cx="642" cy="300" r="2.8"/></g>')
+    /* 中景:湿栈板把那点灯光反上来,三个人踩着它上岸 */
+    +ly("mid",'<path d="M-30 320H710V366H-30Z" fill="#11151b"/>'
+     +'<path d="M-30 360H710V562H-30Z" fill="#0a0d12"/><path d="M-30 360H710V562H-30Z" fill="url(#l4af)" opacity=".42"/>'
+     +eLine("M-30 322h740M-30 362h740","#8c9aa8",1.2,0.28)
+     +'<g stroke="#1d242e" stroke-width="3" fill="none"><path d="M-30 388h740M-30 418h740M-30 456h740M-30 504h740"/></g>'
+     +'<g fill="url(#l4r)"><path d="M314 484h20l-7 74h-16ZM348 484h25l-9 74h-18ZM214 450h19l-6 58h-15ZM456 456h20l-7 62h-15Z"/></g>'
+     /* 两名随从:半步之后,只是两团戴礼帽的黑 */
+     +eFig("stand",236,452,1.98,{col:"#05070a",hat:"fedora",pid:"l4bf",pid2:"",rim:"#e0bd7e",ro:0.42,rw:1.2,so:0.4})
+     +eFig("stand",470,458,2.04,{col:"#05070a",hat:"fedora",pid:"l4bf",pid2:"",rim:"#e6c684",ro:0.46,rw:1.25,so:0.42,flip:true})
+     +eLine("M448 388q-10-40-4-72M494 386q10-40 4-72","#e0bd7e",1.3,0.3)
+     /* 卢卡:正面立定,通身黑;帽檐、两侧肩线、大衣下摆各拾到一条边,面孔全黑 */
+     +eFig("stand",340,486,2.62,{col:"#040609",hat:"fedora",pid:"l4bf",pid2:"",rim:"#f6d495",ro:0.5,rw:1.5,so:0.32})
+     +eLine("M300 404Q290 350 303 303Q310 282 332 275M380 404Q390 350 377 303Q370 282 348 275","#f8d99e",2,0.74)
+     +eLine("M303 416Q318 423 331 422M350 422Q364 423 377 416M310 251Q340 241 370 251","#ffeec2",1.7,0.6)
+     +'<path d="M344 259l18-5 1 4-18 4Z" fill="#ffefc6"/>'
+     /* 别在腰侧的那把刀,灯光只扫到刀柄与护手(advance 锚) */
+     +'<path d="M352 330l26 9-16 44-18-7Z" fill="#0a0d12"/>'
+     +'<path d="M359 315l24 9-5 14-24-9Z" fill="#b8925c"/><circle cx="388" cy="327" r="5" fill="#ffe9bc"/>'
+     +eLine("M360 316l24 9M354 332l22 8","#fff4d8",1.9,0.85)
+     +eProp("knife",388,330,{g:"l4g",r:11,star:0.26,cr:1.8,co:0.7,core:"#fff6e0"})
+     /* 海雾贴着水线,烟囱那口残烟还没散 */
+     +'<g filter="url(#l4f)"><ellipse cx="220" cy="342" rx="250" ry="16" fill="#9fb0be" opacity=".22"/>'
+     +'<ellipse cx="576" cy="338" rx="150" ry="13" fill="#9fb0be" opacity=".18"/>'
+     +'<ellipse cx="446" cy="176" rx="40" ry="22" fill="#7d8894" opacity=".3"/><ellipse cx="496" cy="140" rx="32" ry="17" fill="#7d8894" opacity=".2"/></g>')
+    /* 前景:左边系缆桩与粗缆绳,右上吊车斜臂 —— 两件交叉,把这一步框死 */
+    +ly("fg",'<path d="M204 396h44v166h-44Z" fill="#05070a"/>'
+     +'<path d="M186 382q36-20 76 0l-4 16q-32-14-68 0Z" fill="#05070a"/>'
+     +'<path d="M204 396h44v166h-44Z" fill="url(#l4bf)" opacity=".14"/>'
+     +eLine("M188 383q34-18 72 0M206 402v154","#e0bd7e",1.7,0.54)
+     +'<path d="M208 414q-66 44-238 22v32q184 22 244-28Z" fill="#05070a"/>'
+     +eLine("M206 418q-64 42-234 20M208 442q-58 34-232 14","#c9a56e",1.6,0.4)
+     +'<path d="M700 22L452 226l30 34L700 78Z" fill="#06080c"/>'
+     +'<path d="M508 186l22 26M556 144l22 26M604 102l22 26" stroke="#3a3226" stroke-width="3" fill="none"/>'
+     +eLine("M698 26L456 226M700 80L484 258","#c9a56e",1.5,0.4)
+     +'<path d="M0 524Q340 508 680 524L680 562L0 562Z" fill="#05070a" opacity=".8"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s4-john",season:4,no:"21",year:"1925",titleZh:"门廊伏击 · John 之死",titleEn:"John's death",
   taleZh:"血仇的第一刀。门廊外机枪齐射,John Shelby 当场殒命,Michael 重伤。",
   taleEn:"The first blow of the vendetta — machine guns rake the doorstep; John Shelby dies where he stands, Michael gravely wounded.",
