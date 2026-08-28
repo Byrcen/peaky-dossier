@@ -636,11 +636,134 @@ var SCENES=[
  {id:"s4-john",season:4,no:"21",year:"1925",titleZh:"门廊伏击 · John 之死",titleEn:"John's death",
   taleZh:"血仇的第一刀。门廊外机枪齐射,John Shelby 当场殒命,Michael 重伤。",
   taleEn:"The first blow of the vendetta — machine guns rake the doorstep; John Shelby dies where he stands, Michael gravely wounded.",
-  cast:["john","michael","luca"],threads:[],art:svgScene(bg([['#1a1620',300],['#0e0a08',260]])+'<rect x="120" y="160" width="440" height="200" fill="#15110c"/>'+windowsRow(190,80,[160,300,440],50,'#241a12')+ground(360,'#0e0a08')+figS(330,452,'cap',2.4,'#0a0807')+'<g fill="#0a0807" transform="translate(430,448)"><rect x="-26" y="-6" width="52" height="13" rx="3"/></g>'+'<g fill="#f2d27a"><circle cx="118" cy="320" r="9"/><circle cx="562" cy="320" r="9"/></g>')},
+  cast:["john","michael","luca"],threads:[],hotspots:[{kind:"advance",x:300,y:392,prop:"bullet"},{kind:"intel",x:368,y:222}],
+  art:(function(){eReset();
+   /* 枪口焰:八芒星,长短芒交替 —— 全画唯一的光,也是唯一的白。内外两层同相位,才是一团火 */
+   var FLASH=function(cx,cy,r,k){var p='',i,a,rr;
+    for(i=0;i<16;i++){a=i*Math.PI/8+k;rr=(i%2?r*0.26:r*(i%4?0.64:1));
+     p+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1);}
+    return p+'Z';};
+   return svgScene(
+    eDefs(ePats("j4a","#0a0710",0.62,1,-26,"fm")+ePats("j4b","#f2c078",0.3,1,-58,"fm")
+     +eGlowDef("j4g","#ffb648",0.7)+eSmokeF("j4d",12))
+    /* 宅邸立面:门楣上一只冬青环,楼上一扇窗刚亮 —— 屋里的人已经听见了 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#0d0a12"/><path d="M0 0h680v560H0Z" fill="url(#j4af)" opacity=".62"/>'
+     +'<path d="M84 96h512v344H84Z" fill="#090710"/><path d="M64 74h552v26H64Z" fill="#06040a"/>'
+     +'<path d="M148 130h56v76h-56Z" fill="#5a4020"/><path d="M176 130v76M148 168h56" stroke="#0d0a08" stroke-width="4" fill="none"/>'
+     +eLine("M149 131h54M66 100h548","#c08a48",1.4,0.32)
+     +'<path d="M244 176h248v28H244Z" fill="#05030a"/><path d="M264 204h192v208H264Z" fill="#170f0b"/>')
+    /* 中景:两团枪焰从画面下角往上打光 —— 门廊只有朝下的那些面吃到光,其余全黑 */
+    +ly("mid",'<path d="M-30 438H710V562H-30Z" fill="#0a070c"/><path d="M-30 438H710V562H-30Z" fill="url(#j4af)" opacity=".5"/>'
+     +'<path d="M72 506L268 76h180L318 500Z" fill="#ffb04a" opacity=".05"/>'
+     +'<path d="M612 494L416 76h-180L368 500Z" fill="#ffb04a" opacity=".05"/>'
+     +'<ellipse cx="150" cy="486" rx="156" ry="82" fill="url(#j4g)" opacity=".56"/>'
+     +'<ellipse cx="606" cy="492" rx="124" ry="66" fill="url(#j4g)" opacity=".48"/>'
+     /* 门廊:立柱、门楣、门板,一律只在下缘勾一条底光 */
+     +'<path d="M276 204h26v208h-26ZM434 204h26v208h-26Z" fill="#040308"/>'
+     +'<path d="M276 336h26v76h-26ZM434 336h26v76h-26Z" fill="#38240f"/>'
+     +'<path d="M268 398h42v16h-42ZM426 398h42v16h-42Z" fill="#553714"/>'
+     +eLine("M270 400h38M428 400h38M278 412V338M300 412V338M436 412V338M458 412V338M246 204h244","#f6c274",1.7,0.44)
+     +'<path d="M312 238h112v20H312Z" fill="#040308"/><path d="M328 258h80v154h-80Z" fill="#2b1d0c"/>'
+     +'<path d="M328 296h80v44h-80Z" fill="#3a260e"/><path d="M328 336h80v76h-80Z" fill="#4c3012"/>'
+     +eLine("M314 258h108M330 412h76M330 338h76","#f0b45c",1.8,0.55)
+     +'<path d="M430 414l32-34v34Z" fill="#120c06" opacity=".75"/><path d="M274 414l28-32v32Z" fill="#120c06" opacity=".75"/>'
+     /* 门板上溅起的弹孔与木屑 */
+     +'<g fill="#ffe0a4"><circle cx="342" cy="300" r="2.8"/><circle cx="392" cy="312" r="2.6"/><circle cx="398" cy="284" r="2"/><circle cx="350" cy="356" r="2.3"/></g>'
+     +'<g fill="#c9954e" opacity=".62"><path d="M342 300l8-11 2 12ZM392 312l10-8v10ZM350 356l-9-8 10-2Z"/></g>'
+     /* 门楣的冬青环(intel 锚):只有下缘拾到底光 */
+     +'<g fill="none" stroke="#132218" stroke-width="10"><circle cx="368" cy="222" r="19"/></g>'
+     +'<g fill="#1b2f20"><path d="M350 206l12 8-12 6ZM386 206l-12 8 12 6ZM362 240l6-11 6 11Z"/></g>'
+     +'<g fill="#8d2016"><circle cx="354" cy="234" r="2.8"/><circle cx="382" cy="232" r="2.5"/></g>'
+     +eLine("M350 231a19 19 0 0 0 36-2","#e8a95a",1.8,0.6)
+     /* 台阶:三级,每一级只有踏面前缘是亮的 */
+     +'<path d="M300 412h136l12 16H288Z" fill="#0b0810"/><path d="M286 428h164l14 18H272Z" fill="#0d0912"/>'
+     +eLine("M302 413h132M288 429h160M274 447h188","#e8a95a",1.8,0.5)
+     /* 迈克尔:中弹扑跌在台阶下,人已经横在地上了 */
+     +eFig("kneel-fallen",188,474,1.82,{col:"#040308",hat:"cap",pid:"j4bf",pid2:"",rim:"",so:0.34})
+     +eLine("M254 432Q258 447 239 456Q215 467 194 470M120 470q28-18 64-36M276 434q12 10 14 18","#ffc472",1.6,0.6)
+     /* 约翰:身体后折、单臂甩起,帽子已经飞脱 —— 底光只舔到他朝下的那一面 */
+     +eFig("fall",404,412,1.82,{col:"#040308",hat:"hair",pid:"j4bf",pid2:"",rim:"",so:0.38,flip:true})
+     +eLine("M353 306Q368 326 400 357Q419 352 430 361M366 296q-24 20-46 44M400 332q34 16 58 30","#ffcf80",1.6,0.66)
+     +eLine("M380 292q34 4 68 12M398 410h18","#ffbe66",1.4,0.52)
+     +'<g transform="translate(298,240) rotate(-52) scale(1.7)">'+eHat("cap","#050308")+'</g>'
+     +eLine("M290 252q14-12 26-8","#f2b862",1.6,0.55)
+     /* 跳起来的那枚弹壳(advance 锚) */
+     +'<g transform="rotate(38 300 392)"><path d="M295 387h11v10h-11Z" fill="#e8b45e"/><path d="M306 389h3v6h-3Z" fill="#fff0c8"/></g>'
+     +eProp("bullet",300,392,{g:"j4g",r:8,star:0.2,cr:1.6,co:0.8,core:"#fff8e2"})
+     /* 硝烟:两口枪各自吐出来的一团,还贴在地上 */
+     +'<g filter="url(#j4d)"><ellipse cx="170" cy="432" rx="70" ry="34" fill="#9a856a" opacity=".24"/>'
+     +'<ellipse cx="528" cy="422" rx="64" ry="32" fill="#9a856a" opacity=".2"/></g>')
+    /* 前景:两团星芒枪焰 + 枪管前段 —— 枪手不入画,只见火舌 */
+    +ly("fg",'<path d="M-26 558l92-48 11 20-92 48Z" fill="#040308"/>'
+     +'<path d="M706 546l-92-42-10 20 92 42Z" fill="#040308"/>'
+     +eLine("M-24 560l90-47M704 548l-90-41","#f6c880",1.8,0.62)
+     +'<path d="'+FLASH(74,504,70,0.2)+'" fill="#ffc760" opacity=".85"/>'
+     +'<path d="'+FLASH(608,492,66,-0.24)+'" fill="#ffc760" opacity=".85"/>'
+     +'<path d="'+FLASH(74,504,38,0.2)+'" fill="#fff6dc"/>'
+     +'<path d="'+FLASH(608,492,36,-0.24)+'" fill="#fff6dc"/>'
+     +'<path d="M0 534Q340 518 680 534L680 562L0 562Z" fill="#040308" opacity=".5"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s4-gold",season:4,no:"22",year:"1926",titleZh:"金家父子与拳赛",titleEn:"The Golds and the fight",
   taleZh:"汤米引入吉普赛枪手 Aberama 与拳手 Bonnie;Bonnie 在终局拳台击败 Goliath;另一头是 Jessie Eden 的工运。",
   taleEn:"Tommy brings in the Romani gunman Aberama and the boxer Bonnie, who beats Goliath in the ring — while Jessie Eden's strike simmers.",
-  cast:["aberama","bonnie","tommy","jessie"],threads:[],art:svgScene(bg([['#1c1814',200],['#0e0b08',360]])+'<g stroke="#6a5a3a" stroke-width="3"><line x1="80" y1="300" x2="600" y2="300"/><line x1="80" y1="340" x2="600" y2="340"/><line x1="80" y1="260" x2="80" y2="360"/><line x1="600" y1="260" x2="600" y2="360"/></g><rect y="356" width="680" height="204" fill="#16120c"/>'+'<g fill="#caa64a" opacity="0.3"><circle cx="200" cy="80" r="8"/><circle cx="480" cy="80" r="8"/></g>'+figS(290,356,'cap',2.4,'#0a0807')+'<g fill="#0a0807" transform="translate(410,348)"><rect x="-26" y="-6" width="52" height="13" rx="3"/><rect x="22" y="-18" width="13" height="13"/></g>')},
+  cast:["aberama","bonnie","tommy","jessie"],threads:[],hotspots:[{kind:"advance",x:396,y:268,prop:"glove"},{kind:"intel",x:452,y:372}],
+  art:(function(){eReset();
+   /* 看台在光锥外,只剩一排帽子的起伏 —— 一条路径连着走完,比一顶顶画省一大截 */
+   var CROWD=function(y,x0,n,w,h,btm,col){var d='M'+x0+' '+y,i;
+    for(i=0;i<n;i++) d+='q'+(w/2)+' -'+h+' '+w+' 0';
+    return '<path d="'+d+'V'+btm+'H'+x0+'Z" fill="'+col+'"/>';};
+   /* 围绳:四边八股,一条 d 走完,再用同一条 d 补缘光 */
+   var RP='M156 214L420 188M156 236L420 210M420 188L452 380M420 210L452 400M98 422L452 380M98 442L452 400M98 422L156 214M98 442L156 236';
+   return svgScene(
+    eDefs(ePats("g4a","#0a0705",0.6,1,-26,"fm")+ePats("g4b","#f0d59c",0.32,1,-58,"fm")
+     +eGlowDef("g4g","#ffdf9e",0.5)+eSmokeF("g4d",11))
+    /* 吊灯光锥之外全是黑:一排帽海、两三只举起的手臂,再远处是金家营地的篷顶与篝火 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#0a0806"/><path d="M0 0h680v560H0Z" fill="url(#g4af)" opacity=".62"/>'
+     +'<path d="M36 152q36-32 74 0" stroke="#2c2117" stroke-width="4" fill="none"/>'
+     +'<ellipse cx="124" cy="154" rx="20" ry="12" fill="url(#g4g)" opacity=".5"/><circle cx="124" cy="154" r="3.2" fill="#f0842c"/>'
+     +'<path d="M182 200l7-52 11 3-5 50ZM452 198l-6-50 11-3 6 52Z" fill="#120d09"/>'
+     +'<g fill="#120d09"><circle cx="194" cy="146" r="7"/><circle cx="450" cy="146" r="7"/></g>'
+     +CROWD(200,-30,14,46,26,258,"#100c08")
+     +eLine("M108 200q23-26 46 0M246 200q23-26 46 0M430 200q23-26 46 0","#7d6742",1.5,0.36))
+    /* 中景:硬光锥罩住台面,看台全黑;台上是 Bonnie 打出去的那一拳 */
+    +ly("mid",'<path d="M240 64L30 532h620L448 64Z" fill="#f6e4b4" opacity=".1"/>'
+     +'<path d="M156 258L420 232L452 428L98 470Z" fill="#4a3618"/>'
+     +'<path d="M156 258L420 232L452 428L98 470Z" fill="url(#g4af)" opacity=".34"/>'
+     +'<ellipse cx="300" cy="352" rx="176" ry="106" fill="url(#g4g)" opacity=".42"/>'
+     +eLine("M157 259L419 233M419 233L451 427M451 427L99 469M99 469L157 259","#f2cc84",1.7,0.5)
+     /* 四根角柱 + 八股围绳 */
+     +'<path d="M150 200h14v60h-14ZM414 174h14v60h-14ZM446 366h14v64h-14ZM92 408h14v64h-14Z" fill="#0c0806"/>'
+     +'<path d="'+RP+'" stroke="#0d0906" stroke-width="6" fill="none"/>'
+     +eLine('M156 236L420 210L452 400L98 442Z',"#e0bd76",1.5,0.42)
+     +eLine("M152 204h10M416 178h10M448 370h10M94 412h10","#f2cc84",1.6,0.5)
+     /* Aberama:台角外倚着绳看,半个身子在光锥边上 */
+     +eFig("stand",112,506,1.9,{col:"#060504",hat:"fedora",pid:"g4bf",pid2:"",rim:"#e8c584",ro:0.44,rw:1.3,so:0.4,flip:true})
+     /* Goliath:巨躯后倒,整个人已经压到围绳外面去了 */
+     +'<g transform="rotate(20 430 392)">'
+     +eFig("fall",430,392,2.05,{col:"#050403",hat:"none",pid:"g4bf",pid2:"g4bm",rim:"#f0c882",ro:0.5,rw:1.4,so:0.55})+'</g>'
+     /* Bonnie:弓步直拳打满,裸上身,背肌那条线全在光里 */
+     +eFig("box-swing",314,378,1.95,{col:"#080604",hat:"none",pid:"g4bf",pid2:"g4bm",rim:"#ffe0a2",ro:0.68,rw:1.6,so:0.72})
+     +eLine("M328 318q22-8 44 4M300 352q-18 10-30 26","#ffe8bc",1.8,0.6)
+     /* 打出去的那只拳套(advance 锚) */
+     +'<circle cx="396" cy="268" r="13" fill="#8d3a18"/><circle cx="396" cy="268" r="13" fill="url(#g4bf)" opacity=".5"/>'
+     +'<path d="M386 260q10-6 20 0M390 276q8 4 14-2" fill="none" stroke="#3a1408" stroke-width="2.4"/>'
+     +eLine("M386 262a13 13 0 0 1 18-2","#ffe4ae",2,0.85)
+     +eProp("glove",396,268,{g:"g4g",r:10,star:0.14,cr:2,co:0.6,core:"#fff4d8"})
+     /* 场内烟草薄霾 + 台面震起的松香尘 */
+     +'<g filter="url(#g4d)"><ellipse cx="300" cy="404" rx="152" ry="42" fill="#e8d5a8" opacity=".2"/>'
+     +'<ellipse cx="206" cy="330" rx="104" ry="30" fill="#e8d5a8" opacity=".16"/>'
+     +'<ellipse cx="392" cy="188" rx="240" ry="46" fill="#c9b48a" opacity=".12"/></g>'
+     +'<g fill="#fff0c8" opacity=".55"><circle cx="268" cy="378" r="1.8"/><circle cx="344" cy="396" r="1.6"/><circle cx="392" cy="356" r="1.6"/></g>')
+    /* 前景:上缘切进来的吊灯罩,右下两道围绳斜切,绳上搭着一条毛巾 */
+    +ly("fg",'<path d="M188-40h312v34q0 68-156 68T188-6Z" fill="#05040a"/>'
+     +eLine("M190 0q0 62 154 62T498 0","#f2cc84",2.2,0.62)
+     +'<ellipse cx="344" cy="72" rx="70" ry="20" fill="url(#g4g)" opacity=".6"/>'
+     +'<path d="M-30 452L468 388M-30 476L470 410" stroke="#08060a" stroke-width="7" fill="none"/>'
+     +eLine("M-30 452L468 388M-30 476L470 410","#e2c384",1.7,0.55)
+     +'<path d="M436 372l26 6-6 52-26-8Z" fill="#cbb489"/><path d="M436 372l26 6-6 52-26-8Z" fill="url(#g4af)" opacity=".3"/>'
+     +eLine("M437 374l24 6M434 400l25 6","#fff2d0",1.7,0.7)
+     +'<path d="M0 528Q340 512 680 528L680 562L0 562Z" fill="#05040a" opacity=".72"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s4-mp",season:4,no:"23",year:"1926",titleZh:"复仇终局 + 当选议员",titleEn:"Vendetta's end & elected MP",
   taleZh:"诈死的亚瑟枪杀 Luca;汤米在海滩枪击身患癌症的 Alfie;并靠出卖共产党名单当选下议院议员。",
   taleEn:"A faked-dead Arthur shoots Luca; Tommy guns down the cancer-ridden Alfie on the beach; and wins a seat in Parliament by selling out the communists.",
