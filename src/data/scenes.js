@@ -596,15 +596,179 @@ var SCENES=[
  {id:"s2-michael",season:2,no:"10",year:"1922",titleZh:"Michael 归来",titleEn:"Michael returns",
   taleZh:"波莉失散多年的儿子 Michael 找上门来,被卷入谢尔比家的生意。",
   taleEn:"Polly's long-lost son Michael turns up on the doorstep and is pulled into the Shelby business.",
-  cast:["michael","polly"],threads:[],art:svgScene(bg([['#241a14',360],['#140e09',200]])+'<rect x="240" y="120" width="200" height="280" fill="#1a120b"/><rect x="300" y="170" width="80" height="200" fill="#2a1d12"/><rect x="330" y="180" width="20" height="180" fill="#e0a64e" opacity="0.25"/>'+figS(280,452,'woman',2.4,'#0a0807')+figS(420,452,'cap',2.3,'#0a0807'))},
+  cast:["michael","polly"],threads:[],
+  hotspots:[{kind:"advance",x:354,y:190,prop:"key"},{kind:"intel",x:240,y:250}],
+  art:(function(){eReset();
+   var WEDGE="M302 440H448L560 562H180Z";
+   return svgScene(
+    eDefs('<linearGradient id="m2s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#403d31"/><stop offset="0.42" stop-color="#dcdabe"/><stop offset="0.78" stop-color="#b8b69e"/><stop offset="1" stop-color="#7e7c6a"/></linearGradient>'
+     +ePats("m2a","#0b0805",0.5,1,6,"f")+ePats("m2b","#e8e4c6",0.3,1,-58,"fm")
+     +eGlowDef("m2g","#dfe0c6",0.5))
+    /* 背景:门洞里的一线街景 —— 对面屋檐、天光、湿石板 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#1b1610"/><path d="M0 0h680v560H0Z" fill="url(#m2af)" opacity=".55"/>'
+     +'<path d="M300 118h150v322H300Z" fill="url(#m2s)"/>'
+     +'<path d="M300 118h150v72l-30 14h-52l-38-16Z" fill="#2c2820"/>'
+     +'<path d="M300 386h150v54H300Z" fill="#9a9884"/>'
+     +'<path d="M312 386l-6 54M348 386l-4 54M392 386v54M436 386l4 54M300 408h150M300 424h150" stroke="#54523f" stroke-width="1.5" fill="none" opacity=".7"/>'
+     +'<path d="M300 392h150v6H300Z" fill="#e2e0c6" opacity=".55"/>'
+     +eLine("M300 190L330 204h52l30-14M300 387h150","#eeebcc",1.4,0.45))
+    /* 中景:门框 → 门楣上挂的钥匙(advance 锚)→ 敞开的门扇与门把 → 逆光的 Michael */
+    +ly("mid",'<path d="M282 104H468V120H282ZM286 120h16v322h-16ZM448 120h16v322h-16Z" fill="#100c08"/>'
+     +eLine("M284 106h182M302 122v318M448 122v318","#b8a878",1.4,0.4)
+     /* 敞开的门扇:近乎侧对我们,门把是波莉手停住的地方 */
+     +'<path d="M314 126h18v312h-18Z" fill="#0b0906"/>'
+     +'<path d="M332 322h10v18h-10Z" fill="#0b0906"/><circle cx="345" cy="331" r="7" fill="#0d0a07"/>'
+     +eLine("M332 128v308M341 325a7 7 0 0 1 0 12","#d8d0a4",1.5,0.55)
+     /* 门楣下钉着的那把旧钥匙 */
+     +'<path d="M352 122h4v52h-4Z" fill="#0b0906"/>'
+     +'<path d="M345 174a9 9 0 1 1 18 0 9 9 0 1 1-18 0ZM351 192h6v30h-6ZM357 200h9v5h-9ZM357 212h7v5h-7Z" fill="#0c0a07"/>'
+     +'<circle cx="354" cy="174" r="4" fill="#c8c6ac"/>'
+     +eProp("key",354,190,{r:12,star:0.18,cr:1.4,co:0.55})
+     /* Michael:门口逆光里的全身剪影,提一只小行李箱 */
+     +eFig("stand",378,438,2.05,{col:"#0a0806",hat:"hair",pid:"m2bf",pid2:"",rim:"#f0eed0",ro:0.5,rw:1.5,so:0.22})
+     +'<path d="M400 300q10 2 14 12l-2 20-14 2Z" fill="#0a0806"/>'
+     +'<path d="M396 332h40v42h-40Z" fill="#0c0a07"/><path d="M410 324h12v8h-12Z" fill="none" stroke="#0c0a07" stroke-width="4"/>'
+     +eLine("M397 333h38M396 352h40M410 325h12","#e8e4c0",1.5,0.6))
+    /* 前景:地板上的门形光楔与两道长影 → 衣帽架(intel 锚)→ 楼梯扶手端柱 */
+    +ly("fg",'<path d="M-30 440H710V562H-30Z" fill="#120e09"/>'
+     +'<path d="'+WEDGE+'" fill="#cfcdb0" opacity=".34"/>'
+     +'<path d="M314 440h20L322 562h-40ZM348 440h64l58 122H330Z" fill="#0e0b07" opacity=".55"/>'
+     +eLine("M-30 441H710","#c9c0a0",1.6,0.4)
+     +'<path d="M132 356h150v8H132ZM462 356h110v8H462Z" fill="#0d0a07" opacity=".7"/>'
+     +eLine("M132 357h150M462 357h110M132 418h150M462 418h108","#a8945e",1.2,0.24)
+     /* 衣帽架:立杆 + 顶端挂钩 + 一顶旧帽(intel 锚) */
+     +'<path d="M204 232h12v272h-12ZM186 508h48v10h-48Z" fill="#080605"/>'
+     +'<path d="M210 214a10 10 0 0 1 10 10v6h-6v-6a4 4 0 0 0-8 0v6h-6v-6a10 10 0 0 1 10-10Z" fill="#080605"/>'
+     +'<path d="M198 226h10v8h-10ZM212 226h28v8h-28ZM236 230h5v10h-5Z" fill="#080605"/>'
+     +eLine("M216 234v268M188 509h44M210 216a9 9 0 0 1 9 9","#c0b48a",1.4,0.42)
+     +'<g transform="translate(240,250) scale(1.7)">'+eHat("cap","#241d13")+'</g>'
+     +eLine("M226 250q-2-15 13-16 14 1 14 11M226 250q13-6 27 0M241 246q11 2 18 6","#d4cca2",1.7,0.62)
+     /* 波莉:背对我们立在门内侧,一手还搭在门把上 */
+     +eFig("turn-back",278,520,2.5,{col:"#080605",hat:"cloche",pid:"m2bf",pid2:"m2bm",rim:"#ded8ae",ro:0.44,rw:1.6,so:0.4})
+     +eMass("M306 344q18-14 36-12l-2 16q-16-2-30 10Z",[["#0d0a07"],["url(#m2bf)",0.24]])
+     +eLine("M307 342q18-13 35-11","#e8e2ba",1.8,0.66)
+     /* 楼梯扶手端柱:右侧暗框 */
+     +'<path d="M566 314h46v248h-46ZM560 300h58v16h-58Z" fill="#060403"/>'
+     +'<path d="M578 268a12 12 0 0 1 22 0l-2 32h-18Z" fill="#060403"/>'
+     +'<path d="M612 300L710 236v-24L604 282Z" fill="#060403"/>'
+     +eLine("M566 316v244M562 302h54M580 272a11 11 0 0 1 18 0M612 298L710 234","#a8945e",1.4,0.36)
+     +'<path d="M-30 -20H132V562H-30Z" fill="#060403"/>'
+     +eLine("M132 -18V560","#a8945e",1.3,0.3))
+   ,{tone:0.12,vig:0});})()},
  {id:"s2-epsom",season:2,no:"11",year:"1922",titleZh:"Epsom 的刺杀",titleEn:"The Epsom assassination",
   taleZh:"坎贝尔与丘吉尔逼汤米在德比赛马日刺杀陆军元帅 Henry Russell;Lizzie 设饵,汤米扣下扳机。",
   taleEn:"Campbell and Churchill force Tommy to assassinate Field Marshal Henry Russell on Derby Day; Lizzie lures him, and Tommy pulls the trigger.",
-  cast:["tommy","russell","lizzie","campbell"],threads:[],art:svgScene(bg([['#3a4a5a',160],['#5a6a5a',120]])+ground(280,'#2a2a1e')+'<rect y="276" width="680" height="6" fill="#b8a878"/>'+'<g fill="#16160f" opacity="0.5">'+figS(110,280,'cap',1,'#16160f')+figS(140,280,'fedora',0.95,'#16160f')+figS(560,280,'woman',1,'#16160f')+'</g>'+figS(300,470,'cap',2.6,'#0a0807')+figS(440,470,'fedora',2.6,'#0a0807')+'<circle cx="332" cy="405" r="10" fill="#f2d27a"/><circle cx="332" cy="405" r="4" fill="#fff"/>')},
+  cast:["tommy","russell","lizzie","campbell"],threads:[],
+  hotspots:[{kind:"advance",x:340,y:179,prop:"gun"},{kind:"intel",x:430,y:120}],
+  art:(function(){eReset();
+   var SHAFT="M404 118L452 158L286 562L164 562Z";
+   return svgScene(
+    eDefs(ePats("e2a","#0b0806",0.5,1,4,"f")+ePats("e2b","#eae2c0",0.3,1,-60,"fm")
+     +eGlowDef("e2g","#fff0c2",0.42)+eSmokeF("e2m",8))
+    /* 背景:梯间后墙 + 高处通向看台的那条门缝(intel 锚,全幕唯一光源) */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#1e1912"/><path d="M0 0h680v560H0Z" fill="url(#e2af)" opacity=".52"/>'
+     +'<path d="M-30 -20H710V64H-30ZM-30 240H710V252H-30Z" fill="#0b0906"/>'
+     +eLine("M-30 66H710M-30 241H710","#a08a54",1.2,0.24)
+     /* 门缝:一线白亮天光,里头是德比日的人群与旗子 */
+     +'<path d="M402 88h52v120h-52Z" fill="#0a0806"/>'
+     +'<path d="M410 94h36v108h-36Z" fill="#f2efd0"/>'
+     +'<path d="M412 158q9-16 18 0 9-16 16 0v44h-34ZM414 118l14-7v16ZM434 108l12-6v15Z" fill="#4e4c39"/>'
+     +eLine("M402 88h52M410 94h36M410 94v108","#fff8db",1.8,0.85))
+    /* 中景:窄光片横切枪线 → 掩面的 Lizzie → 后仰的 Russell → 平举手枪的汤米 */
+    +ly("mid",'<path d="'+SHAFT+'" fill="#efe6bd" opacity=".14"/>'
+     +'<path d="M416 166L446 190L322 562L268 562Z" fill="#f4ecc6" opacity=".1"/>'
+     +'<path d="M-30 440H710V562H-30Z" fill="#100c08"/>'
+     +'<path d="M230 440H336L286 562H164Z" fill="#ddd0a0" opacity=".13"/>'
+     +eLine("M-30 441H710","#b8a06a",1.5,0.32)
+     /* Lizzie:侧后一步,抬手掩面别过头去 */
+     +eFig("woman-dress",456,414,1.7,{col:"#151009",hat:"cloche",pid:"e2bf",pid2:"",rim:"#efe4b6",ro:0.5,rw:1.5,so:0.44,flip:true})
+     +eMass("M442 296q-10-18-4-32l16 4q-4 10 2 22Z",[["#181209"],["url(#e2bf)",0.3]])
+     +eLine("M441 294q-9-17-3-30","#efe4b6",1.7,0.6)
+     /* Russell:上身后仰未倒,元帅绶带斜过前胸 */
+     +eFig("fall",402,440,1.9,{col:"#090705",hat:"fedora",pid:"e2bf",pid2:"e2bm",rim:"#f4e8b8",ro:0.56,rw:1.7,so:0.4})
+     +'<path d="M378 310L392 304L436 372L422 380Z" fill="#4c4534"/>'
+     +eLine("M379 309L437 371M377 312L423 381","#e6dcae",1.4,0.55)
+     /* 汤米:平举,不上举;枪管与元帅的胸口在一条线上 */
+     +eFig("stand-gun-raised",238,436,2.4,{col:"#080605",hat:"cap",pid:"e2bf",pid2:"e2bm",rim:"#f4e8b8",ro:0.52,rw:1.7,so:0.42})
+     +eLine("M322 264h38M317 273q-3 10-8 14M300 259q10-4 18 1","#fbf0c6",2,0.9)
+     /* 枪口:点状火花 + 顺光片升起的一缕硝烟(advance 锚落在烟上) */
+     +'<g filter="url(#e2m)"><ellipse cx="362" cy="267" rx="30" ry="17" fill="#ffe9b0" opacity=".6"/>'
+     +'<ellipse cx="354" cy="226" rx="25" ry="34" fill="#c2b894" opacity=".66"/>'
+     +'<ellipse cx="343" cy="180" rx="20" ry="30" fill="#c2b894" opacity=".48"/></g>'
+     +'<path d="M392 267L362 271L356 283L350 271L338 267L350 263L356 251L362 263Z" fill="#fff6d4" opacity=".92"/>'
+     +eProp("gun",340,179,{g:"e2g",r:13,star:0.24,cr:1.6,co:0.8}))
+    /* 前景:混凝土斜梁(上贴半张德比日海报)+ 楼梯扶手斜切,把梯间夹成暗框 */
+    +ly("fg",'<path d="M-30 -20H300L-30 148Z" fill="#060403"/>'
+     +'<path d="M-30 214L342 30L386 56L-30 258Z" fill="#080605"/>'
+     +eLine("M-30 215L342 31M-30 259L386 57","#a8945e",1.4,.32)
+     +'<path d="M96 176L212 118L232 162L116 220Z" fill="#241e13"/>'
+     +'<path d="M108 180L200 134M114 196L196 154" stroke="#847a58" stroke-width="5" fill="none" opacity=".5"/>'
+     +eLine("M96 176L212 118L232 162","#c9b478",1.4,0.42)
+     +'<path d="M-30 496L258 356L276 388L-30 528Z" fill="#050403"/>'
+     +eLine("M-30 497L258 357","#b8a068",1.6,.4)
+     +'<path d="M40 502h14v60H40ZM130 460h14v102h-14ZM224 416h14v146h-14Z" fill="#050403"/>'
+     +'<path d="M0 536Q340 520 680 536L680 562L0 562Z" fill="#050403" opacity=".78"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s2-polly",season:2,no:"12",year:"1922",titleZh:"坟前缓刑 + Polly 的子弹",titleEn:"The reprieve & Polly's bullet",
   taleZh:"墓坑边的假处决,丘吉尔的人反杀同伙放过汤米;波莉一枪结果坎贝尔,为被强暴复仇。Grace 怀着汤米的孩子归来。",
   taleEn:"At a dug grave a turncoat spares Tommy for Churchill; Polly shoots Campbell dead in revenge for her assault. Grace returns, pregnant with Tommy's child.",
-  cast:["polly","campbell","tommy","grace"],threads:["bullet"],art:svgScene(bg([['#1a1814',360],['#0e0b08',200]])+'<rect x="280" y="120" width="120" height="280" fill="#15120c"/><rect x="288" y="130" width="104" height="180" fill="#2a2418"/>'+figS(250,452,'woman',2.5,'#0a0807')+figS(420,452,'police',2.4,'#0a0807')+'<circle cx="300" cy="400" r="10" fill="#cf3a2a"/><circle cx="300" cy="400" r="4" fill="#f2d27a"/>')},
+  cast:["polly","campbell","tommy","grace"],threads:["bullet"],
+  hotspots:[{kind:"advance",x:299,y:190,prop:"gun"},{kind:"intel",x:430,y:150}],
+  art:(function(){eReset();
+   return svgScene(
+    eDefs(ePats("p2a","#0a0806",0.5,1,6,"f")+ePats("p2b","#ecdfb4",0.3,1,-58,"fm")
+     +ePat("p2r",74,17,1,"#d2d4bc",0.26)+eGlowDef("p2g","#ffdf9e",0.62)+eSmokeF("p2m",7))
+    /* 背景:廊道顶棚与一点透视的梁线 → 尽头站台的夜色(远处土丘与立锹)→ 那盏孤灯 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#1a1713"/><path d="M0 0h680v560H0Z" fill="url(#p2af)" opacity=".5"/>'
+     +'<path d="M-30 -20H710V338H-30Z" fill="#110f0b"/>'
+     +'<path d="M334 230h114v108H334Z" fill="#23281f"/>'
+     +'<path d="M334 230h114v108H334Z" fill="url(#p2r)" opacity=".7"/>'
+     +'<path d="M334 322h114v16H334Z" fill="#31352a"/><path d="M348 338q24-26 52-18 27 7 42 18Z" fill="#12130e"/>'
+     +'<path d="M396 296v30h5v-30ZM391 286h15v12h-15Z" fill="#12130e"/>'
+     +eLine("M334 230h114M334 231v107M448 231v107M348 337q24-25 52-17 27 7 42 17M398 296v28M391 287h15M334 321h114","#c2c4a8",1.4,0.5)
+     +eLine("M-30 26L334 230M710 44L448 230M-30 130L334 258M710 142L448 258","#8a7a4c",1.4,0.3)
+     /* 尽头那盏孤灯(intel 锚):全幕唯一光源 */
+     +'<ellipse cx="430" cy="196" rx="150" ry="128" fill="url(#p2g)"/>'
+     +'<path d="M520 128h-86v6h86Z" fill="#0c0a07"/>'
+     +'<path d="M418 134h24l8 16h-40Z" fill="#0c0a07"/>'
+     +'<circle cx="430" cy="158" r="9" fill="#ffeec0"/>'
+     +eLine("M436 130h82M419 135h22M442 150h-24","#ffe9ba",1.6,0.7)
+     /* 廊道中段的两对铸铁立柱 */
+     +'<path d="M186 122h24v216h-24ZM516 122h24v216h-24Z" fill="#0b0906"/>'
+     +eLine("M210 124v212M516 124v212M186 124h24M516 124h24","#a89058",1.3,0.32))
+    /* 中景:湿站台地面 → 长凳 → 灯下的光池 → 跌落的坎贝尔与脱手的礼帽 → 暗处的波莉与左轮 */
+    +ly("mid",'<path d="M-30 336H710V562H-30Z" fill="#131009"/>'
+     +'<path d="M-30 562L364 340M140 562L378 340M320 562L390 338M500 562L404 340M700 562L420 340" stroke="#2a2317" stroke-width="1.8" fill="none" opacity=".8"/>'
+     +eLine("M-30 337H710","#a89058",1.4,0.3)
+     +'<ellipse cx="428" cy="398" rx="170" ry="56" fill="#e6cd92" opacity=".13"/><ellipse cx="428" cy="396" rx="118" ry="38" fill="#eed69c" opacity=".14"/>'
+     /* 长凳:坎贝尔正是从它前面跌下去的 */
+     +'<path d="M424 318h150v10H424ZM424 332h150v9H424ZM430 341h9v42h-9ZM560 341h9v42h-9Z" fill="#100d08"/>'
+     +eLine("M425 319h148M425 333h148M439 342v40","#e0c88a",1.4,0.44)
+     /* 坎贝尔:跌进光里,一手抓向长凳 */
+     +eFig("fall",392,436,1.95,{col:"#0d0a07",hat:"hair",pid:"p2bf",pid2:"p2bm",rim:"#ffe6a8",ro:0.62,rw:1.8,so:0.5})
+     /* 圆顶礼帽脱手滚在地上 */
+     +'<g transform="translate(330,428) rotate(-16)"><path d="M-13 0q0-16 13-16t13 16Z" fill="#0c0a07"/>'
+     +'<path d="M-19 0h38v6h-38Z" fill="#0c0a07"/></g>'
+     +eLine("M318 421q0-14 12-15M311 427h38","#dcc389",1.5,0.5)
+     /* 波莉:整个人留在暗中,只有枪身与手背一线亮缘 */
+     +eFig("woman-dress",254,452,2.3,{col:"#070605",hat:"cloche",pid:"",pid2:"",rim:"",so:0})
+     +'<path d="M268 288q26 0 48 6l-4 18q-20-6-42-6Z" fill="#070605"/>'
+     +'<path d="M314 285h38v11h-38ZM298 283h18v16h-18ZM296 279h8v5h-8ZM300 299l-11 19 15 8 11-21ZM312 299q7 8-2 14l-7-3Z" fill="#3d3222"/>'
+     +eLine("M314 286h37M299 284h16M300 300l-10 18M290 296q12-6 22-1","#fbf1c8",2.1,0.9)
+     /* 枪口硝烟未散,顺着雨里升起(advance 锚落在烟顶) */
+     +'<g filter="url(#p2m)"><ellipse cx="352" cy="288" rx="20" ry="12" fill="#ffe6ac" opacity=".4"/>'
+     +'<ellipse cx="336" cy="256" rx="22" ry="28" fill="#c4c0a4" opacity=".62"/>'
+     +'<ellipse cx="318" cy="222" rx="20" ry="28" fill="#c4c0a4" opacity=".52"/>'
+     +'<ellipse cx="302" cy="192" rx="18" ry="24" fill="#c4c0a4" opacity=".4"/></g>'
+     +eProp("gun",299,190,{r:14,star:0.28,cr:1.5,co:0.72}))
+    /* 前景:近处两根铸铁立柱 + 檐口滴下的雨线,把廊道夹成暗框;斜雨罩全幅 */
+    +ly("fg",'<path d="M28 40h50v522H28ZM16 34h74v10H16ZM16 556h74v6H16ZM610 40h50v522h-50ZM598 34h74v10h-74Z" fill="#050403"/>'
+     +'<path d="M-30 -20H710V34H-30Z" fill="#050403"/>'
+     +eLine("M78 44v514M18 36h70M610 44v514M600 36h70M-30 35H710","#a89058",1.4,0.36)
+     +'<path d="M118 36v46M172 36v34M232 36v54M300 36v30M366 36v48M436 36v34M498 36v50M556 36v30" stroke="#b8bca4" stroke-width="1.6" fill="none" opacity=".38"/>'
+     +'<rect x="-40" y="-60" width="760" height="680" fill="url(#p2r)" opacity=".42"/>'
+     +'<path d="M0 520Q340 502 680 520L680 562L0 562Z" fill="#060403" opacity=".72"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s3-wedding",season:3,no:"13",year:"1924",titleZh:"庄园婚礼",titleEn:"The Arrow House wedding",
   taleZh:"汤米娶了 Grace,入住庄园 Arrow House;婚礼上一名俄国奸细对错了暗号,被当场处决——血溅婚日。",
   taleEn:"Tommy marries Grace and moves into Arrow House; at the wedding a Russian agent gives the wrong code word and is executed on the spot — blood on the wedding day.",
