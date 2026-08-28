@@ -273,9 +273,13 @@ function endingLetter(letterDef, seatState, computed, onClose){
     +    _ssT('合上案卷', 'Close the dossier') + '</button></footer>'
     + '</div>';
 
+  /* review fix:焦点管理走 market-ui.js 的共用助手(它排在本文件前,直接当全局函数用) */
+  var teardownFocus = _modalFocus(el, function(){
+    if (el.parentNode) el.parentNode.removeChild(el);
+  });
   var x = el.querySelector('.el-close');
   if (x) x.addEventListener('click', function(){
-    if (el.parentNode) el.parentNode.removeChild(el);
+    teardownFocus();
     if (typeof onClose === 'function') onClose();
   });
   fxOnMountSafe(el, function(){ _mkFx(el.querySelector('.el-sheet'), 'fx-page'); });
