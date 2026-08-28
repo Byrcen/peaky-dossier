@@ -399,11 +399,113 @@ var SCENES=[
  {id:"s3-hughes",season:3,no:"17",year:"1924",titleZh:"神父的下场",titleEn:"The priest's reckoning",
   taleZh:"为童年被侵犯复仇,迈克尔割喉处决了休斯神父(汤米授意),救回被绑架的幼子查理。",
   taleEn:"Avenging his abuse as a boy, Michael cuts Father Hughes's throat with Tommy's blessing — and they recover the kidnapped infant Charlie.",
-  cast:["michael","hughes","tommy","charlie"],threads:[],art:svgScene(bg([['#161218',360],['#0a070c',200]])+'<rect x="240" y="120" width="200" height="280" fill="#120d14"/>'+ground(360,'#0e0a10')+figS(290,452,'cap',2.5,'#0a0807')+figS(400,452,'fedora',2.4,'#0a0807')+'<rect x="332" y="380" width="30" height="6" fill="#a3231d"/>')},
+  cast:["michael","hughes","tommy","charlie"],threads:[],hotspots:[{kind:"advance",x:352,y:268,prop:"knife"},{kind:"intel",x:258,y:376}],
+  art:(function(){eReset();
+   return svgScene(
+    eDefs('<linearGradient id="h3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2eaee"/><stop offset="1" stop-color="#8d9aa4"/></linearGradient>'
+     +ePats("h3a","#070910",0.6,1,-26,"fm")+ePats("h3b","#cfdae2",0.3,1,-60,"fm")+eFogF("h3d",12))
+    /* 礼拜堂:一扇尖拱花窗是唯一光源,后墙十字架把影子拉过整面墙 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#0a0c12"/><path d="M0 0h680v560H0Z" fill="url(#h3af)" opacity=".7"/>'
+     +'<path d="M428 254V130Q428 58 496 58Q564 58 564 130V254Z" fill="url(#h3w)"/>'
+     +'<path d="M428 178h136M492 58v196M452 200h88v54h-88z" stroke="#0d1016" stroke-width="4.5" fill="none"/>'
+     +'<circle cx="496" cy="128" r="20" fill="none" stroke="#0d1016" stroke-width="4.5"/>'
+     +'<path d="M414 254h164v12H414Z" fill="#0b0d12"/>'
+     +eLine("M429 130Q429 59 495 59M414 255h162","#eef4f8",1.5,0.5)
+     /* 后墙十字架 + 被拉长的影子 */
+     +'<path d="M286 120h20v128h-20zM262 154h68v18h-68z" fill="#080a0f"/>'
+     +'<path d="M470 396l30-6 40 138-32 10ZM450 432l84-16 7 26-84 18Z" fill="#05070c" opacity=".62"/>'
+     +eLine("M306 121V248M330 155v18M287 121h18M263 155h66","#8fa0ad",1.4,0.5)
+     /* 侧廊的盲拱 */
+     +'<path d="M126 300V196q0-34 32-34t32 34v104ZM206 300V206q0-30 28-30t28 30v94Z" fill="none" stroke="#12161d" stroke-width="2.6"/>')
+    /* 中景:斜光柱切过刀刃、休斯的秃顶和襁褓一角,别处一律留黑 */
+    +ly("mid",'<path d="M-30 352H710V562H-30Z" fill="#090b10"/><path d="M-30 352H710V562H-30Z" fill="url(#h3af)" opacity=".5"/>'
+     +'<path d="M428 258h140L392 562H86Z" fill="#dae4ea" opacity=".1"/>'
+     +'<path d="M470 258h60L332 562H206Z" fill="#e6eef2" opacity=".1"/>'
+     +'<path d="M-30 352H710V356H-30Z" fill="#8b98a2" opacity=".16"/>'
+     /* 襁褓里的查理:只有一角落在光柱边缘(intel 锚) */
+     +'<ellipse cx="258" cy="390" rx="38" ry="11" fill="#080a0f"/>'
+     +'<path d="M222 388q-6-20 13-28 24-10 46 3 17 10 10 21-9 12-36 11t-33-7Z" fill="#c3cfd8"/>'
+     +'<path d="M240 364v30M256 362v33" stroke="#98a6b1" stroke-width="2.4" fill="none"/>'
+     +'<ellipse cx="274" cy="373" rx="8.5" ry="7" fill="#3c454d"/>'
+     +eLine("M223 384q-4-18 14-24 23-9 42 4","#f4f9fc",1.7,0.8)
+     /* 休斯:跪伏,教袍摊开如一滩黑,只有秃顶那一块吃光 */
+     +eFig("kneel-fallen",240,480,1.98,{col:"#050609",hat:"none",pid:"h3bf",pid2:"h3bm",rim:"#c8d6e0",ro:0.62,rw:1.35,so:0.8})
+     +'<path d="M316 404q12-9 24-1-11 10-24 1Z" fill="#dbe5ec"/>'
+     +'<path d="M186 478q54-26 130-16l6 20q-74-6-132 12Z" fill="#050609"/><path d="M188 480q54-24 128-15" fill="none" stroke="#8fa0ac" stroke-width="1.3" opacity=".34"/>'
+     /* 迈克尔:立在他身后,面部全黑,只有执刀的那只手背有光 */
+     +eFig("stand",416,488,2.12,{col:"#040508",hat:"cap",pid:"h3bf",pid2:"h3bm",rim:"#9fb0bc",ro:0.4,rw:1.2,so:0.75})
+     +'<g fill="#040508"><path d="M402 340q-18-22-40-38l-14 15q22 15 38 35Z"/>'
+     +'<path d="M344 316q-4-16 0-28l17 3q-3 10 0 22Z"/><circle cx="352" cy="292" r="9"/></g>'
+     /* 刀:全画最高亮点(advance 锚) */
+     +'<path d="M345 296h15v-12h-15Z" fill="#0a0c11"/>'
+     +'<path d="M340 284h25v-6h-25Z" fill="#8f9ea9"/>'
+     +'<path d="M349 278L352 234L357 278Z" fill="#e6eef4"/>'
+     +eLine("M352 236v40M403 341q-18-22-39-37","#ffffff",1.6,0.85)
+     +eProp("knife",352,262,{r:13,star:0.3,cr:2,co:0.8,core:"#ffffff"})
+     /* 光柱里的浮尘 */
+     +'<g filter="url(#h3d)" fill="#c7d4dc" opacity=".13"><ellipse cx="388" cy="366" rx="128" ry="46"/><ellipse cx="286" cy="470" rx="118" ry="40"/></g>'
+     +'<g fill="#e4edf2" opacity=".5"><circle cx="404" cy="322" r="1.6"/><circle cx="352" cy="392" r="1.4"/><circle cx="440" cy="300" r="1.2"/><circle cx="300" cy="430" r="1.5"/><circle cx="382" cy="452" r="1.2"/></g>')
+    /* 前景:左侧哥特石柱压死画左;右下一架翻倒的烛台 */
+    +ly("fg",'<path d="M2 562V-20h92v582Z" fill="#04050a"/><path d="M2 562V-20h92v582Z" fill="url(#h3bf)" opacity=".16"/>'
+     +'<path d="M-12 150h118v42H-12ZM-8 508h110v54H-8Z" fill="#04050a"/>'
+     +eLine("M-10 152h114M4 196V504M40 196V504M76 196V504M-6 510h106","#93a3af",1.4,0.34)
+     +'<g transform="rotate(74 566 500)" fill="#05070b"><path d="M544 490h44v10h-44zM560 400h12v92h-12zM540 384h52v16h-52z"/></g>'
+     +eLine("M545 490h42","#8b9aa6",1.2,0.3)
+     +'<path d="M0 524Q340 508 680 524L680 562L0 562Z" fill="#04050a" opacity=".8"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s3-arrest",season:3,no:"18",year:"1924",titleZh:"出卖全家",titleEn:"Betraying the family",
   taleZh:"为换一桩更高层的交易,汤米设局让亚瑟、约翰、波莉、迈克尔悉数被捕,自己独留庄园。",
   taleEn:"For a deal with people above his enemies, Tommy lets Arthur, John, Polly and Michael all be arrested — and stands alone in the mansion.",
-  cast:["tommy","arthur","john","polly","michael"],threads:[],art:svgScene(bg([['#1a1814',300],['#0e0b08',260]])+ground(380,'#100d0a')+'<line x1="80" y1="200" x2="80" y2="320" stroke="#3a3526" stroke-width="3"/><circle cx="80" cy="332" r="10" fill="#e0a64e"/>'+'<g opacity="0.9">'+figS(200,470,'police',2.1,'#0a0807')+figS(280,470,'cap',2.1,'#0a0807')+figS(360,470,'woman',2.05,'#0a0807')+figS(440,470,'cap',2.05,'#0a0807')+figS(520,470,'police',2.1,'#0a0807')+'</g>')},
+  cast:["tommy","arthur","john","polly","michael"],threads:[],hotspots:[{kind:"advance",x:240,y:338,prop:"badge"},{kind:"intel",x:430,y:208}],
+  art:(function(){eReset();
+   var D=function(ro){return{col:"#050403",hat:"cap",pid:"",pid2:"",rim:"#c9a763",ro:ro,rw:1.15};};
+   /* 锻铁大门:一根根竖栅 + 矛尖 + 两道横档;左右各半扇,中间敞着让队伍穿过去 */
+   var GATE=function(x0,n,dir){var s='',i,x;
+    for(i=0;i<n;i++){x=x0+dir*i*26;s+='M'+(x-4)+' '+(206+i*4)+'h9v356h-9ZM'+(x+0.5)+' '+(190+i*4)+'l5.5 16h-11Z';}
+    return s;};
+   return svgScene(
+    eDefs(ePats("a3a","#0a0805",0.6,1,-28,"f")+ePats("a3b","#ead4a0",0.32,1,-60,"f")
+     +eGlowDef("a3g","#f2c274",0.5)+eFogF("a3f",13))
+    /* 庄园立面全黑,只有一扇窗亮着 —— 窗里那个背手的小剪影就是汤米 */
+    +ly("sky",'<path d="M0 0h680v312H0Z" fill="#1e2028"/><path d="M0 0h680v312H0Z" fill="url(#a3af)" opacity=".54"/>'
+     +'<path d="M-30 312V128L60 96L180 74L340 62L500 74L620 96L710 128V312Z" fill="#0a0806"/>'
+          +'<path d="M404 140h52v66h-52z" fill="#f0bd6a"/><path d="M398 206h64v10h-64z" fill="#080604"/>'
+     +'<path d="M430 140v66M404 172h52" stroke="#4a3212" stroke-width="3" fill="none"/>'
+     +'<path d="M420 206v-24q0-11 10-11t10 11v24Z"/><circle cx="430" cy="166" r="7"/>'
+     +eLine("M399 207h62M405 141h50","#f8dfa6",1.5,0.7)
+     +'<ellipse cx="430" cy="200" rx="96" ry="70" fill="url(#a3g)" opacity=".45"/>'
+     /* 立面上零星几扇没点灯的窗 */
+     )
+    /* 中景:押解队列横穿车道,只有波莉走进了窗光,她仰起头 */
+    +ly("mid",'<path d="M-30 306H710V562H-30Z" fill="#241b0e"/><path d="M-30 306H710V562H-30Z" fill="url(#a3af)" opacity=".4"/>'
+     +'<path d="M378 308h104L556 562H286Z" fill="#c29a46" opacity=".3"/><ellipse cx="404" cy="442" rx="72" ry="20" fill="url(#a3g)" opacity=".5"/>'
+     +'<path d="M-30 306H710V312H-30Z" fill="#8a6c34" opacity=".34"/>'
+     /* 车道积水 */
+     +'<ellipse cx="396" cy="502" rx="96" ry="16" fill="#c9a45e" opacity=".18"/>'
+     +eFig("stand",240,438,1.78,{col:"#050403",hat:"police",pid:"",pid2:"",rim:"#cfad6a",ro:0.5,rw:1.15})
+     +eFig("stand",296,436,1.76,D(0.44))
+     +eFig("stand",348,441,1.78,D(0.46))
+     +eFig("woman-dress",400,440,1.84,{col:"#060504",hat:"cloche",pid:"a3bf",pid2:"a3bf",rim:"#f6cf8a",ro:0.62,rw:1.3,so:0.7})
+     +'<path d="M396 289q7-5 12 1-6 5-12-1Z" fill="#c9a05c"/>'
+     +eFig("stand",452,435,1.76,D(0.46))
+     +'<g fill="#050403"><path d="M486 320q20-17 40 0l7 82h-14l-2 36h-12l1-36h-8l1 36h-12l-2-36h-14Z"/>'
+     +'<circle cx="506" cy="303" r="12"/><path d="M495 294q11-19 22 0v5h-22ZM491 298h30v7h-30Z"/></g>'
+     +eLine("M527 322q5 42 6 80","#c9a763",1.1,0.4)
+     /* 前铐的手腕与低垂的镣链 */
+     +'<path d="M286 372q12-8 24 0M338 372q12-8 24 0M442 372q12-8 24 0" stroke="#0a0806" stroke-width="7" fill="none"/>'
+     +eLine("M314 378q22 16 42 0M366 380q22 16 42 0M418 378q22 16 42 0","#cbaa66",1.5,0.44)
+     /* 队首警察胸前的警徽(advance 锚) */
+     +'<path d="M240 330l7 5-3 9h-8l-3-9Z" fill="#e8c274"/>'
+     +eProp("badge",240,338,{g:"a3g",r:11,star:0.3})
+     /* 地面薄雾 */
+     +'<g filter="url(#a3f)" fill="#c3b391" opacity=".17"><ellipse cx="250" cy="448" rx="250" ry="24"/><ellipse cx="420" cy="512" rx="270" ry="22"/></g>')
+    /* 前景:左右各半扇锻铁大门,把这一家人关在门里 */
+    +ly("fg",'<path d="'+GATE(24,4,1)+GATE(656,4,-1)+'" fill="#050403"/>'
+     +'<path d="M-30 262q78-14 148-6v16q-70-8-148 6ZM710 262q-78-14-148-6v16q70-8 148 6Z" fill="#050403"/>'
+     +'<path d="M-30 190h34v372h-34ZM646 190h34v372h-34Z" fill="#040302"/>'
+          +eLine("M6 194V556M661 194V556M-28 264q86-14 164-6","#a2854c",1.4,0.3)
+          +'<path d="M0 528Q340 512 680 528L680 562L0 562Z" fill="#040302" opacity=".82"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s4-noose",season:4,no:"19",year:"1925",titleZh:"绞架下的圣诞",titleEn:"Christmas under the gallows",
   taleZh:"被捕的全家面临绞刑;平安夜,汤米在最后一刻换来赦免。",
   taleEn:"The arrested family faces the noose; on Christmas Eve, Tommy buys their pardons at the last moment.",
