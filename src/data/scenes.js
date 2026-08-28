@@ -469,11 +469,130 @@ var SCENES=[
  {id:"s2-alfie",season:2,no:"08",year:"1921",titleZh:"朗姆酒贩 Alfie Solomons",titleEn:"Alfie Solomons",
   taleZh:"汤米与 Camden 的犹太帮老大 Alfie Solomons(面包房幌子的朗姆酒坊)结盟,又彼此算计。",
   taleEn:"Tommy allies with — and schemes against — Alfie Solomons, the Camden boss whose bakery fronts a rum distillery.",
-  cast:["tommy","alfie"],threads:[],art:svgScene(bg([['#241c12',360],['#140f09',200]])+windowsRow(110,120,[60,200,470,600],58,'#3a2a18')+ground(360,'#1a130b')+'<g fill="#4a3420"><rect x="150" y="296" width="54" height="74" rx="8"/><rect x="214" y="306" width="54" height="64" rx="8"/><rect x="92" y="306" width="54" height="64" rx="8"/></g>'+figS(440,452,'fedora',2.6,'#0a0807'))},
+  cast:["tommy","alfie"],threads:[],
+  hotspots:[{kind:"advance",x:230,y:235,prop:"bottle"},{kind:"intel",x:430,y:150}],
+  art:(function(){eReset();
+   var FGB="M-130 300a200 62 0 0 1 400 0L278 562L-130 562Z",
+       CONE="M398 178L466 178L300 562L-30 562L-30 246Z";
+   return svgScene(
+    eDefs(ePats("a2a","#0c0805",0.5,1,8,"f")+ePats("a2b","#efe0b8",0.3,1,-58,"fm")
+     +eGlowDef("a2g","#f6e6b4",0.52)+eSmokeF("a2m",9))
+    /* 背景:地窖券拱 + 拱下高处那格采光栅(intel 锚,全幕唯一光源) */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#1e1710"/><path d="M0 0h680v560H0Z" fill="url(#a2af)" opacity=".48"/>'
+     +'<path d="M-30 -20H710V214Q340 26-30 214ZM40 232Q352 108 664 232L664 218Q352 92 40 218Z" fill="#0a0805"/>'
+     +eLine("M-30 214Q340 26 710 214M40 219Q352 93 664 219","#a08a54",1.3,0.28)
+     /* 采光栅:开在券拱右腰上,两道 splay 把光引进来 */
+     +'<path d="M394 122h76v60h-76Z" fill="#080604"/><path d="M400 128h64v48h-64Z" fill="#ded7ad"/>'
+     +'<path d="M418 128h4v48h-4ZM440 128h4v48h-4ZM400 148h64v4h-64Z" fill="#2a2820"/>'
+     +eLine("M394 122h76M400 128h64M398 182L354 226M466 182L486 232","#f4eecc",1.6,0.66))
+    /* 中景:地面透视 → 右列酒桶纵深 + 面粉袋 → 柔边光片 → 立桶作桌 → 隔桶相握 */
+    +ly("mid",'<path d="M-30 352H710V562H-30Z" fill="#15100a"/>'
+     +'<path d="M-30 562L356 356M130 562L364 356M300 562L369 356M470 562L376 356M700 562L386 356" stroke="#2c2114" stroke-width="1.8" fill="none" opacity=".8"/>'
+     /* 右列酒桶三只 + 顶上的面粉袋堆 */
+     +'<path d="M596 356q-8 82 0 164 54 18 108 0 8-82 0-164ZM507 372q-6 52 0 104 39 13 78 0 6-52 0-104ZM442 384q-4 34 0 68 28 9 56 0 4-34 0-68Z" fill="#110c07"/>'
+     +'<ellipse cx="650" cy="356" rx="54" ry="15" fill="#271e12"/>'
+     +'<ellipse cx="546" cy="372" rx="39" ry="11" fill="#231b10"/>'
+     +'<path d="M516 372q-12-42 26-46 38 4 26 46ZM606 356q-11-38 24-42 35 4 24 42Z" fill="#191308"/>'
+     +eLine("M520 344q22-14 44 0M610 330q20-13 40 0","#a89058",1.2,0.3)
+     +eLine("M596 356q54 20 108 0M507 372q39 15 78 0M442 384q28 11 56 0M598 466q52 17 104 0M509 448q37 12 74 0","#b8985e",1.3,0.36)
+     +eLine("M704 358q8 82 0 162M585 374q6 52 0 102","#dcc68e",1.7,0.5)
+     /* 唯一 blur:采光栅斜劈下来的柔边光片 */
+     +'<g filter="url(#a2m)"><path d="'+CONE+'" fill="#e8dcb0" opacity=".16"/></g>'
+     /* 作桌的那只立桶:桶面被光切亮 */
+     +'<path d="M334 344q-8 78 0 156 42 16 88 0 8-78 0-156Z" fill="#1c1509"/>'
+     +'<ellipse cx="378" cy="344" rx="44" ry="13" fill="#2e2515"/>'
+     +'<path d="M336 341q42-12 84 0-8 7-42 7t-42-7Z" fill="#dcc48c" opacity=".62"/>'
+     +eLine("M335 402q43 16 86 0M335 452q43 15 86 0","#b89a62",1.4,0.4)
+     +eLine("M422 344q8 78 0 156M421 341q-42-12-84 0","#e6d49c",1.8,0.55)
+     /* Alfie:体宽、圆帽、头微仰,伸臂来握;脸留在光带之外 */
+     +'<g transform="translate(296,486) scale(1.1,1) translate(-296,-486)">'
+     +eFig("stand",296,486,2.42,{col:"#080605",hat:"fedora",pid:"a2bf",pid2:"a2bm",rim:"#dfcf98",ro:0.4,rw:1.5,so:0.4})+'</g>'
+     /* 汤米:身体不前倾,只伸出一只手 */
+     +eFig("stand",428,486,2.3,{col:"#080605",hat:"cap",pid:"a2bf",pid2:"a2bm",rim:"#dfcf98",ro:0.46,rw:1.5,so:0.4,flip:true})
+     /* 各自另一只手都藏在身后暗影里,伸出的两只在桶上方相握 */
+     +eMass("M286 322q34-28 62-32l2 17q-26 5-50 30Z",[["#3a2f1d"],["url(#a2bf)",0.3]])
+     +eMass("M442 326q-34-28-62-32l-2 17q26 5 50 30Z",[["#3a2f1d"],["url(#a2bf)",0.3]])
+     +'<path d="M348 288q16-10 32 0l2 16q-18 10-36 0Z" fill="#9a7c46"/>'
+     +eLine("M350 289q14-8 29 0M288 320q33-26 60-30M440 324q-33-26-59-30","#f9efc8",2.1,0.88)
+     +eLine("M353 290q4-5 9 0M366 288q4-5 9 0M350 297q15 6 31 0","#e8d49c",1.3,0.5)
+     +eLine("M300 337q26-26 50-30M428 341q-26-26-49-30","#0f0b07",2.2,0.9))
+    /* 前景:悬吊杆秤 + 特大朗姆酒桶,把巷道夹成暗框;桶顶那瓶朗姆是 advance 锚 */
+    +ly("fg",'<path d="M104 -20h7v96h-7ZM38 76L200 84L198 98L36 90Z" fill="#050403"/>'
+     +'<path d="M176 98h7v26h-7ZM164 124h30v13h-30ZM50 90h15v24H50Z" fill="#050403"/>'
+     +eLine("M39 77L200 85M180 100v24","#a8874e",1.3,0.32)
+     +'<ellipse cx="70" cy="300" rx="200" ry="62" fill="#1d1610"/>'
+     +'<ellipse cx="70" cy="300" rx="200" ry="62" fill="url(#a2bf)" opacity=".14"/>'
+     +'<ellipse cx="130" cy="286" rx="13" ry="5" fill="#090705"/>'
+     +'<path d="'+FGB+'" fill="#070504"/><path d="'+FGB+'" fill="url(#a2bf)" opacity=".06"/>'
+     +'<path d="M-130 420a200 62 0 0 1 400 0M-130 496a200 62 0 0 1 400 0" stroke="#030201" stroke-width="9" fill="none" opacity=".75"/>'
+     +eLine("M-130 300a200 62 0 0 1 400 0","#e2cf98",2.4,0.6)
+     +eLine("M-130 300a200 62 0 0 0 400 0","#a8874e",1.3,0.3)
+     /* 一瓶朗姆,立在大桶顶被光片切亮;影子甩向背光的左下 */
+     +'<path d="M207 270q-40 8-62 24l58 8Z" fill="#0a0806" opacity=".55"/>'
+     +'<path d="M222 208h16v16q13 10 13 28v20h-44v-20q0-18 13-28Z" fill="#26190a"/>'
+     +'<path d="M207 246h44v26h-44Z" fill="#7f4f19"/>'
+     +'<path d="M207 246h44v6h-44Z" fill="#e0ab56"/>'
+     +eLine("M223 209h14M238 225q13 10 13 27v20M208 247h42","#f6e4ac",1.8,0.85)
+     +eProp("bottle",230,235,{g:"a2g",r:14,star:0.22,cr:1.7,co:0.85})
+     +'<path d="M710 562L710 400Q628 452 592 562Z" fill="#060403"/>'
+     +'<path d="M290 534Q500 516 700 530L700 562L290 562Z" fill="#060403" opacity=".72"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s2-sabini",season:2,no:"09",year:"1921",titleZh:"教父 Darby Sabini",titleEn:"Darby Sabini",
   taleZh:"汤米与控制伦敦赛道的意大利人 Darby Sabini 开战;拳台上,战争创伤的亚瑟失手打死少年 Ross。",
   taleEn:"Tommy goes to war with Darby Sabini for London's tracks; in the ring, war-broken Arthur beats the young fighter Ross to death.",
-  cast:["sabini","arthur","tommy"],threads:[],art:svgScene(bg([['#1c1814',200],['#0e0b08',360]])+'<g stroke="#6a5a3a" stroke-width="3"><line x1="80" y1="300" x2="600" y2="300"/><line x1="80" y1="340" x2="600" y2="340"/><line x1="80" y1="260" x2="80" y2="360"/><line x1="600" y1="260" x2="600" y2="360"/></g><rect y="356" width="680" height="204" fill="#16120c"/>'+'<g fill="#caa64a" opacity="0.3"><circle cx="200" cy="80" r="8"/><circle cx="480" cy="80" r="8"/></g>'+figS(300,356,'cap',2.4,'#0a0807')+'<g fill="#0a0807" transform="translate(410,348)"><rect x="-24" y="-6" width="48" height="13" rx="3"/><rect x="20" y="-18" width="13" height="13"/></g>')},
+  cast:["sabini","arthur","tommy"],threads:[],
+  hotspots:[{kind:"advance",x:422,y:157,prop:"glove"},{kind:"intel",x:250,y:120}],
+  art:(function(){eReset();
+   var ZIG="M-30 106L40 142L110 106L180 142L250 106L320 142L390 106L460 142L530 106L600 142L670 106";
+   return svgScene(
+    eDefs(ePats("b2a","#0c0805",0.5,1,10,"f")+ePats("b2b","#f0e2ba",0.3,1,-58,"fm")
+     +eGlowDef("b2g","#ffe3a6",0.6)+eSmokeF("b2m",10))
+    /* 天:拳馆顶棚桁架(intel 锚)+ 唯一吊灯 + 贴顶的烟层 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#191410"/><path d="M0 0h680v560H0Z" fill="url(#b2af)" opacity=".55"/>'
+     +'<path d="M-30 -20H710V98H-30ZM-30 140H710V150H-30Z" fill="#090705"/>'
+     +'<path d="'+ZIG+'" stroke="#0c0906" stroke-width="9" fill="none"/>'
+     +eLine(ZIG,"#a08a54",1.1,0.28)+eLine("M-30 99H710M-30 142H710","#b89a5e",1.3,0.32)
+     +'<g filter="url(#b2m)" fill="#8d8268" opacity=".22"><ellipse cx="250" cy="192" rx="280" ry="28"/></g>'
+     /* 吊灯:锥形罩 + 灯下光晕 */
+     +'<path d="M367 150h6v24h-6Z" fill="#0a0806"/>'
+     +'<ellipse cx="370" cy="242" rx="176" ry="142" fill="url(#b2g)"/>'
+     +'<path d="M342 174h56l-16 22h-24Z" fill="#0d0a07"/>'
+     +'<ellipse cx="370" cy="197" rx="12" ry="5" fill="#fff2cd"/>'
+     +eLine("M343 175h54M382 196h-24","#ffeec4",1.7,0.85))
+    /* 中景:光锥 → 台面 → 角柱毛巾水桶 → 僵住的亚瑟 → 倒在他脚边的 Ross → 台下的 Sabini */
+    +ly("mid",'<path d="M348 198L392 198L560 452L150 452Z" fill="#f0dfa8" opacity=".1"/>'
+     +'<path d="M14 452H666L560 360H120Z" fill="#4a4230"/>'
+     +'<path d="M14 452H666L560 360H120Z" fill="url(#b2af)" opacity=".5"/>'
+     +'<ellipse cx="356" cy="416" rx="200" ry="40" fill="#e0cf98" opacity=".3"/>'
+     +'<path d="M-30 452H710V504H-30Z" fill="#15100b"/>'
+     +eLine("M14 453H666M120 361H560","#d8c48c",1.9,0.6)
+     /* 两根角柱 + 台角的毛巾与水桶 */
+     +'<path d="M92 168h22v292H92ZM424 150h24v310h-24Z" fill="#0c0906"/>'
+     +eLine("M114 170v288M448 152v306","#c9a878",1.5,0.4)
+     +'<path d="M96 300q20-9 40 0l-7 46q-13 5-26 0Z" fill="#332e21"/>'
+     +'<path d="M62 404h34l-6 40H68Z" fill="#141009"/>'
+     /* 亚瑟:双拳半举半垂,僵在原地(stand 骨架 + 手绘僵臂拳套) */
+     +eFig("stand",286,392,2.2,{col:"#090705",hat:"cap",pid:"b2bf",pid2:"b2bm",rim:"#f2e2ae",ro:0.5,rw:1.6,so:0.5})
+     +eMass("M264 306q-18-26-16-48l20 0q-2 18 12 38Z",[["#292116"],["url(#b2bf)",0.28]])
+     +eMass("M306 308q10-26 22-40l16 12q-10 12-16 32Z",[["#292116"],["url(#b2bf)",0.28]])
+     +'<circle cx="248" cy="250" r="15" fill="#110d09"/><circle cx="334" cy="262" r="15" fill="#110d09"/>'
+     +eLine("M237 245q11-11 23-3M323 257q11-11 23-3","#f2e2ae",1.8,0.66)
+     /* Ross:已经躺平在台面上,一臂甩出光圈 */
+     +eFig("kneel-fallen",300,438,1.55,{col:"#0b0806",hat:"none",pid:"b2bf",pid2:"b2bm",rim:"#f6e6b2",ro:0.66,rw:1.6,so:0.5})
+     /* 台下右侧阴影里,Sabini 的浅色 fedora 独亮一线,静观 */
+     +eFig("stand",462,566,1.18,{col:"#0a0806",hat:"none",pid:"",pid2:"",rim:"#dccaa0",ro:0.6,rw:1.3,so:0})
+     +'<g transform="translate(462,461) scale(1.18)">'+eHat("fedora","#c4b184")+'</g>')
+    /* 前景:两道围绳对角横穿 + 台边观众的后脑帽影 + 挂在角柱上的拳套(advance 锚) */
+    +ly("fg",'<path d="M-30 340Q340 420 710 428M-30 452Q340 440 710 366" stroke="#131009" stroke-width="8" fill="none"/>'
+     +eLine("M-30 337Q340 417 710 425M-30 449Q340 437 710 363","#c8b47e",1.5,0.38)
+     +'<path d="M-20 562v-38q-2-22 22-24 24 2 22 24v38ZM66 562v-32q-2-19 19-21 21 2 19 21v32ZM148 562v-42q-2-24 24-26 26 2 24 26v42ZM236 562v-30q-2-18 18-20 20 2 18 20v30ZM316 562v-40q-2-23 23-25 25 2 23 25v40ZM544 562v-36q-2-21 21-23 23 2 21 23v36ZM630 562v-44q-2-25 25-27 27 2 25 27v44Z" fill="#080605"/>'
+     +eLine("M-20 528q22-14 44 0M148 524q24-15 48 0M630 522q25-16 50 0","#8a7c58",1.3,0.3)
+     +'<path d="M410 146q14-10 26 0 8 8 6 20l-4 16q-14 6-28 0l-4-16q-2-12 4-20Z" fill="#1e1509"/>'
+     +'<path d="M404 168q-8 2-8 10 0 8 8 8Z" fill="#1e1509"/>'
+     +eLine("M411 147q14-10 25 0M408 182q14 6 28 0M397 172q0-6 7-6","#f4dfa2",1.7,0.8)
+     +eProp("glove",422,157,{r:14,star:0.26,cr:1.7,co:0.8})
+     +'<path d="M0 542Q340 526 680 542L680 562L0 562Z" fill="#060403" opacity=".7"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s2-michael",season:2,no:"10",year:"1922",titleZh:"Michael 归来",titleEn:"Michael returns",
   taleZh:"波莉失散多年的儿子 Michael 找上门来,被卷入谢尔比家的生意。",
   taleEn:"Polly's long-lost son Michael turns up on the doorstep and is pulled into the Shelby business.",
