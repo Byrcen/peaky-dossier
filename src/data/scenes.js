@@ -26,11 +26,117 @@ var SCENES=[
  {id:"s1-showdown",season:1,no:"06",year:"1919",titleZh:"赛道摊牌",titleEn:"The racecourse showdown",
   taleZh:"Kimber 枪杀替汤米挡子弹的丹尼;汤米一枪爆头 Kimber,拿下赛道。Grace 身份败露,远走伦敦。",
   taleEn:"Kimber guns down Danny, who shields Tommy — and Tommy puts a bullet in Kimber's head, taking the track. Grace, exposed, flees to London.",
-  cast:["tommy","kimber","danny","grace"],threads:[],art:svgScene(bg([['#2a3340',180],['#3a4030',120]])+ground(300,'#1e1e16')+'<rect y="296" width="680" height="6" fill="#a89868"/>'+figS(290,470,'cap',2.6,'#0a0807')+figS(440,470,'fedora',2.6,'#0a0807')+'<g fill="#0a0807" transform="translate(365,452)"><rect x="-28" y="-7" width="56" height="15" rx="3"/><rect x="-30" y="-20" width="14" height="14"/></g>'+'<circle cx="312" cy="404" r="10" fill="#f2d27a"/><circle cx="312" cy="404" r="4" fill="#fff"/>')},
+  cast:["tommy","kimber","danny","grace"],threads:[],hotspots:[{kind:"advance",x:372,y:270,prop:"bullet"},{kind:"intel",x:236,y:208}],
+  art:(function(){eReset();
+   var F=function(h,o,so,p2){return{col:"#080503",hat:h,pid:"q1bf",pid2:(p2===undefined?"q1bm":p2),rim:"#a08b5c",ro:o,rw:1.1,so:so};};
+   return svgScene(
+    eDefs('<linearGradient id="q1s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3a2b"/><stop offset="0.6" stop-color="#8d8158"/><stop offset="1" stop-color="#d8bf8d"/></linearGradient>'
+     +ePats("q1a","#2b1e10",0.5,1,2,"f")+ePats("q1b","#f2dfb2",0.32,1,-58,"fm")+eSmokeF("q1m",5))
+    /* 天:暮色。刻线水平走,越靠天顶越密 */
+    +ly("sky",'<path d="M0 0h680v258H0Z" fill="url(#q1s)"/><path d="M0 0h680v258H0Z" fill="url(#q1af)" opacity=".55"/>'
+     +'<path d="M40 92Q168 68 300 88Q206 110 58 108Z" fill="#6d6446" opacity=".4"/>'
+     /* 看台:雨棚 + 台体 + 立柱 + 观众头浪 + 一面旗 */
+     +'<path d="M-30 146L246 128L246 256L-30 256Z" fill="#241c0e"/><path d="M-30 146L246 128L246 256L-30 256Z" fill="url(#q1bf)" opacity=".26"/>'
+     +'<path d="M-30 128L252 110L252 132L-30 150Z" fill="#160f06"/>'
+     +'<path d="M-30 152q17-12 30 0 16-13 28-1 17-12 30 0 16-13 28-1 16-11 28 0 15-12 27-1 16-11 28 0v20L-30 166Z" fill="#0e0a04"/>'
+     +'<path d="M20 150h5v106h-5zM120 142h5v114h-5zM246 134h5v122h-5z" fill="#0d0904"/>'
+     +'<path d="M52 62h3v62h-3zM55 66l40 9-40 10Z" fill="#33280f"/>'
+     /* 赔率黑板(intel 锚):只画粉笔杠,不带字 */
+     +'<g transform="rotate(-4 236 208)"><path d="M204 186h64v44h-64z" fill="#140e05"/><path d="M212 201h11M228 201h12M212 214h11" stroke="#e2bd74" stroke-width="1.8" opacity=".85" fill="none"/></g>'
+     /* 远处围观的人头 */
+     +'<path d="M246 244q9-9 17 0 8-11 15-1 10-9 18 0 8-11 15-1 10-9 18 0 8-11 15-1 10-9 18 0 8-11 15-1 10-9 18 0 8-11 15-1q26-7 52 0 26-6 54 0 12-4 24 0v31H246Z" fill="#100b05"/>')
+    /* 中景:草皮 + 围栏 + 三个身体 + 枪口 */
+    +ly("mid",'<path d="M-30 250H710V562H-30Z" fill="#171208"/><path d="M-30 250H710V562H-30Z" fill="url(#q1bf)" opacity=".18"/><path d="M-30 250H710V257H-30Z" fill="#a9925d" opacity=".42"/>'
+     +'<path d="M-30 236H710V241H-30ZM64 228h6v30h-6zM214 228h6v30h-6zM364 228h6v30h-6zM514 228h6v30h-6z" fill="#0d0904"/>'
+     +'<g fill="#090603" opacity=".5"><ellipse cx="244" cy="456" rx="64" ry="9"/><ellipse cx="414" cy="450" rx="68" ry="9"/></g>'
+     +eFig("fall",410,448,1.92,F("fedora",0.4,0.85,""))
+     +eFig("stand-gun-raised",230,456,2.18,F("cap",0.5,0.95))
+     +eFig("kneel-fallen",300,516,1.7,{col:"#080503",hat:"cap",pid:"q1bf",pid2:"",so:0.8})
+     /* 枪口:火舌 + 白心 + 放射光条。全幅唯一的纯白就在这里,别处一律压住 */
+     +'<g filter="url(#q1m)"><ellipse cx="356" cy="297" rx="40" ry="21" fill="#ffe0a0" opacity=".62"/></g>'
+     +'<path d="M333 298Q340 288 348 289Q351 278 358 287Q366 277 368 289Q380 283 378 295Q397 291 384 301Q401 307 383 307Q392 319 376 311Q378 325 366 313Q361 325 356 311Q347 315 346 305Q334 307 333 298Z" fill="#ffeec4"/>'
+     +'<path d="M372 291L428 277L376 299Z" fill="#ffe7ae" opacity=".5"/>'
+     +'<path d="M336 296L350 291L344 297L358 299L342 301Z" fill="#fff"/>'
+     +eLine("M302 292L336 294","#f0dda6",1.5,0.6)
+     +'<g transform="rotate(-24 486 470)" fill="#0a0704"><path d="M470 466h26v6h-26zM492 470h8v11h-8zM466 464h6v5h-6z"/></g>'
+     /* 抛出的弹壳(advance 锚) */
+     +'<g transform="rotate(42 372 272)"><path d="M369.4 266h5.2v11h-5.2z" fill="#d7b163"/><path d="M369.4 266h5.2l-2.6-4.6Z" fill="#f3dda2"/></g>'
+     +eProp("bullet",372,270,{r:8,star:0,cr:1.6,co:0.5}))
+    /* 前景:一个背对我们的看客(肩→颈→头→帽檐)+ 右侧栏柱。两侧最黑,把中央夹出来 */
+    +ly("fg",eMass("M-30 562L-30 468Q-14 428 18 410Q42 398 52 390Q46 374 50 358Q26 344 24 316Q22 282 54 268Q90 258 116 278Q128 288 128 300L158 292L130 308Q126 336 104 352Q108 370 104 386Q142 396 168 424Q200 462 210 526L214 562Z",[["#050301"],["url(#q1bf)",0.26]])
+     +eLine("M24 314Q22 282 54 268Q90 258 116 278Q128 288 128 300M158 292L130 308M26 306Q76 292 128 302","#a89058",1.4,0.42)
+     +'<path d="M590 282h17v280h-17zM654 264h18v298h-18zM584 402L680 380L680 394L584 416Z" fill="#050301"/>'
+     +eLine("M590 284V556M654 266V556","#8a7146",1,0.28)
+     +'<path d="M0 528Q340 512 680 528L680 562L0 562Z" fill="#050301" opacity=".85"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s2-garrison",season:2,no:"07",year:"1921",titleZh:"炸毁的加里森酒馆",titleEn:"The Garrison bombed",
   taleZh:"IRA 炸毁加里森酒馆,胁迫汤米替他们杀一名爱尔兰异见者;浴血黑帮趁势北上伦敦抢赛道。",
   taleEn:"The IRA bomb the Garrison to blackmail Tommy into killing an Irish dissident — and the Peaky Blinders push north into London's racetracks.",
-  cast:["tommy","arthur"],threads:[],art:svgScene(bg([['#241410',240],['#3a1f12',120],['#0e0a07',200]])+'<rect x="120" y="150" width="440" height="210" fill="#1a1108"/>'+windowsRow(180,90,[160,300,440],58,'#e0651f')+fire(250,360,2)+fire(410,360,1.7)+smoke(330,150,1.8)+ground(360,'#0e0a07'))},
+  cast:["tommy","arthur"],threads:[],hotspots:[{kind:"advance",x:286,y:400,prop:"match"},{kind:"intel",x:256,y:172}],
+  art:(function(){eReset();
+   var H="M240 402L232 300L248 268L236 220L260 178L252 128L286 96L340 82L400 96L428 74L462 100L456 156L472 204L458 258L470 310L454 402Z";
+   var B1="M-40 318L-40 350L716 612L716 574Z",B2="M724 286L724 322L-20 642L-20 606Z";
+   return svgScene(
+    eDefs('<radialGradient id="q2g" cx="0.5" cy="0.6" r="0.58"><stop offset="0" stop-color="#ffd489"/><stop offset="0.38" stop-color="#d67420"/><stop offset="1" stop-color="#3d180a"/></radialGradient>'
+     +ePats("q2a","#1d1107",0.6,1,-30,"fm")+ePats("q2b","#fbd79a",0.34,1,-64,"fm")
+     +ePat("q2t",8,4.6,0.66,"#efb268",0.24)+eGlowDef("q2h","#ffb455",0.55)+eSmokeF("q2m",6))
+    /* 室内不是纯黑 —— 抬到 #131009 再压满暗刻线,否则里面的东西全部同值消失(Task 12 的教训) */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#131009"/><path d="M0 0h680v560H0Z" fill="url(#q2af)" opacity=".72"/>'
+     +eMass(H,[["url(#q2g)"]])
+     /* 洞外:两层屋脊 + 电线杆,给这一片光一点纵深 */
+     +'<path d="M240 322L264 306L292 314L318 302L346 312L378 300L410 310L438 300L462 312L462 340L240 340Z" fill="#8a4718" opacity=".5"/>'
+     +'<path d="M312 296h16v20h-16z" fill="#8a4718" opacity=".5"/>'
+     +'<path d="M266 250v58M254 258h24" stroke="#2a1409" stroke-width="2.2" fill="none" opacity=".7"/>'
+     +fire(292,348,0.92)+fire(396,352,0.7)
+     +'<path d="M240 344L258 326L286 318L308 330L336 320L364 334L398 324L430 336L458 328L462 402L240 402Z" fill="#4a2110"/>'
+     +'<path d="M282 292h26v28h-26zM370 284h22v36h-22z" fill="#26120a"/>'
+     /* 把整片洞口罩进刻线,火苗才不会读成卡通三角 */
+     +eMass(H,[["url(#q2af)",0.44],["url(#q2t)"]])
+     +'<g filter="url(#q2m)" opacity=".45">'+smoke(300,196,1.9)+'</g>'
+     +'<g fill="#ffdb92"><circle cx="286" cy="214" r="1.8"/><circle cx="342" cy="166" r="1.4"/><circle cx="392" cy="234" r="1.6"/><circle cx="312" cy="140" r="1.2"/></g>'
+     /* 洞沿:一圈黑砖 + 热边 + 崩出来的砖齿 */
+     +'<path d="M236 158L474 128L476 146L238 176Z" fill="#1c1008"/>'
+     +eLine("M237 159L474 129","#e09a4c",1.6,.5)
+     +'<path d="'+H+'" fill="none" stroke="#0a0705" stroke-width="9"/>'
+     +eLine(H,"#c67a2e",1.6,0.5)
+     +'<path d="M236 224L204 214L214 250L242 252ZM456 158L492 146L484 184L458 188ZM340 82L324 54L366 60L374 90ZM454 300L482 296L476 322L456 320Z" fill="#0e0a06"/>')
+    /* 中景:逆光的托米 + 歪挂的酒馆牌 + 吧台、酒瓶、掀翻的凳子 */
+    +ly("mid",eFig("stand",348,398,2.06,{col:"#040302",hat:"cap",pid:"q2bf",pid2:"q2bm",rim:"#ffc76e",ro:0.85,rw:1.9,so:0.4})
+     /* 吧台:台面比背景亮一档 + 一条热边,不然和黑底同值 */
+     +'<path d="M110 396L338 388L342 434L104 442Z" fill="#1c150b"/><path d="M110 396L338 388L342 434L104 442Z" fill="url(#q2bf)" opacity=".32"/>'
+     +'<path d="M104 442L342 434L340 478L98 486Z" fill="#0a0705"/>'
+     +eLine("M111 396L338 389","#efa855",2.2,0.75)
+     +'<path d="M148 356h13v34h-13zM174 362h11v28h-11zM300 358h12v32h-12z" fill="#181008"/>'
+     +eLine("M149 357V388M175 363V388M301 359V388","#e09a4e",1,0.55)
+     /* 炸碎的镜框:只剩一角挂在墙上 */
+     +'<path d="M92 268h72v96h-72z" fill="#0e0a06"/><path d="M100 276h56v80h-56z" fill="#1a1209"/><path d="M100 276h56v80h-56z" fill="url(#q2bf)" opacity=".3"/>'
+     +'<path d="M100 276L156 356M156 276L100 356" stroke="#0a0705" stroke-width="2.4" fill="none"/>'
+     +eLine("M92 268h72M92 268v96","#c98a44",1.2,0.4)
+     /* 掀翻的凳子 */
+     +'<path d="M126 458L166 448L172 462L132 472ZM130 470L136 500L144 498L140 468ZM162 460L176 488L184 484L170 456ZM486 424L586 408L594 424L492 442ZM496 440L504 476L514 474L506 438ZM574 422L586 458L596 454L584 418Z" fill="#0b0806"/>'
+     +eLine("M127 458L166 449M487 424L586 409","#b8813c",1,0.36)
+     /* 划着的火柴(advance 锚):第二个光源,把吧台一角照出来 */
+     +'<ellipse cx="286" cy="404" rx="48" ry="19" fill="url(#q2h)" opacity=".55"/>'
+     +'<path d="M284 406L308 412L307 416L283 410Z" fill="#c9a472"/>'
+     +'<path d="M285 404Q290 388 285 380Q298 388 296 401Q302 395 301 388Q310 400 296 412Z" fill="#e0651f"/>'
+     +'<path d="M287 403Q291 393 288 386Q296 393 291 404Z" fill="#ffeab4"/>'
+     +eProp("match",286,400,{g:"q2h",r:14,star:0.22})
+     /* 歪挂的酒馆招牌(intel 锚):一条链断了,只剩一边吊着 */
+     +'<path d="M250 96L256 148" stroke="#33210e" stroke-width="2.6" fill="none"/>'
+     +'<g transform="rotate(-11 256 172)"><path d="M212 150h88v42h-88z" fill="#170e07"/><path d="M212 150h88v42h-88z" fill="url(#q2bf)" opacity=".32"/><path d="M215.5 153.5h81v35h-81z" fill="none" stroke="#b8843c" stroke-width="1.4"/><path d="M222 172h8M234 172h9M247 172h8M260 172h9M273 172h8M286 172h7" stroke="#e0a95c" stroke-width="2.2" opacity=".8" fill="none"/></g>'
+     +'<g filter="url(#q2m)" fill="#dcb387" opacity=".17"><ellipse cx="362" cy="240" rx="74" ry="34"/><ellipse cx="268" cy="184" rx="52" ry="26"/></g>')
+    /* 前景:两根交叉的塌梁。顶面吃光、底面全黑 —— 这一组明暗才让梁"有厚度" */
+    +ly("fg",'<path d="'+B1+'" fill="#191308"/><path d="'+B2+'" fill="#171207"/>'
+     +'<path d="'+B1+'" fill="url(#q2bf)" opacity=".4"/><path d="'+B2+'" fill="url(#q2bf)" opacity=".34"/>'
+     +'<path d="M-40 318L716 574L716 584L-40 328Z" fill="#e39a4c" opacity=".42"/><path d="M724 286L724 296L-20 616L-20 606Z" fill="#d98f44" opacity=".34"/>'
+     +'<path d="M-40 342L716 598L716 612L-40 350Z" fill="#020101" opacity=".65"/><path d="M724 314L724 322L-20 642L-20 630Z" fill="#020101" opacity=".6"/>'
+     /* 梁头劈裂的木刺 */
+     +'<path d="M320 452L352 464L336 470L366 480L328 476L344 490L310 470Z" fill="#050403"/>'
+     /* 瓦砾:成堆的砖,不是散落的三角 */
+     +'<path d="M96 488L162 470L214 486L152 504ZM438 500L516 478L580 496L500 518ZM236 516L296 502L330 516L272 530Z" fill="#050403"/>'
+     +eLine("M97 488L162 471L214 486M439 500L516 479L580 496","#a06f30",1,0.3)
+     +'<path d="M0 502Q340 484 680 502L680 562L0 562Z" fill="#040302" opacity=".88"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s2-alfie",season:2,no:"08",year:"1921",titleZh:"朗姆酒贩 Alfie Solomons",titleEn:"Alfie Solomons",
   taleZh:"汤米与 Camden 的犹太帮老大 Alfie Solomons(面包房幌子的朗姆酒坊)结盟,又彼此算计。",
   taleEn:"Tommy allies with — and schemes against — Alfie Solomons, the Camden boss whose bakery fronts a rum distillery.",
@@ -118,7 +224,40 @@ var SCENES=[
  {id:"s5-fog",season:5,no:"29",year:"1929",titleZh:"雾中枪口",titleEn:"Gun in the fog",
   taleZh:"行刺崩盘:Barney 被狙杀、阿贝拉马被刺死;汤米独立雾中田野,幻见亡妻 Grace,枪口抵住自己的太阳穴。",
   taleEn:"The plot collapses — Barney shot, Aberama stabbed; alone in a foggy field Tommy sees his dead wife Grace and lifts the pistol to his own temple.",
-  cast:["tommy","grace","barney","aberama"],threads:[],art:SVG_RUBY()},
+  cast:["tommy","grace","barney","aberama"],threads:[],hotspots:[{kind:"advance",x:430,y:316,prop:"gun"},{kind:"intel",x:318,y:294}],
+  art:(function(){eReset();
+   return svgScene(
+    eDefs('<linearGradient id="q5s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#383930"/><stop offset="0.56" stop-color="#5c5d50"/><stop offset="1" stop-color="#8a8a72"/></linearGradient>'
+     +ePats("q5a","#15160f",0.5,1,4,"fm")+ePats("q5b","#dad3b5",0.3,1,-62,"fm")
+     +ePat("q5t",10,4.8,0.6,"#b6b298",0.28)+eGlowDef("q5g","#ece5c9",0.6)+eFogF("q5f",12))
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="url(#q5s)"/><path d="M0 0h680v560H0Z" fill="url(#q5af)" opacity=".44"/><path d="M0 0h680v160H0Z" fill="url(#q5am)" opacity=".24"/>'
+     +'<ellipse cx="322" cy="142" rx="50" ry="44" fill="url(#q5g)" opacity=".6"/><circle cx="322" cy="142" r="16" fill="#ded7ba" opacity=".26"/>'
+     /* 光秃的冬树:只有枝条,没有树冠 */
+     +'<path d="M112 300L108 214M108 240L84 214M108 256L132 226M108 224L92 202M110 268L88 250M107 232L118 216" stroke="#1e1f18" stroke-width="2.4" fill="none" opacity=".5"/>'
+     +'<path d="M566 302L570 226M570 250L594 224M570 264L548 240M570 236L586 214" stroke="#1e1f18" stroke-width="2" fill="none" opacity=".38"/>'
+     +'<path d="M-30 296Q64 286 140 294Q212 284 288 292Q356 286 420 292Q500 284 570 292Q630 286 710 294L710 324L-30 324Z" fill="#2c2d24" opacity=".6"/>')
+    /* 中景:犁沟 —— 每一条都指向 Grace 的脚 */
+    +ly("mid",'<path d="M-30 318L710 308L710 562L-30 562Z" fill="#1f2019"/><path d="M-30 318L710 308L710 562L-30 562Z" fill="url(#q5t)"/>'
+     +'<path d="M-40 560Q118 448 302 356M92 560Q210 456 310 354M228 560Q270 458 316 352M372 560Q346 458 324 352M512 560Q416 454 330 354M664 560Q492 446 338 356" stroke="#0e0f0a" stroke-width="1.9" fill="none" opacity=".72"/>'
+     +'<path d="M24 560Q164 452 306 355M300 560Q292 456 318 353M584 560Q454 450 334 355M160 560Q232 452 312 354M440 560Q382 452 328 355" stroke="#a5a488" stroke-width="1" fill="none" opacity=".3"/>'
+     +'<ellipse cx="318" cy="292" rx="112" ry="96" fill="url(#q5g)"/>'
+     +eFig("woman-dress",318,354,1.56,{col:"#ded7ba",hat:"cloche",pid:"q5af",pid2:"q5am",rim:"#fbf5dd",ro:0.5,so:0.6,op:0.72})
+     +'<g filter="url(#q5f)" fill="#d2ccae"><ellipse cx="196" cy="300" rx="206" ry="26" opacity=".2"/><ellipse cx="476" cy="342" rx="206" ry="30" opacity=".18"/><ellipse cx="300" cy="404" rx="248" ry="26" opacity=".19"/></g>')
+    /* 前景:托米特大剪影(左右翻转,缘光落在朝向 Grace 的那一侧)+ 抵住太阳穴的左轮 */
+    +ly("fg",eFig("stand",452,614,3.2,{col:"#0a0b07",hat:"cap",pid:"q5bf",pid2:"q5bm",rim:"#c4bd9e",ro:0.42,rw:1.5,so:0.75,flip:true})
+     /* 上臂甩出去、前臂折回来 —— 肘和躯干之间那块透光的负形是这只手读得出的关键 */
+     +'<path d="M430 358L386 344Q371 349 377 363L424 380Q436 371 430 358Z" fill="#0a0b07"/>'
+     +'<path d="M370 352Q362 336 376 329L400 310Q414 316 408 330L386 358Q376 362 370 352Z" fill="#0a0b07"/>'
+     +'<circle cx="400" cy="320" r="13" fill="#0a0b07"/>'
+     +'<path d="M406 313L434 311L434 322L407 324Z" fill="#0a0b07"/><path d="M398 308L407 307L407 314L398 315Z" fill="#0a0b07"/>'
+     +'<path d="M394 330Q392 344 382 348L375 339Q384 336 384 326Z" fill="#0a0b07"/>'
+     +eLine("M376 330L400 311M373 362Q365 347 375 331M428 380L424 362M407 313L433 311","#c4bd9e",1.3,0.44)
+     +'<ellipse cx="428" cy="316" rx="19" ry="13" fill="url(#q5g)" opacity=".5"/>'
+     +eProp("gun",430,316,{r:0,star:0,cr:2.2,co:0.75,core:"#f4eed6"})
+     +eLine("M429 305Q452 291 477 303M480 320Q482 344 470 362","#c4bd9e",1.5,0.4)
+     +'<g filter="url(#q5f)" fill="#d2ccae"><ellipse cx="150" cy="486" rx="236" ry="30" opacity=".19"/><ellipse cx="530" cy="522" rx="200" ry="26" opacity=".14"/></g>'
+     +'<path d="M0 516Q340 500 680 516L680 562L0 562Z" fill="#111209" opacity=".78"/>')
+   ,{tone:0.085,vig:0});})()},
  {id:"s6-bodies",season:6,no:"30",year:"1933",titleZh:"三具尸体",titleEn:"Three bodies",
   taleZh:"四年后开场:IRA 报复行刺失败,把波莉、阿贝拉马、Barney 的尸体送回。波莉于罗姆大篷车火葬。",
   taleEn:"Four years on: the IRA, in revenge for the failed plot, return the bodies of Polly, Aberama and Barney. Polly is cremated in a Romani caravan.",
