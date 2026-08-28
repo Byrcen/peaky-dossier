@@ -130,8 +130,8 @@ ok(G.entryFee(freshSeat({wealth:31}))===3, 'entryFee: round(3.1)=3');
   const seat = freshSeat({wealth:0, debt:0});
   const tag1 = G.checkLoan(seat);
   ok(tag1==='loan', 'checkLoan: first bankruptcy tags "loan"');
-  ok(seat.debt===12, 'checkLoan: loan sets debt to loanOwed (12, incl. interest)');
-  ok(seat.wealth===10, 'checkLoan: loan credits loanPrincipal (10) to wealth');
+  ok(seat.debt===G.CLERK_TUNING.loanOwed, 'checkLoan: loan sets debt to loanOwed (incl. interest)');
+  ok(seat.wealth===G.CLERK_TUNING.loanPrincipal, 'checkLoan: loan credits loanPrincipal to wealth');
   ok(seat.loans===1, 'checkLoan: increments seat.loans counter');
 
   // spend back down to zero while still in debt
@@ -139,7 +139,7 @@ ok(G.entryFee(freshSeat({wealth:31}))===3, 'entryFee: round(3.1)=3');
   const tag2 = G.checkLoan(seat);
   ok(tag2==='garrison', 'checkLoan: second bankruptcy (debt>0) tags "garrison"');
   ok(seat.garrison===true, 'checkLoan: garrison flag set for UI episode trigger');
-  ok(seat.wealth===8, 'checkLoan: garrison force-refills wealth to garrisonRefill (8)');
+  ok(seat.wealth===G.CLERK_TUNING.garrisonRefill, 'checkLoan: garrison force-refills wealth to garrisonRefill');
 
   // solvent seat -> no-op
   const solvent = freshSeat({wealth:5, debt:0});
