@@ -40,7 +40,11 @@ function renderScene(sceneId){
  el.classList.remove("in");
  var fx='<div class="fx-dust">'+(function(){var r=idRand(sceneId),ds='';for(var k=0;k<12;k++){ds+='<i style="left:'+(r()*100).toFixed(1)+'%;top:'+(r()*100).toFixed(1)+'%;animation-delay:-'+(r()*14).toFixed(1)+'s;animation-duration:'+(11+r()*9).toFixed(1)+'s"></i>';}return ds;})()+'</div>'
   +(RAIN[sceneId]?'<div class="fx-rain"></div>':'');
- el.innerHTML='<div class="sc-art">'+s.art+'</div>'+fx+'<div class="fx-scratch"></div><div class="fx-burn"></div><div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
+ /* 胶片划痕:位置/时长/相位按 sceneId 确定性派生(同一幕每次刷新一致,不同幕互不雷同) */
+ var scr=(function(){var r=idRand(sceneId+"|scr");
+  return '--scr-x1:'+(7+r()*28).toFixed(1)+'%;--scr-x2:'+(37+r()*27).toFixed(1)+'%;--scr-x3:'+(66+r()*27).toFixed(1)
+   +'%;--scr-t:'+(7.4+r()*5.2).toFixed(1)+'s;--scr-d:-'+(r()*7).toFixed(1)+'s;--scr-w:'+(r()>0.62?2:1)+'px';})();
+ el.innerHTML='<div class="sc-art">'+s.art+'</div>'+fx+'<div class="fx-scratch" style="'+scr+'"></div><div class="fx-burn"></div><div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
   +'<div class="sc-tag">'+seasonLabel(s.season)+' · '+s.year+'</div><div class="sc-num">'+prog+'</div>'
   +'<div class="sc-cap"><p class="sc-big">'+(lang==="zh"?s.titleZh:s.titleEn)+'</p><p class="sc-small">'+(lang==="zh"?s.taleZh:s.taleEn)+'</p></div>'
   +'<button class="sc-back">&#9664; '+t("backBoard")+'</button>'
