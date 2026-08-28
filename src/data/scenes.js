@@ -204,15 +204,169 @@ var SCENES=[
  {id:"s5-crash",season:5,no:"24",year:"1929",titleZh:"华尔街股灾",titleEn:"The Wall Street Crash",
   taleZh:"黑色星期二,迈克尔抗命未及时套现,谢尔比家的财富一夜蒸发大半。",
   taleEn:"On Black Tuesday, Michael's defiance keeps the money in — and much of the Shelby fortune vanishes overnight.",
-  cast:["tommy","michael"],threads:[],art:svgScene(bg([['#1a1814',360],['#0e0b08',200]])+ground(360,'#100d0a')+'<g fill="#caa64a" opacity="0.2"><rect x="100" y="200" width="20" height="160"/><rect x="160" y="240" width="20" height="120"/><rect x="520" y="280" width="20" height="80"/></g>'+'<polyline points="80,120 200,200 320,180 440,300 560,360" fill="none" stroke="#a3231d" stroke-width="4"/>'+figS(340,470,'cap',2.4,'#0a0807'))},
+  cast:["tommy","michael"],threads:[],hotspots:[{kind:"advance",x:340,y:168,prop:"coin"},{kind:"intel",x:250,y:300}],
+  art:(function(){eReset();
+   var CRV="M162 194L206 170L250 182L296 138L334 130L352 200L378 258L420 244L470 272L520 260L578 278L644 292";
+   return svgScene(
+    eDefs('<linearGradient id="kaS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0906"/><stop offset="0.6" stop-color="#181208"/><stop offset="1" stop-color="#2e2210"/></linearGradient>'
+     +ePats("kaa","#070502",0.55,1,4,"fm")+ePats("kab","#f2dda8",0.3,1,-58,"fm")
+     +eGlowDef("kag","#ffe0a0",0.62)+eSmokeF("kam",5))
+    /* 后墙:高窗一扇 + 一整面暴跌走势板。折线的断崖正压在两个人头顶 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="url(#kaS)"/><path d="M0 0h680v560H0Z" fill="url(#kaaf)" opacity=".62"/>'
+     +'<path d="M40 30h84v148h-84z" fill="#2c3038"/><path d="M40 30h84v148h-84z" fill="url(#kaam)" opacity=".5"/>'
+     +'<path d="M78 30v148M40 100h84" stroke="#0c0a06" stroke-width="4" fill="none"/>'
+     +'<path d="M34 24h96v8h-96zM34 176h96v8h-96z" fill="#100c07"/>'
+     /* 走势板:板体 + 淡格线 + 双色折线(深红压边、朱红提亮) */
+     +'<path d="M150 60h498v250H150Z" fill="#100c06"/><path d="M150 60h498v250H150Z" fill="url(#kaaf)" opacity=".42"/>'
+     +'<path d="M150 60h498v250H150Z" fill="none" stroke="#3c2d13" stroke-width="3.4"/>'
+     +'<path d="M150 110h498M150 160h498M150 210h498M150 260h498M250 60v250M450 60v250" stroke="#57431f" stroke-width="1" opacity=".3" fill="none"/>'
+     +'<path d="'+CRV+'" fill="none" stroke="#4e120d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>'
+     +'<path d="'+CRV+'" fill="none" stroke="#a3231d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'
+     +'<path d="M340 160v20M350 174v24" stroke="#7d1c14" stroke-width="1.6" opacity=".55" fill="none"/>')
+    /* 中景:两人 → 桌 → 行情机 → 纸带 → 绿罩灯 */
+    +ly("mid",eFig("turn-back",272,522,2.52,{col:"#0a0705",hat:"cap",pid:"kaaf",pid2:"kaam",rim:"#d8b06c",ro:0.4,rw:1.2,so:0.85})
+     +eFig("stand",470,602,3.05,{col:"#080503",hat:"cap",pid:"kaaf",pid2:"kaam",rim:"#f0c880",ro:0.6,rw:1.8,so:0.9,flip:true})
+     /* 桌:台面吃光、立面全黑。汤米前倾拄桌的那条小臂压在台面上 */
+     +'<path d="M104 424L586 406L624 462L80 484Z" fill="#2c2010"/><path d="M104 424L586 406L624 462L80 484Z" fill="url(#kabf)" opacity=".32"/>'
+     +'<path d="M80 484L624 462L628 530L76 550Z" fill="#0a0705"/>'
+     +eLine("M105 424L586 407","#f6cb80",2.8,0.75)
+     +'<path d="M444 380q-64 14-100 40l14 22q38-26 96-36Z" fill="#080503"/>'
+     +'<circle cx="326" cy="428" r="13" fill="#080503"/>'
+     +eLine("M446 381q-66 14-101 40","#efc57c",1.8,0.62)
+     /* 行情机:柱脚 + 机身 + 玻璃罩,罩口就是纸带的出处 */
+     +'<path d="M164 416h28v78h-28z" fill="#0a0705"/>'
+     +'<path d="M142 352h72v66h-72z" fill="#171009"/><path d="M142 352h72v66h-72z" fill="url(#kabf)" opacity=".28"/>'
+     +'<path d="M140 322q38-32 76 0v32h-76z" fill="#1f1609"/><path d="M140 322q38-32 76 0v32h-76z" fill="url(#kabf)" opacity=".36"/>'
+     +eLine("M141 323q38-31 75 0M143 353h70","#f0c479",1.5,0.6)
+     +'<path d="M156 366h44v26h-44z" fill="#0a0705"/><path d="M162 378h11M178 378h13M162 372h30" stroke="#e8c17e" stroke-width="1.7" opacity=".8" fill="none"/>'
+     /* 纸带:自罩口甩出的一条细带,翻一个高弧(弧顶 250,300 即 intel 锚)再折落成堆 */
+     +'<path d="M200 320q20-26 46-20 14 4 4 16-26 22-42 44-16 22-12 46 2 16 10 28" fill="none" stroke="#7a6a4a" stroke-width="6" stroke-linecap="round"/>'
+     +eLine("M202 318q20-24 44-18","#e6d19e",1.4,0.42)
+     +'<path d="M238 384q20 10 14 28" fill="none" stroke="#6d5f42" stroke-width="4.4" stroke-linecap="round"/>'
+     +'<path d="M154 500q26-18 60-14 32 4 52 16 14 8 2 14-42 10-84 2-36-6-30-18Z" fill="#6d5f42"/>'
+     +eLine("M166 500q30-8 66-1","#cfbd90",1.1,0.34)
+     /* 绿罩台灯:全幕唯一光源 */
+     +'<ellipse cx="368" cy="420" rx="146" ry="40" fill="url(#kag)" opacity=".52"/>'
+     +'<path d="M362 372h10v34h-10zM342 406h50v10h-50z" fill="#0d0a06"/>'
+     +'<path d="M328 372q40-30 80 0v10h-80z" fill="#20361f"/><path d="M328 372q40-30 80 0v10h-80z" fill="url(#kaaf)" opacity=".4"/>'
+     +eLine("M329 373q40-29 79 0","#7fa05c",1.7,0.6)
+     +'<path d="M332 382h72q-14 20-36 20t-36-20Z" fill="#ffdf9e" opacity=".85"/>'
+     /* 汤米的烟:一缕直上 */
+     +'<path d="M512 398h16v4h-16z" fill="#1c1409"/><circle cx="512" cy="400" r="2.4" fill="#ffcf7a"/>'
+     +'<g filter="url(#kam)" fill="#c4b190" opacity=".14"><ellipse cx="518" cy="330" rx="10" ry="58"/></g>'
+     /* 断崖处坠落的硬币(advance 锚) */
+     +'<ellipse cx="340" cy="168" rx="24" ry="19" fill="url(#kag)" opacity=".5"/>'
+     +'<ellipse cx="340" cy="168" rx="5.4" ry="8.6" fill="#e8c274"/><ellipse cx="340" cy="168" rx="2" ry="6.4" fill="#fff0c6"/>'
+     +eProp("coin",340,168,{r:9,star:0.24,cr:1.5,co:0.6}))
+    /* 前景:左侧档案柜 + 右侧账本垛,把画面夹成"洞窥" */
+    +ly("fg",eMass("M-30 560V206h116v354Z",[["#040302"],["url(#kaaf)",0.4]])
+     +'<path d="M-30 258h116v6H-30ZM-30 320h116v6H-30ZM-30 382h116v6H-30Z" fill="#181108"/>'
+     +'<path d="M24 232h34v8H24ZM24 294h34v8H24ZM24 356h34v8H24Z" fill="#241a0c"/>'
+     +eLine("M-30 208H86M86 208V556","#a4884e",1.2,0.3)
+     +eMass("M612 560V196h98v364ZM588 430h122v130H588Z",[["#040302"],["url(#kaaf)",0.36]])
+     +eLine("M613 198v358M589 432q54-14 121-2","#a4884e",1.1,0.26)
+     +'<path d="M0 520q340-18 680 0v42H0Z" fill="#050302" opacity=".86"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s5-mosley",season:5,no:"25",year:"1929",titleZh:"法西斯 Mosley",titleEn:"Mosley appears",
   taleZh:"议员汤米遭遇组建英国法西斯联盟的奥斯瓦尔德·莫斯利,被迫与之虚与委蛇。",
   taleEn:"MP Tommy comes up against Oswald Mosley, founder of the British Union of Fascists, and must play along.",
-  cast:["tommy","mosley"],threads:[],art:svgScene(bg([['#16140f',360],['#0a0806',200]])+ground(360,'#100b08')+'<g fill="#2a1410"><rect x="120" y="120" width="70" height="120"/><rect x="490" y="120" width="70" height="120"/></g>'+'<g opacity="0.7">'+figS(110,360,'cap',1,'#1a1a1a')+figS(150,360,'cap',0.95,'#1a1a1a')+figS(520,360,'cap',1,'#1a1a1a')+figS(560,360,'cap',0.95,'#1a1a1a')+'</g>'+'<rect x="300" y="300" width="80" height="60" fill="#15110c"/>'+figS(340,470,'fedora',2.7,'#0a0807'))},
+  cast:["tommy","mosley"],threads:[],hotspots:[{kind:"advance",x:340,y:146,prop:"flag"},{kind:"intel",x:430,y:330}],
+  art:(function(){eReset();
+   var ARCH="M250 336V158Q250 46 338 22Q426 46 426 158V336Z";
+   var BAN="M288 24H394L390 176L340 190L290 174Z";
+   return svgScene(
+    eDefs('<linearGradient id="kbS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2d4bc"/><stop offset="0.62" stop-color="#9ba189"/><stop offset="1" stop-color="#666b58"/></linearGradient>'
+     +ePats("kba","#07060a",0.55,1,6,"fm")+ePats("kbb","#e8e2c8",0.3,1,-56,"fm")
+     +eGlowDef("kbg","#eceacf",0.5)+eSmokeF("kbm",8))
+    /* 尽头墙:一扇尖拱高窗把走廊尽头凿穿;黑衫党旗垂在窗前,徽记逆光透出 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#1a1811"/><path d="M0 0h680v560H0Z" fill="url(#kbaf)" opacity=".6"/>'
+     +eMass(ARCH,[["url(#kbS)"],["url(#kbam)",0.3]])
+     +'<path d="M338 22V336M250 214h176M250 278h176" stroke="#100f0b" stroke-width="4.5" fill="none"/>'
+     +'<path d="M296 130q42-16 84 0v10q-42-15-84 0Z" fill="#100f0b"/>'
+     +'<path d="'+ARCH+'" fill="none" stroke="#0d0c09" stroke-width="9"/>'
+     +eLine("M250 336V158Q250 46 338 22","#b6b49a",1.6,0.34)
+     /* 旗:布面全黑,只在左缘挑一条光边;中央闪电徽逆光透亮(advance 锚) */
+     +'<path d="'+BAN+'" fill="#08070a"/><path d="'+BAN+'" fill="url(#kbbf)" opacity=".12"/>'
+     +eLine("M289 25L291 174M394 25L390 176M291 174L340 189L390 176","#d6d2b4",2,0.6)
+     +'<path d="M282 16h116v12H282Z" fill="#0a0908"/>'
+     +'<circle cx="340" cy="146" r="24" fill="none" stroke="#ded6bc" stroke-width="3.2" opacity=".82"/>'
+     +'<path d="M348 126L326 152h11l-7 20 22-26h-11Z" fill="#e6dec2" opacity=".85"/>')
+    /* 中景:柱列纵深 → 地面石缝 → 光带与浮尘 → 两人握手 → 公文包 */
+    +ly("mid",'<path d="M186 196h26v146h-26zM152 176h30v168h-30zM102 150h36v198h-36z" fill="#0c0b08"/>'
+     +'<path d="M470 196h26v146h-26zM500 176h30v168h-30zM544 150h36v198h-36z" fill="#0c0b08"/>'
+     +'<path d="M182 190h34v10h-34zM146 168h42v10h-42zM94 140h52v12H94ZM466 190h34v10h-34zM494 168h42v10h-42zM536 140h52v12h-52z" fill="#171510"/>'
+     +eLine("M212 198V340M182 178V342M138 152V346M470 198V340M500 178V342M544 152V346","#a8a68c",1.1,0.24)
+     +'<path d="M-30 336H710V562H-30Z" fill="#100f0b"/><path d="M-30 336H710V562H-30Z" fill="url(#kbaf)" opacity=".4"/>'
+     +'<path d="M-30 560L268 338M170 560L316 338M360 560L354 338M556 560L392 338M710 512L436 338" stroke="#242217" stroke-width="1.6" fill="none"/>'
+     +'<path d="M-30 396H710M-30 448H710M-30 520H710" stroke="#242217" stroke-width="1.6" fill="none"/>'
+     /* 窗口斜落的长条光带:空气一层 + 落地一层,带内浮尘 */
+     +'<path d="M262 40L322 30L604 500L392 528Z" fill="#cfcdb2" opacity=".055"/>'
+     +'<path d="M256 338L318 338L586 560L322 560Z" fill="#c8c6ac" opacity=".13"/>'
+     +'<g fill="#efeccf" opacity=".5"><circle cx="330" cy="150" r="1.6"/><circle cx="368" cy="228" r="1.3"/><circle cx="352" cy="312" r="1.8"/><circle cx="424" cy="388" r="1.4"/><circle cx="398" cy="468" r="1.7"/><circle cx="470" cy="440" r="1.2"/></g>'
+     +eFig("stand",282,372,1.82,{col:"#07060a",hat:"cap",pid:"kbaf",pid2:"kbam",rim:"#b4b298",ro:0.45,rw:1.2,so:0.85})
+     +eFig("stand",406,372,1.82,{col:"#0d0c10",hat:"fedora",pid:"kbaf",pid2:"kbbf",rim:"#ddd8bc",ro:0.6,rw:1.4,so:0.5,flip:true})
+     /* 相握的两只手:全幕除窗以外唯一的亮块 */
+     +'<path d="M304 256q24 6 42 24l-9 10q-19-15-39-20Z" fill="#07060a"/>'
+     +'<path d="M384 254q-22 8-40 26l10 9q17-15 37-20Z" fill="#131218"/>'
+     +'<ellipse cx="344" cy="284" rx="24" ry="17" fill="url(#kbg)" opacity=".5"/>'
+     +'<g transform="rotate(-12 344 284)"><path d="M332 278q12-6 24 0 5 5 0 10-12 6-24 0-5-5 0-10Z" fill="#c2bb9e"/><path d="M338 277v12M345 276v13M352 277v12" stroke="#3c3a2e" stroke-width="1.5" fill="none" opacity=".72"/></g>'
+     +''
+     +eLine("M333 279q12-6 22 0","#f4f0d8",1.4,0.7)+eLine("M305 257q24 7 41 24M383 255q-22 8-39 26","#b0ad93",1.2,0.42)
+     /* 莫斯利脚边的公文包(intel 锚) */
+     +'<path d="M424 330h50v38h-50z" fill="#0a0908"/><path d="M424 330h50v6h-50z" fill="#1d1b14"/>'
+     +'<path d="M442 324h14v7h-14z" fill="none" stroke="#0a0908" stroke-width="3"/>'
+     +eLine("M425 331h48M425 331v36","#a09d84",1.1,0.3))
+    /* 前景:左右两根近处石柱把画面夹成一道门,下缘一级石阶 */
+    +ly("fg",eMass("M-30 560V52h96l16 28v480ZM-40 52h124V34H-40Z",[["#030304"],["url(#kbaf)",0.4]])
+     +eMass("M710 560V52h-104l-16 28v480ZM636 52h84V34h-84Z",[["#030304"],["url(#kbaf)",0.4]])
+     +eLine("M82 82V556M590 82V556M-40 52h124M636 52h84","#a8a58c",1.5,0.4)
+     +'<path d="M-30 504q340-18 710 0v26q-370-18-710 0Z" fill="#080709"/>'
+     +eLine("M-30 504q340-18 710 0","#a5a288",1.8,0.42)
+     +'<path d="M0 534q340-14 680 0v28H0Z" fill="#050406" opacity=".85"/>')
+   ,{tone:0.115,vig:0});})()},
  {id:"s5-bonnie",season:5,no:"26",year:"1929",titleZh:"Bonnie 之死",titleEn:"Bonnie's death",
   taleZh:"格拉斯哥剃刀帮 Billy Boys 的麦卡文把 Bonnie Gold 钉上十字架,逼反了阿贝拉马。",
   taleEn:"McCavern of the Glasgow Billy Boys crucifies Bonnie Gold, turning Aberama against them all.",
-  cast:["bonnie","mccavern","aberama"],threads:[],art:svgScene(bg([['#161a1e',360],['#0a0c0e',200]])+ground(360,'#0a0c0e')+'<g fill="#caa64a" opacity="0.2"><circle cx="120" cy="70" r="16"/></g>'+'<g fill="#2a2418"><rect x="328" y="100" width="24" height="240"/><rect x="280" y="150" width="120" height="22"/></g>'+'<rect x="324" y="150" width="32" height="92" fill="#1a1510"/>')},
+  cast:["bonnie","mccavern","aberama"],threads:[],hotspots:[{kind:"advance",x:422,y:168,prop:"cross"},{kind:"intel",x:270,y:350}],
+  art:(function(){eReset();
+   var HILL="M-30 404Q110 378 254 358Q350 344 424 332Q530 336 710 368V562H-30Z";
+   return svgScene(
+    eDefs('<linearGradient id="kcS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20242a"/><stop offset="0.52" stop-color="#4c5158"/><stop offset="1" stop-color="#9aa098"/></linearGradient>'
+     +ePats("kca","#0a0d10",0.55,1,3,"fm")+ePats("kcb","#d6dcd0",0.3,1,-60,"fm")
+     +eGlowDef("kcg","#e6ead9",0.55)+eFogF("kcf",13))
+    /* 铅灰冷天:排线压顶,一轮惨白低月贴在丘线上方 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="url(#kcS)"/><path d="M0 0h680v560H0Z" fill="url(#kcaf)" opacity=".5"/><path d="M0 0h680v190H0Z" fill="url(#kcam)" opacity=".3"/>'
+     +'<ellipse cx="238" cy="266" rx="86" ry="66" fill="url(#kcg)"/>'
+     +'<circle cx="238" cy="266" r="27" fill="#e8ecdf"/><circle cx="238" cy="266" r="27" fill="url(#kcaf)" opacity=".26"/>'
+     +'<path d="M64 214q130-22 262-10M96 302q118-16 226-6" stroke="#2e3339" stroke-width="8" fill="none" opacity=".38" stroke-linecap="round"/>'
+     +'<path d="M414 116h16v226h-16zM334 158h176v19H334Z" fill="#0a0c0a"/>'
+     +eLine("M414 118V338M334 159h174M414 159V177","#b2b8aa",1.6,0.52)
+     +'<path d="M370 168h130M420 190v134" stroke="#040504" stroke-width="1.6" fill="none" opacity=".5"/>')
+    /* 中景:钉架上的人 → 丘线 → 离场的 Billy Boys → 架下的阿贝拉马 */
+    +ly("mid",eFig("crucified",422,282,1.7,{col:"#090b09",hat:"hair",pid:"kcaf",pid2:"kcam",rim:"#ccd2c2",ro:0.7,rw:1.4,so:0.6,flip:true})
+     +eMass(HILL,[["#191d18"],["url(#kcaf)",0.5],["url(#kcbf)",0.14]])
+     +eLine("M-30 404Q110 378 254 358Q350 344 424 332Q530 336 710 368","#bcc2b2",1.6,0.45)
+     +'<path d="M-30 452q170-22 340-8M330 424q180-14 380 4" stroke="#0c0f0c" stroke-width="2.2" fill="none" opacity=".45"/>'
+     /* 离场的三个小背影:交代凶手,不画行凶 */
+     +'<path d="M82 380q-1-18 3-22 5-4 10 0 4 4 3 22h-4l-2-8-2 8ZM85 358v-5h8v5ZM82 353h14v3H82ZM80 356h4v2h-4ZM114 376q-1-16 3-20 4-3 8 0 3 4 2 20h-3l-2-7-2 7ZM117 356v-4h7v4ZM114 352h12v3h-12ZM112 355h4v2h-4ZM142 373q-1-14 3-18 3-3 7 0 3 4 2 18h-3l-2-6-2 6ZM145 355v-4h6v4ZM142 351h11v3h-11ZM140 354h3v2h-3Z" fill="#0e110e"/>'
+     +eLine("M95 358V378M124 356v20","#b6bcae",1,0.35)
+     /* 阿贝拉马:伏在架下,背受一点月光;掉落的帽子在他左手边(intel 锚) */
+     +eFig("kneel-fallen",398,356,1.62,{col:"#0b0d0a",hat:"none",pid:"kcbf",pid2:"kcam",rim:"#dbe1cf",ro:0.75,rw:1.6,so:0.4,flip:true})
+     +'<g transform="translate(270,350) rotate(-16) scale(1.5)">'+eHat("cap","#0b0d0a")+'</g>'
+     +eLine("M258 344q12-8 26-4","#c4cab8",1.2,0.4)
+     +'<ellipse cx="270" cy="356" rx="24" ry="6" fill="#080a08" opacity=".5"/>'
+     /* 丘脚一层贴地雾 */
+     +'<g filter="url(#kcf)" fill="#d4dac8"><ellipse cx="200" cy="394" rx="250" ry="20" opacity=".42"/><ellipse cx="520" cy="382" rx="210" ry="18" opacity=".32"/></g>')
+    /* 前景:左下枯枝一杈斜入,右下缘乱石 */
+    +ly("fg",'<path d="M-30 498q66-44 128-28 36 9 72-16l10 22q-44 30-86 20-48-12-124 28Z" fill="#050705"/>'
+     +'<path d="M42 470L18 424M108 458l4-52M142 452l36-32M76 464l-38-20" stroke="#050705" stroke-width="9" stroke-linecap="round" fill="none"/>'
+     +'<path d="M17 424L4 400M112 408l16-28M178 422l26-10M38 446L14 440" stroke="#050705" stroke-width="4.6" stroke-linecap="round" fill="none"/>'
+     +eLine("M-28 498q64-42 126-26M42 468L20 426M108 456l4-48M142 450l34-30","#a2aa9c",1.4,0.36)
+     +eMass("M710 562V446l-46-32-46 34-30-20-44 40-40-22-46 48-14 68Z",[["#050705"],["url(#kcaf)",0.42]])
+     +'<path d="M498 520l34-24 34 20-32 26ZM588 486l40-22 32 24-38 22ZM454 562l26-30 32 24-14 26Z" fill="#0b0e0b"/>'
+     +eLine("M710 448l-46-32-46 34-30-20-44 40-40-22-44 46M500 520l32-23 33 20M590 486l38-21 30 23","#a2aa9c",1.5,0.42)
+     +'<path d="M0 524q340-16 680 0v38H0Z" fill="#060806" opacity=".82"/>')
+   ,{tone:0.11,vig:0});})()},
  {id:"s5-plot",season:5,no:"27",year:"1929",titleZh:"刺杀莫斯利",titleEn:"The plot to kill Mosley",
   taleZh:"汤米从疯人院捞出狙击手 Barney 刺杀莫斯利,阿贝拉马去杀麦卡文;Finn 嘴快走漏给 Billy Grade,Billy 密告了 IRA。",
   taleEn:"Tommy springs the sniper Barney to kill Mosley and sends Aberama for McCavern; but Finn lets it slip to Billy Grade, who tips off the IRA.",
