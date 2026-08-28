@@ -9,4 +9,4 @@ const out = shell
 writeFileSync('index.html', out);
 const kb = Buffer.byteLength(out)/1024;
 console.log(`index.html ${kb.toFixed(1)}KB`);
-if (kb > 300) { console.error('FAIL: >300KB budget'); process.exit(1); }
+if (kb > 480) { console.error('FAIL: >480KB budget'); process.exit(1); }

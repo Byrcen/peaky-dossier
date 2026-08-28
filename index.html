@@ -319,6 +319,631 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .t-ph{width:52px;background:var(--paper);padding:3px 3px 8px;border:1px solid #b6a47a;box-shadow:0 4px 9px rgba(0,0,0,.5);display:block}
 .t-ph svg{display:block;width:100%;height:auto}
 @media (max-width:640px){.t-plate{padding:16px 20px 12px}.t-strip{margin-top:-30px}.t-ph{width:40px}}
+/* === v4 market UI === (Task 9a:账房席玩法组件层 —— 盘口卡/落注浮层/命运签/结算层/账页/席位厅/双轨屏/结局信)
+   本段以下全部为新增,原有规则一律未改。三席皮肤 token 见 §0,reduced-motion 兜底集中在 §11。 */
+
+/* —— §0 三席皮肤 token(账房已落值;督察/看牌人待 P2/P3) —— */
+.seat-clerk{
+ --seat-paper:#e0cb9f; --seat-paper-2:#c8ad7d; --seat-ink:#2a1c0f; --seat-ink-soft:#6d5528;
+ --seat-accent:#b8862b; --seat-rule:rgba(120,92,44,.3); --seat-red:#8f2118;
+}
+/* P2 督察 = 公文纸 + 火漆章:.seat-inspector{--seat-paper:#dcd8c8;--seat-ink:#23262b;--seat-accent:#7c1f17} */
+/* P3 看牌人 = 塔罗牌面 + 织毯:.seat-seer{--seat-paper:#1a2333;--seat-ink:#e8dcae;--seat-accent:#d6b666} */
+/* 黑板(盘口卡)材质 token —— 跨席共用,因为"赛马黑板"是"盘口"这件事本身的语言 */
+:root{ --slate:#232a26; --slate-2:#141917; --chalk:#e6e3d6; --chalk-dim:#9fa697; --chalk-gold:#f2e3bd; }
+
+/* —— §0b 跨组件共享件(下面各节只写差异,不再重复这些底子) —— */
+/* 铜按钮 / 血红按钮:两种唯一的主行动按钮 */
+.mkt-bet,.seat-enter,.fate-bet,.slip-ok,.el-close{min-height:46px;cursor:pointer;border-radius:6px;
+ font-family:var(--stencil);font-size:15px;letter-spacing:.08em}
+.mkt-bet,.seat-enter,.fate-bet{width:100%;color:#1a130c;
+ background:linear-gradient(#e2c46d,#c2922f);border:1px solid #8f6a1e;box-shadow:0 2px 0 #6f5013}
+.mkt-bet:hover,.seat-enter:hover,.fate-bet:hover{background:linear-gradient(#eed07a,#d3a238)}
+.mkt-bet:active,.seat-enter:active,.fate-bet:active{transform:translateY(2px);box-shadow:0 0 0 #6f5013}
+.slip-ok,.el-close{color:#f3dec5;background:linear-gradient(#9a2519,#7c1f17);
+ border:1px solid #5e1610;box-shadow:0 2px 0 #4c120d}
+.slip-ok:hover:not([disabled]),.el-close:hover{background:linear-gradient(#b02c1e,#8d2419)}
+/* 结算判词徽章(盘口卡 / 命运签共用) */
+.mkt-verdict,.fate-verdict{font-family:var(--stencil);font-size:12px;letter-spacing:.18em;
+ padding:3px 10px;border-radius:3px}
+.mkt-verdict.won,.fate-verdict.won{color:#0f1f12;background:#8fd39c}
+.mkt-verdict.lost,.fate-verdict.lost{color:#f2ded9;background:#8a2318}
+/* 数字统计对(小标签 + 表格数字):账页 / 席位厅 / 结局信共用 */
+.lg-stat i,.seat-stat i,.el-stats i{font-style:normal;font-family:var(--stencil);font-size:10px;
+ letter-spacing:.13em}
+.lg-stat b,.seat-stat b,.el-stats b{font-family:var(--type);font-variant-numeric:tabular-nums}
+/* 纸面材质的做旧叠层(落注浮层 / 账页 / 结局信) */
+.mkt-slip::before,.lg-sheet::before,.el-sheet::before{content:"";position:absolute;inset:0;
+ pointer-events:none;opacity:.1;mix-blend-mode:multiply;background-image:var(--noise-paper)}
+.mkt-slip > *,.lg-sheet > *,.el-sheet > *{position:relative}
+/* 86x84 相纸裁进圆窗:放大并下推,把头部推到圆心,免得切下巴 */
+.mkt-face svg,.el-portrait svg{display:block;width:100%;height:100%;transform:scale(1.3) translateY(7%)}
+/* 吉普赛角饰横排(账页页脚 / 席位厅页脚) */
+.lg-orn,.seat-foot{display:flex;justify-content:center;align-items:center}
+.lg-orn svg,.seat-foot svg{width:26px;height:30px;display:block}
+
+/* —— §1 盘口卡 —— */
+/* 卡宽统一(大盘不跨列:跨列会把 3 选项的牌面拉空,节奏反而散;"大"靠画框/赔率/标签讲) */
+.mkt-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;align-items:start}
+.mkt-card{position:relative;isolation:isolate;border-radius:10px;padding:7px;
+ background:linear-gradient(158deg,#4d3826,#33251a 58%,#221810);
+ box-shadow:0 10px 24px rgba(0,0,0,.5),0 1px 0 rgba(226,196,140,.16) inset}
+.mkt-card.big{padding:9px;
+ background:linear-gradient(158deg,#5b4229,#3a2a1c 56%,#241a10);
+ box-shadow:0 0 0 1px rgba(226,196,140,.34),0 12px 28px rgba(0,0,0,.55),
+  0 1px 0 rgba(226,196,140,.22) inset}
+.mkt-slate{position:relative;border-radius:5px;padding:15px 16px 26px;min-height:196px;overflow:hidden;
+ display:flex;flex-direction:column;gap:11px;
+ background:radial-gradient(ellipse 92% 78% at 50% 10%, #2b332e 0%, var(--slate) 44%, var(--slate-2) 100%);
+ box-shadow:0 2px 12px rgba(0,0,0,.6) inset}
+.mkt-slate::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ opacity:.07;mix-blend-mode:overlay;background-image:var(--noise-fine)}
+/* 擦不干净的粉笔残影 —— 这块板昨晚写过别的赔率 */
+.mkt-slate::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.13;
+ background:
+  radial-gradient(ellipse 58% 13% at 24% 33%, rgba(232,230,216,.55), transparent 72%),
+  radial-gradient(ellipse 42% 9%  at 74% 61%, rgba(232,230,216,.45), transparent 72%),
+  radial-gradient(ellipse 66% 8%  at 46% 83%, rgba(232,230,216,.32), transparent 74%)}
+.mkt-slate > *{position:relative;z-index:1}
+/* 板下沿的粉笔槽 */
+.mkt-rail{position:absolute;left:0;right:0;bottom:0;height:11px;z-index:2;
+ background:linear-gradient(#5f472e,#3a2a19);border-top:1px solid rgba(0,0,0,.55);
+ box-shadow:0 -1px 0 rgba(226,196,140,.12) inset}
+.mkt-rail i{position:absolute;bottom:3px;height:4px;border-radius:2px;background:#e8e6dc;opacity:.72}
+.mkt-rail i:nth-child(1){left:15px;width:23px}
+.mkt-rail i:nth-child(2){left:45px;width:12px;background:var(--chalk-gold);opacity:.85}
+
+.mkt-head{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap}
+.mkt-kind{font-family:var(--stencil);font-size:11px;letter-spacing:.14em;line-height:1.5;
+ padding:3px 9px;border-radius:3px;color:#14110e;background:#a8a99b;white-space:nowrap}
+.mkt-kind.sm{font-size:10px;padding:2px 6px;letter-spacing:.1em}
+.mkt-kind[data-k="cost"]{background:#d0684a}
+.mkt-kind[data-k="method"]{background:#6fa5c9}
+.mkt-kind[data-k="who"]{background:#d9b64a}
+.mkt-kind[data-k="chain"]{background:#9d87c9}
+.mkt-kind[data-k="outcome"]{background:#79bb8b}
+.mkt-kind[data-k="inverse"]{background:#c98ab5}
+.mkt-kind[data-k="thread"]{background:#d6b666}
+.mkt-tag{font-family:var(--stencil);font-size:10px;letter-spacing:.16em;line-height:1.6;
+ padding:2px 7px;border-radius:3px;color:var(--chalk);border:1px dashed rgba(232,230,216,.45)}
+.mkt-tag.trap{color:#e8a59e;border-color:rgba(232,165,158,.55)}
+.mkt-odds{position:relative;margin-left:auto;font-family:var(--stencil);font-weight:600;font-size:32px;
+ line-height:.9;color:var(--chalk-gold);letter-spacing:.01em;transform:rotate(-1.7deg);padding:0 3px 4px;
+ text-shadow:0 0 1px rgba(242,227,189,.9),0 0 11px rgba(242,227,189,.22),1px 2px 0 rgba(0,0,0,.45)}
+.mkt-card.big .mkt-odds{font-size:38px}
+.mkt-odds::after{content:"";position:absolute;left:1px;right:2px;bottom:0;height:2px;border-radius:2px;
+ background:linear-gradient(90deg,transparent,rgba(242,227,189,.6) 18%,rgba(242,227,189,.75) 62%,transparent);
+ transform:rotate(.6deg)}
+
+.mkt-prompt{margin:0;font-size:15px;line-height:1.58;color:#ded9c6;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.mkt-card.big .mkt-prompt{font-size:16.5px}
+
+.mkt-opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.mkt-opt{display:flex;align-items:center;gap:11px;min-height:44px;padding:4px 10px 4px 4px;border-radius:6px;
+ background:rgba(232,230,216,.045);border:1px solid rgba(232,230,216,.09)}
+.mkt-opt.chosen{background:rgba(226,187,80,.15);border-color:rgba(226,187,80,.55)}
+.mkt-opt.answer{background:rgba(122,208,140,.14);border-color:rgba(122,208,140,.5)}
+.mkt-opt.miss{background:rgba(192,53,42,.15);border-color:rgba(192,53,42,.5)}
+.mkt-olab{font-size:14px;line-height:1.35;color:#e6e2d2}
+.mkt-omark{margin-left:auto;flex:none;font-family:var(--stencil);font-size:10px;letter-spacing:.14em;color:#cfc9b4}
+.mkt-opt.chosen .mkt-omark{color:#e3bb50}
+.mkt-opt.answer .mkt-omark{color:#8fd39c}
+.mkt-opt.miss .mkt-omark{color:#e39a90}
+/* 铜版肖像圆窗 —— scale/translate 把 86x84 相纸的头部推到圆心,免得下巴被切 */
+.mkt-face{position:relative;flex:none;width:var(--fw,44px);height:var(--fw,44px);border-radius:50%;
+ overflow:hidden;background:#1d2320;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+.mkt-facering{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ box-shadow:0 0 0 1.5px rgba(226,196,140,.72) inset,0 0 0 3.5px rgba(20,17,14,.55) inset}
+.mkt-face.chalkface{display:grid;place-items:center;
+ background:radial-gradient(circle at 38% 32%, #333c37, #1a201d)}
+.mkt-face.chalkface .mkt-facering{box-shadow:0 0 0 1.5px rgba(232,230,216,.38) inset}
+.mkt-facechar{font-family:var(--stencil);font-size:calc(var(--fw,44px)*.46);line-height:1;color:var(--chalk-gold);
+ text-shadow:0 0 9px rgba(242,227,189,.3)}
+
+.mkt-state{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.mkt-note{margin:0;font-family:var(--type);font-size:12px;line-height:1.5;color:var(--chalk-dim)}
+.mkt-note i{font-style:normal;display:block;margin-top:2px;font-size:11px;color:#7e8578}
+.mkt-note.warn{color:#e0b25c}
+.mkt-note.closed{color:#c98a80}
+.mkt-note.lock{color:#8e9488}
+.mkt-betline{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;
+ font-family:var(--type);font-size:12.5px;color:#e3d7b6;
+ padding:8px 10px;border-radius:5px;background:rgba(226,187,80,.1);border-left:3px solid var(--brass)}
+.mkt-betlab{font-family:var(--stencil);font-size:10px;letter-spacing:.14em;color:var(--brass)}
+.mkt-betline b{font-family:var(--serif);font-size:13.5px;color:#f0e6cc;font-weight:600}
+.mkt-betnum,.mkt-betret{font-variant-numeric:tabular-nums}
+.mkt-betret{margin-left:auto;color:#e3bb50}
+.mkt-settleline{margin:0;display:flex;align-items:center;gap:10px}
+.mkt-net{font-family:var(--type);font-size:16px;font-variant-numeric:tabular-nums}
+.mkt-net.up{color:#8fd39c}
+.mkt-net.down{color:#e39a90}
+.mkt-net.idle{font-size:12px;color:#8b9186}
+.mkt-settletext{margin:0;font-size:13.5px;line-height:1.65;color:#cfc9b2;
+ padding-left:11px;border-left:2px solid rgba(226,196,140,.32)}
+.mkt-act:empty{display:none}
+.mkt-bet{box-shadow:0 2px 0 #6f5013,0 5px 12px rgba(0,0,0,.4)}
+.mkt-bet:active{box-shadow:0 0 0 #6f5013,0 3px 8px rgba(0,0,0,.4)}
+
+/* 卡片状态:封盘 / 未开盘 / 押中 / 押砸 */
+.mkt-card.closed .mkt-slate,.mkt-card.forever .mkt-slate{filter:saturate(.72) brightness(.8)}
+.mkt-card.locked{opacity:.62;filter:saturate(.5)}
+.mkt-card.trap .mkt-slate{box-shadow:0 2px 12px rgba(0,0,0,.6) inset,0 0 0 1px rgba(201,138,181,.32) inset}
+.mkt-stampwrap{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;opacity:0}
+.mkt-card.closed .mkt-stampwrap,.mkt-card.forever .mkt-stampwrap{opacity:1}
+.mkt-stamp{font-family:var(--stencil);font-size:34px;letter-spacing:.26em;color:#a3231d;
+ border:4px solid #a3231d;border-radius:4px;padding:5px 14px 7px 22px;transform:rotate(-11deg);
+ background:rgba(16,13,10,.3);-webkit-mask-image:var(--noise-seal);mask-image:var(--noise-seal)}
+.mkt-stamp.forever{font-size:24px;letter-spacing:.2em}
+.mkt-card.settled.won{box-shadow:0 0 0 2px var(--brass),0 0 24px rgba(194,146,47,.32),0 10px 24px rgba(0,0,0,.5)}
+.mkt-pin{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;z-index:6;opacity:0;
+ background:radial-gradient(circle at 34% 30%, #ffeeb4, #d9a93c 46%, #8f6a1e);
+ box-shadow:0 0 0 2px rgba(20,17,14,.55),0 2px 6px rgba(0,0,0,.6)}
+.mkt-card.settled.won .mkt-pin{opacity:1}
+/* 墨叉:像账本上划掉一行,笔画要细、不能盖住结算文案(所以只罩题面+选项区,
+   且 z-index 低于 .mkt-state) */
+.mkt-cross{position:absolute;left:18px;right:18px;top:16px;height:56%;z-index:2;opacity:0;pointer-events:none}
+.mkt-cross svg{width:100%;height:100%;display:block}
+.mkt-cross path{fill:none;stroke:#a3231d;stroke-width:3.2;stroke-linecap:round;opacity:.62;
+ vector-effect:non-scaling-stroke}
+.mkt-card.settled.lost .mkt-cross{opacity:1}
+.mkt-card.settled.lost .mkt-slate{filter:saturate(.62) brightness(.84)}
+.mkt-card.settled .mkt-state{z-index:3}
+/* 红线只在剪线动效期间/之后出现 —— 静态重绘的已结算卡不该凭空多一条横线 */
+.mkt-snip{position:absolute;left:10px;right:10px;top:52%;height:4px;z-index:5;opacity:0;pointer-events:none}
+.mkt-snip.fx-snip,.mkt-snip.fx-snip-end{opacity:1}
+.mkt-snip i{position:absolute;top:0;height:4px;width:calc(50% - 3px);border-radius:2px;
+ background:linear-gradient(90deg,#5e241d,#a3231d 42%,#5e241d);box-shadow:0 1px 3px rgba(0,0,0,.65)}
+.mkt-snip i:nth-child(1){left:0;transform-origin:left center}
+.mkt-snip i:nth-child(2){right:0;transform-origin:right center}
+
+/* —— §2 落注浮层 —— */
+.mkt-slip-ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+ padding:18px;background:rgba(9,7,5,.8);animation:slipFade .22s ease both}
+.mkt-slip{position:relative;width:520px;max-width:100%;max-height:92vh;overflow:auto;border-radius:7px;
+ padding:16px 20px 18px;color:var(--seat-ink);border:1px solid #9a7f4e;
+ background:linear-gradient(166deg,var(--seat-paper),var(--seat-paper-2));
+ box-shadow:0 22px 54px rgba(0,0,0,.72);animation:slipIn .26s cubic-bezier(.2,.7,.3,1) both}
+.mkt-slip::before{border-radius:7px}
+.slip-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.slip-odds{font-family:var(--stencil);font-size:26px;line-height:1;color:var(--seat-red)}
+/* 44px 命中区(review fix):方框撑大,字形本身不用跟着变大 —— 用 flex 把 × 重新摆回视觉中心 */
+.slip-x{margin-left:auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+ line-height:1;border:none;background:none;cursor:pointer;color:var(--seat-ink-soft);font-size:26px}
+.slip-x:hover{color:var(--seat-red)}
+.slip-prompt{margin:0 0 16px;font-size:15.5px;line-height:1.6;color:var(--seat-ink)}
+.slip-sect{margin-bottom:14px}
+.slip-sect h4{margin:0 0 7px;font-family:var(--stencil);font-size:11px;letter-spacing:.16em;
+ color:var(--seat-ink-soft);font-weight:500}
+.slip-opts{display:flex;flex-direction:column;gap:8px}
+.slip-opt{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 12px 8px 8px;cursor:pointer;
+ text-align:left;font-family:var(--serif);font-size:15px;line-height:1.4;color:var(--seat-ink);
+ background:rgba(255,248,228,.42);border:1px solid rgba(122,94,48,.4);border-radius:7px}
+.slip-opt:hover{background:rgba(255,250,236,.72);border-color:rgba(122,94,48,.75)}
+.slip-opt.on{background:rgba(226,187,80,.42);border-color:#8f6a1e;box-shadow:0 0 0 2px rgba(143,106,30,.3)}
+.slip-olab{flex:1}
+.slip-otick{flex:none;opacity:0;font-size:19px;color:#6a4d14}
+.slip-opt.on .slip-otick{opacity:1}
+.mkt-slip .mkt-face.chalkface{background:radial-gradient(circle at 38% 32%, #6d5428, #3b2a12)}
+.mkt-slip .mkt-facering{box-shadow:0 0 0 1.5px rgba(90,67,30,.7) inset,0 0 0 3.5px rgba(224,203,159,.5) inset}
+.slip-tiers{display:flex;gap:9px}
+.slip-tier{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:3px;cursor:pointer;border-radius:7px;
+ background:rgba(255,248,228,.42);border:1px solid rgba(122,94,48,.4)}
+.slip-tier:hover:not([disabled]){background:rgba(255,250,236,.72)}
+.slip-tier[disabled]{opacity:.38;cursor:not-allowed}
+.slip-tier.on{background:linear-gradient(#e6c977,#cfa63c);border-color:#8f6a1e;
+ box-shadow:0 0 0 2px rgba(143,106,30,.3)}
+.slip-tlab{font-family:var(--stencil);font-size:13px;letter-spacing:.1em;color:var(--seat-ink-soft)}
+.slip-tier.on .slip-tlab{color:#3a2a10}
+.slip-tval{font-family:var(--type);font-size:16px;font-variant-numeric:tabular-nums;color:var(--seat-ink)}
+.slip-calc{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+ padding:10px 12px;border-radius:6px;background:rgba(58,40,18,.09);border:1px dashed rgba(122,94,48,.45)}
+.slip-purse{font-family:var(--type);font-size:12.5px;color:var(--seat-ink-soft);white-space:nowrap}
+.slip-purse b{font-size:15px;color:var(--seat-ink);font-variant-numeric:tabular-nums}
+.slip-payout{font-family:var(--type);font-size:13px;color:var(--seat-ink-soft);text-align:right;
+ font-variant-numeric:tabular-nums}
+.slip-payout.live{font-size:15px;color:var(--seat-ink)}
+.slip-payout i{font-style:normal;color:var(--seat-ink-soft)}
+.slip-payout b{font-size:21px;color:var(--seat-red)}
+.slip-payout em{display:block;margin-top:2px;font-style:normal;font-size:12px;color:var(--seat-ink-soft)}
+.slip-warn{margin:10px 0 0;font-family:var(--type);font-size:13px;color:var(--seat-red)}
+.slip-warn.hidden{display:none!important}
+.slip-foot{display:flex;gap:10px;margin-top:14px}
+.slip-cancel,.slip-ok{min-height:48px;flex:1}
+.slip-cancel{flex:0 0 34%;cursor:pointer;border-radius:6px;font-family:var(--stencil);font-size:15px;
+ letter-spacing:.08em;color:var(--seat-ink-soft);background:rgba(58,40,18,.08);border:1px solid rgba(122,94,48,.5)}
+.slip-cancel:hover{background:rgba(58,40,18,.16)}
+.slip-ok[disabled]{opacity:.42;cursor:not-allowed;box-shadow:none}
+
+/* —— §3 命运签(塔罗牌面 · 长线仓) —— */
+.fate-slip{position:relative;overflow:hidden;border-radius:10px;padding:5px;color:#e8dcae;
+ background:radial-gradient(ellipse 82% 68% at 50% 16%, #26324c 0%, #1a2333 56%, #111927 100%);
+ box-shadow:0 14px 32px rgba(0,0,0,.62),0 0 0 1px rgba(214,182,102,.34)}
+.fate-slip::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+ background:
+  radial-gradient(circle at 17% 24%, rgba(226,196,120,.55) 0 1px, transparent 2px),
+  radial-gradient(circle at 79% 17%, rgba(226,196,120,.42) 0 1px, transparent 2px),
+  radial-gradient(circle at 63% 74%, rgba(226,196,120,.36) 0 1px, transparent 2px),
+  radial-gradient(circle at 31% 82%, rgba(226,196,120,.34) 0 1px, transparent 2px)}
+.fate-slip::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.06;
+ mix-blend-mode:overlay;background-image:var(--noise-fine)}
+.fate-frame{position:absolute;inset:9px;border:1px solid rgba(214,182,102,.72);border-radius:5px;z-index:1}
+.fate-frame::before{content:"";position:absolute;inset:4px;border:1px solid rgba(214,182,102,.3);border-radius:3px}
+.fate-orn{position:absolute;width:32px;height:32px;color:#d6b666;opacity:.9;z-index:2}
+.fate-orn.tl{top:15px;left:15px}
+.fate-orn.tr{top:17px;right:17px}
+.fate-orn.bl{bottom:17px;left:17px}
+.fate-orn.br{bottom:15px;right:15px;transform:rotate(180deg)}
+/* 底部内边距 / 页脚左右留白必须避开四角角饰(32px 角饰 + 15px 内缩 = 47px 禁区) */
+.fate-body{position:relative;z-index:3;padding:16px 22px 20px}
+.fate-tag{text-align:center;font-family:var(--stencil);font-size:10px;letter-spacing:.36em;
+ color:#d6b666;padding:0 34px}
+.fate-name{margin:7px 0 0;text-align:center;font-family:var(--disp);font-weight:700;font-size:21px;
+ line-height:1.2;color:#f2e6c2;padding:0 26px}
+.fate-rule{height:1px;margin:11px auto 13px;width:56%;
+ background:linear-gradient(90deg,transparent,rgba(214,182,102,.75),transparent)}
+.fate-wager{margin:0;text-align:center;font-size:15px;line-height:1.6;color:#e2d6ac}
+.fate-opts{list-style:none;margin:13px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fate-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 11px;border-radius:5px;
+ background:rgba(214,182,102,.06);border:1px solid rgba(214,182,102,.2)}
+.fate-opt.chosen{background:rgba(214,182,102,.2);border-color:rgba(214,182,102,.72)}
+.fate-opt.answer{background:rgba(122,208,140,.14);border-color:rgba(122,208,140,.5)}
+.fate-opt.miss{background:rgba(192,53,42,.16);border-color:rgba(192,53,42,.52)}
+.fate-num{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+ font-family:var(--stencil);font-size:12px;color:#1a2333;background:#d6b666}
+.fate-olab{font-size:14px;line-height:1.4;color:#e8dcae}
+.fate-omen{margin:13px 0 0;font-style:italic;font-size:13.5px;line-height:1.7;color:#c8b681;
+ padding-left:12px;border-left:2px solid rgba(214,182,102,.5)}
+.fate-omen.resolved{color:#eddba0;border-left-color:rgba(214,182,102,.85)}
+.fate-foot{display:flex;align-items:baseline;gap:12px;margin:14px 30px 0;padding-top:10px;
+ border-top:1px solid rgba(214,182,102,.24)}
+.fate-odds{font-family:var(--stencil);font-size:28px;line-height:1;color:#f0d693;
+ text-shadow:0 0 12px rgba(240,214,147,.28)}
+.fate-window{font-family:var(--type);font-size:11.5px;color:#a99b73;line-height:1.45}
+.fate-act{margin-top:12px;padding:0 30px 26px;text-align:center;min-height:26px}
+/* 命运签的按钮同形不同色:金牌面配浅金键,压在深蓝上 */
+.fate-bet{letter-spacing:.1em;color:#1a2333;
+ background:linear-gradient(#eed79a,#d6b666);border-color:#a98d47;box-shadow:0 2px 0 #7d6631}
+.fate-bet:hover{background:linear-gradient(#f6e2ac,#e2c579)}
+.fate-bet:active{box-shadow:0 0 0 #7d6631}
+.fate-held{font-family:var(--type);font-size:12.5px;color:#c8b681}
+.fate-held.muted{color:#8b8267}
+.fate-slip.settled.won{box-shadow:0 14px 32px rgba(0,0,0,.62),0 0 0 2px #d6b666,0 0 26px rgba(214,182,102,.3)}
+.fate-slip.settled.lost{filter:saturate(.62)}
+.fate-slip.closed{opacity:.66}
+
+/* —— §4 结算层(封盘章 / 家人评语 / 提示条) —— */
+.mkt-gong{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;
+ background:radial-gradient(ellipse 62% 52% at 50% 50%, rgba(9,7,5,.48), rgba(9,7,5,.8))}
+.mkt-gong-seal{position:relative;font-family:var(--stencil);font-size:min(14vw,80px);letter-spacing:.28em;
+ color:#a3231d;border:8px solid #a3231d;border-radius:6px;padding:10px 18px 14px 44px;transform:rotate(-8deg);
+ -webkit-mask-image:var(--noise-seal);mask-image:var(--noise-seal)}
+.mkt-gong-seal::after{content:"";position:absolute;inset:-18px;border:3px solid rgba(163,35,29,.7);
+ border-radius:10px;opacity:0}
+.mkt-remarks{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:75;
+ display:flex;flex-direction:column;gap:8px;align-items:center;width:min(560px,92vw);pointer-events:none}
+.mkt-remark{position:relative;width:100%;padding:13px 48px 13px 16px;border-radius:3px;pointer-events:auto;
+ color:#2f2316;border:1px solid #9a7f4e;background:linear-gradient(166deg,#eaddba,#d5c295);
+ box-shadow:0 12px 26px rgba(0,0,0,.58);animation:remarkIn .3s cubic-bezier(.2,.7,.3,1) both}
+.mkt-remark p{margin:0;font-size:14px;line-height:1.65}
+/* 44px 命中区(review fix):框大 2px 一圈,字形不变;纸条右侧留白够(padding-right:48px),放得下 */
+.mkt-remark-x{position:absolute;top:3px;right:3px;width:44px;height:44px;display:flex;align-items:center;
+ justify-content:center;line-height:1;cursor:pointer;background:none;border:none;color:#7c5a2c;font-size:19px}
+.mkt-remark-x:hover{color:var(--blood)}
+.mkt-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:76;max-width:88vw;
+ padding:9px 17px;border-radius:6px;font-family:var(--type);font-size:13px;text-align:center;
+ color:#e7c98a;background:rgba(42,26,18,.94);border:1px solid #6a5a3a;
+ animation:remarkIn .24s ease both}
+
+/* —— §5 账页(牛皮账本纸) —— */
+.ledger-page{position:fixed;inset:0;z-index:65;overflow:auto;padding:24px 18px 44px;background:#100c07;
+ display:flex;justify-content:center;align-items:flex-start}
+.lg-sheet{position:relative;width:min(920px,100%);border-radius:3px;padding:24px 30px 20px;color:var(--seat-ink);
+ border:1px solid #9a7f4e;box-shadow:0 26px 60px rgba(0,0,0,.72);
+ background:
+  repeating-linear-gradient(transparent 0 33px, rgba(120,92,44,.09) 33px 34px),
+  linear-gradient(166deg,#e2cea3,#cdb385 62%,#bfa374)}
+.lg-sheet::before{border-radius:3px}
+.lg-sheet::after{content:"";position:absolute;top:0;bottom:0;left:17px;width:5px;pointer-events:none;
+ border-left:1px solid rgba(143,33,24,.32);border-right:1px solid rgba(143,33,24,.32)}
+.lg-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;
+ border-bottom:2px solid rgba(90,67,30,.5);padding-bottom:11px}
+.lg-head h2{margin:0;font-family:var(--disp);font-weight:700;font-size:25px;color:#33240f}
+.lg-sub{margin:3px 0 0;font-family:var(--type);font-size:12px;letter-spacing:.06em;color:var(--seat-ink-soft)}
+.lg-x{margin-left:auto;min-height:44px;padding:0 15px;cursor:pointer;border-radius:5px;
+ font-family:var(--stencil);font-size:13px;letter-spacing:.06em;color:var(--seat-ink-soft);
+ background:rgba(58,40,18,.08);border:1px solid rgba(122,94,48,.5)}
+.lg-x:hover{background:rgba(58,40,18,.18);color:var(--seat-ink)}
+.lg-stats{display:flex;flex-wrap:wrap;gap:10px 22px;padding:11px 0 13px}
+.lg-stat{display:flex;align-items:baseline;gap:6px}
+.lg-stat i{color:var(--seat-ink-soft)}
+.lg-stat b{font-size:17px;color:var(--seat-ink)}
+.lg-scroll{overflow-x:auto}
+.lg-swipe{display:none;margin:8px 0 0;font-family:var(--type);font-size:11.5px;color:var(--seat-ink-soft)}
+.lg-table{width:100%;min-width:660px;border-collapse:collapse;font-family:var(--serif);font-size:13.5px;color:#2f2316}
+.lg-table th{padding:7px 9px;text-align:left;white-space:nowrap;font-weight:500;
+ font-family:var(--stencil);font-size:10.5px;letter-spacing:.13em;color:var(--seat-ink-soft);
+ border-bottom:1.5px solid rgba(90,67,30,.55)}
+.lg-table td{height:38px;padding:5px 9px;vertical-align:middle;border-bottom:1px solid rgba(120,92,44,.3)}
+.lg-table .lg-num,.lg-table th.lg-num{text-align:right;white-space:nowrap;
+ font-family:var(--type);font-variant-numeric:tabular-nums}
+.lg-table .lg-no{width:32px;color:#8a6a3a;font-family:var(--type);font-size:12px}
+.lg-case{white-space:nowrap;color:#4a3418}
+.lg-mkt{display:flex;align-items:center;gap:7px;height:38px}
+.lg-subj{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+.lg-choice{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-pnl.up{color:#2e6e3c}
+.lg-pnl.down{color:var(--seat-red)}
+.lg-table tr.lost td{color:#5b4a34}
+.lg-total td{height:44px;border-top:2px solid rgba(90,67,30,.6);border-bottom:none;
+ font-family:var(--stencil);font-size:13px;letter-spacing:.06em;color:#33240f}
+.lg-total i{font-style:normal;margin-left:12px;font-family:var(--type);font-size:12px;
+ letter-spacing:0;color:var(--seat-ink-soft);font-variant-numeric:tabular-nums}
+.lg-total .lg-pnl{font-size:17px}
+.lg-empty{padding:44px 0;text-align:center}
+.lg-empty p{margin:0;font-family:var(--disp);font-size:19px;color:#4a3418}
+.lg-empty-sub{margin-top:6px!important;font-family:var(--type)!important;font-size:13px!important;
+ color:var(--seat-ink-soft)!important}
+.lg-debt{display:flex;flex-wrap:wrap;align-items:baseline;gap:9px;margin:14px 0 0;padding:10px 13px;
+ border-radius:3px;color:var(--seat-red);border:1px dashed rgba(143,33,24,.55);background:rgba(143,33,24,.07)}
+.lg-debt b{font-family:var(--type);font-size:18px;font-variant-numeric:tabular-nums}
+.lg-debt i{font-style:italic;font-size:13px;opacity:.85}
+.lg-orn{gap:26px;margin-top:22px;padding-top:14px;
+ border-top:1px solid rgba(90,67,30,.34);color:rgba(90,67,30,.5)}
+
+/* —— §6 席位厅 —— */
+.seat-hall{min-height:100%;padding:34px 20px 30px;color:#e2d5b6;
+ background:radial-gradient(ellipse 72% 62% at 50% 18%, #2c231a 0%, #1a140e 60%, #100c08 100%)}
+.seat-hall-head{text-align:center}
+.seat-kicker{margin:0;font-family:var(--type);font-size:12px;letter-spacing:.22em;color:#9a8a68}
+.seat-hall-head h2{margin:8px 0 0;font-family:var(--disp);font-weight:700;font-size:29px;color:#f2e6c8}
+.seat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1080px;margin:26px auto 0}
+.seat-chair{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;
+ padding:22px 18px 20px;border-radius:9px;border:1px solid #4a3a28;
+ background:linear-gradient(168deg,rgba(226,196,140,.085),rgba(226,196,140,.02))}
+.seat-chair.on{border-color:#8a6a2e;box-shadow:0 0 0 1px rgba(194,146,47,.25),0 12px 28px rgba(0,0,0,.5)}
+.seat-chair.off{opacity:.7}
+.seat-artwrap{height:150px;display:grid;place-items:center}
+.seat-chair-art{width:106px;height:148px;color:#c9b183}
+.seat-chair.off .seat-chair-art{color:#7f7666}
+.seat-chair-art .ch-prop{opacity:.92}
+/* 锁链横过椅子(不是名字):top 取椅图中段,免得把席位名划掉 */
+.seat-chain{position:absolute;left:-8px;right:-8px;top:118px;height:36px;z-index:3;color:#9a9080;opacity:.72;
+ transform:rotate(-6deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.seat-name{margin:2px 0 0;font-family:var(--disp);font-weight:700;font-size:22px;color:#f2e6c8}
+.seat-sub{margin:0;font-family:var(--stencil);font-size:11px;letter-spacing:.18em;color:var(--amber)}
+.seat-line{margin:6px 0 0;font-size:13.5px;line-height:1.65;color:#c9bb9c;max-width:30ch}
+.seat-stat{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:5px 12px;margin-top:6px}
+.seat-stat i{color:#9a8a68}
+.seat-stat b{font-size:15px;color:#e7d6ae}
+.seat-stat i.red,.seat-stat b.red{color:#e08a80}
+.seat-badge{margin-top:8px;font-family:var(--stencil);font-size:10.5px;letter-spacing:.16em;
+ padding:3px 10px;border-radius:3px}
+.seat-badge.open{color:#12200f;background:#8fd39c}
+.seat-badge.done{color:#1a130c;background:var(--brass)}
+.seat-badge.lock{color:#cfc4ac;border:1px dashed #6a5f4c}
+.seat-act{margin-top:10px;width:100%}
+.seat-lockline{display:block;font-family:var(--type);font-size:12.5px;color:#8b8069;padding:13px 0}
+.seat-foot{gap:28px;margin:30px auto 0;padding-top:18px;
+ max-width:520px;border-top:1px solid rgba(202,166,74,.22);color:rgba(202,166,74,.45)}
+
+/* —— §7 双轨选择屏 —— */
+.track-select{padding:44px 20px 36px;text-align:center;color:#e2d5b6}
+.track-kicker{margin:0;font-family:var(--type);font-size:12px;letter-spacing:.22em;color:#9a8a68}
+.track-head h2{margin:9px 0 0;font-family:var(--disp);font-weight:700;font-size:30px;line-height:1.25;color:#f4ead7}
+.track-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:840px;margin:28px auto 0}
+.track-card{display:flex;flex-direction:column;gap:9px;align-items:flex-start;text-align:left;cursor:pointer;
+ min-height:210px;padding:22px 22px 20px;border-radius:10px;color:#ded0b0;
+ background:linear-gradient(166deg,#2c2218,#1d1610);border:1px solid #4a3a28;
+ transition:transform .18s,border-color .18s,box-shadow .18s}
+.track-card[data-track="veteran"]{background:linear-gradient(166deg,#20283a,#141a26);border-color:#3d4c66}
+.track-card:hover{transform:translateY(-3px);border-color:var(--brass);box-shadow:0 14px 30px rgba(0,0,0,.55)}
+.track-cap{font-family:var(--stencil);font-size:11px;letter-spacing:.2em;color:var(--amber)}
+.track-card[data-track="veteran"] .track-cap{color:#8fb2d6}
+.track-name{font-family:var(--disp);font-weight:700;font-size:27px;color:#f4ead7}
+.track-line{font-size:14px;line-height:1.7;color:#c5b898}
+.track-go{margin-top:auto;font-family:var(--stencil);font-size:13px;letter-spacing:.1em;color:var(--amber)}
+.track-note{margin:22px 0 0;font-family:var(--type);font-size:12px;color:#8b8069}
+
+/* —— §8 结局信 —— */
+.ending-letter{position:fixed;inset:0;z-index:66;overflow:auto;padding:26px 18px 48px;background:#0d0a07;
+ display:flex;justify-content:center;align-items:flex-start}
+.el-sheet{position:relative;width:min(720px,100%);padding:36px 42px 28px;border-radius:2px;color:#2b2015;
+ border:1px solid #9a865d;background:linear-gradient(172deg,#f0e4c3,#ddcaa1 66%,#cfba8d);
+ box-shadow:0 26px 60px rgba(0,0,0,.75);
+ clip-path:polygon(0 4px,3% 0,97% 2px,100% 6px,100% 97%,96% 100%,4% 99%,0 96%)}
+.el-wax{position:absolute;top:20px;right:26px;width:52px;height:52px;z-index:2;color:#8a2318;opacity:.55}
+.el-wax svg{width:100%;height:100%;display:block}
+.el-kicker{margin:0;font-family:var(--type);font-size:11.5px;letter-spacing:.2em;color:#7c5a2c}
+.el-head h2{margin:7px 0 20px;font-family:var(--disp);font-weight:700;font-size:29px;color:#33240f;
+ padding-right:64px}
+.el-body p{margin:0 0 15px;font-size:15.5px;line-height:1.95;color:#2f2316}
+.el-body p:last-child{margin-bottom:0}
+.el-sign{display:flex;align-items:center;justify-content:flex-end;gap:13px;margin:22px 0 6px;
+ padding-top:16px;border-top:1px solid rgba(90,67,30,.3)}
+.el-portrait{width:60px;height:60px;flex:none;border-radius:50%;overflow:hidden;
+ border:1px solid #9a865d;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.el-signname{font-family:var(--disp);font-weight:700;font-size:21px;color:#3a2c16}
+.el-stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 20px;padding:11px 13px;border-radius:3px;
+ background:rgba(58,40,18,.07);border:1px dashed rgba(122,94,48,.42)}
+.el-stats span{display:flex;align-items:baseline;gap:6px}
+.el-stats i{color:#7c5a2c}
+.el-stats b{font-size:16px;color:#2f2316}
+.el-stats .red i,.el-stats .red b{color:#8f2118}
+.ending-letter .mkt-card.forever{margin-top:4px}
+.el-foot{margin-top:22px;text-align:center}
+.el-close{min-height:48px;padding:0 28px}
+
+/* —— §9 动效 keyframes(每条与 src/ui/fx.js 的 FX_MS 一一对应) —— */
+.fx-chalk{animation:fxChalk .56s cubic-bezier(.3,.7,.4,1) both}
+@keyframes fxChalk{
+ 0%{clip-path:inset(0 100% 0 0);opacity:.15;transform:rotate(-1.7deg) translateY(2px)}
+ 40%{opacity:1}
+ 100%{clip-path:inset(0 0 0 0);opacity:1;transform:rotate(-1.7deg) translateY(0)}}
+
+.fx-coin{animation:fxCoin .72s cubic-bezier(.25,.9,.3,1) both}
+@keyframes fxCoin{
+ 0%{opacity:0;transform:translateY(-17px) scale(.86)}
+ 42%{opacity:1;transform:translateY(3px) scale(1.12);text-shadow:0 0 15px rgba(240,214,147,.85)}
+ 64%{transform:translateY(-3px) scale(.98)}
+ 100%{opacity:1;transform:none;text-shadow:0 0 0 rgba(240,214,147,0)}}
+
+.fx-gong{animation:fxGongBg .66s ease both}
+.fx-gong .mkt-gong-seal{animation:fxGong .66s cubic-bezier(.5,0,.6,1) both}
+.fx-gong .mkt-gong-seal::after{animation:fxGongRing .66s .1s ease-out both}
+@keyframes fxGongBg{0%{opacity:0}20%{opacity:1}100%{opacity:1}}
+@keyframes fxGong{
+ 0%{opacity:0;transform:rotate(-21deg) scale(3.4)}
+ 52%{opacity:1;transform:rotate(-8deg) scale(.9)}
+ 68%{transform:rotate(-8deg) scale(1.05)}
+ 100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+@keyframes fxGongRing{
+ 0%{opacity:0;transform:scale(.7)}
+ 30%{opacity:.85}
+ 100%{opacity:0;transform:scale(1.6)}}
+
+.fx-snip i:nth-child(1){animation:fxSnipL .92s cubic-bezier(.4,0,.7,1) both}
+.fx-snip i:nth-child(2){animation:fxSnipR .92s cubic-bezier(.4,0,.7,1) both}
+@keyframes fxSnipL{
+ 0%{opacity:1;transform:none}
+ 16%{transform:translateX(-4px) rotate(-2deg)}
+ 100%{opacity:0;transform:translate(-12px,74px) rotate(-28deg)}}
+@keyframes fxSnipR{
+ 0%{opacity:1;transform:none}
+ 16%{transform:translateX(4px) rotate(2deg)}
+ 100%{opacity:0;transform:translate(12px,74px) rotate(28deg)}}
+.fx-snip-end i{opacity:.42}
+.fx-snip-end i:nth-child(1){transform:translate(-9px,38px) rotate(-20deg)}
+.fx-snip-end i:nth-child(2){transform:translate(9px,38px) rotate(20deg)}
+
+.fx-goldpin{animation:fxGoldpin .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes fxGoldpin{
+ 0%{opacity:0;transform:scale(.2);box-shadow:0 0 0 0 rgba(240,214,147,.9)}
+ 40%{opacity:1;transform:scale(1.5);box-shadow:0 0 28px 11px rgba(240,214,147,.5)}
+ 72%{transform:scale(.93);box-shadow:0 0 14px 4px rgba(240,214,147,.28)}
+ 100%{opacity:1;transform:scale(1);box-shadow:0 0 0 2px rgba(20,17,14,.55),0 2px 6px rgba(0,0,0,.6)}}
+.fx-goldpin-end{opacity:1}
+
+.fx-flip{animation:fxFlip .72s cubic-bezier(.42,.02,.4,1) both}
+@keyframes fxFlip{
+ 0%{transform:perspective(950px) rotateY(0deg)}
+ 49.9%{transform:perspective(950px) rotateY(90deg)}
+ 50%{transform:perspective(950px) rotateY(-90deg)}
+ 100%{transform:perspective(950px) rotateY(0deg)}}
+
+.fx-page{animation:fxPage .68s cubic-bezier(.3,.7,.35,1) both;transform-origin:left center}
+@keyframes fxPage{
+ 0%{opacity:0;transform:perspective(1300px) rotateY(-34deg) translateX(-12px)}
+ 58%{opacity:1}
+ 100%{opacity:1;transform:perspective(1300px) rotateY(0deg) translateX(0)}}
+
+.fx-leaflayer{position:absolute;inset:0;z-index:7;overflow:hidden;pointer-events:none}
+.fx-leaf{position:absolute;top:-30px;left:var(--lx,20%);width:var(--lw,17px);
+ height:calc(var(--lw,17px)*1.16);opacity:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+/* 叶身仍是茶渣的深褐,但描一道金边 —— 否则落在命运签的深蓝牌面上等于看不见 */
+.fx-leaf svg{display:block;width:100%;height:100%;fill:#6b5026;stroke:#c8a45e;stroke-width:.8}
+.fx-leaf svg .rib{fill:none;stroke:#d8bc7c;stroke-width:1;opacity:.6}
+.fx-leaves .fx-leaf{animation:fxLeafFall var(--lt,2.4s) var(--ld,0s) cubic-bezier(.35,.06,.5,1) both}
+@keyframes fxLeafFall{
+ 0%{opacity:0;transform:translate(0,-12px) rotate(0deg)}
+ 10%{opacity:.95}
+ 78%{opacity:.85}
+ 100%{opacity:0;transform:translate(24px,340px) rotate(var(--lr,360deg))}}
+.fx-leaves-end .fx-leaf{opacity:.42;transform:translate(10px,58px) rotate(22deg)}
+
+@keyframes slipFade{from{opacity:0}to{opacity:1}}
+@keyframes slipIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes remarkIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* —— §10 移动端(卡列纵排,点击目标 ≥44px) —— */
+@media (max-width:720px){
+ .mkt-list{grid-template-columns:1fr;gap:14px}
+ .mkt-list .mkt-card.big{grid-column:auto}
+ .mkt-slate{padding:14px 14px 24px;min-height:0;gap:10px}
+ .mkt-odds{font-size:28px}
+ .mkt-card.big .mkt-odds{font-size:32px}
+ .mkt-prompt,.mkt-card.big .mkt-prompt{font-size:14.5px}
+ .mkt-olab{font-size:13.5px}
+ .mkt-stamp{font-size:26px;padding:4px 10px 5px 17px;border-width:3px}
+ .mkt-stamp.forever{font-size:17px;letter-spacing:.16em}
+ .mkt-settletext{font-size:13px}
+ .mkt-slip{padding:14px 15px 16px;max-height:94vh}
+ .slip-prompt{font-size:14.5px;margin-bottom:13px}
+ .slip-opt{font-size:14px;gap:10px}
+ .slip-tiers{gap:7px}
+ .slip-tier{min-height:56px}
+ .slip-tval{font-size:15px}
+ .slip-calc{flex-direction:column;align-items:stretch;gap:6px}
+ .slip-payout,.slip-purse{text-align:left}
+ .slip-payout em{text-align:left}
+ .fate-body{padding:14px 16px 16px}
+ .fate-orn{width:26px;height:26px}
+ .fate-orn.tl{top:12px;left:12px}.fate-orn.tr{top:13px;right:13px}
+ .fate-orn.bl{bottom:13px;left:13px}.fate-orn.br{bottom:12px;right:12px}
+ .fate-name{font-size:18px;padding:0 18px}
+ .fate-tag{padding:0 26px;letter-spacing:.28em}
+ .fate-wager{font-size:14px}
+ .fate-foot{margin:14px 24px 0}
+ .fate-act{padding:0 24px 22px}
+ .fate-odds{font-size:24px}
+ .lg-sheet{padding:18px 15px 16px}
+ .lg-sheet::after{display:none}
+ .lg-head h2{font-size:20px}
+ .lg-stats{gap:8px 16px}
+ .lg-stat b{font-size:15px}
+ .lg-table{font-size:12.5px}
+ .lg-swipe{display:block}
+ .lg-orn{gap:18px}
+ .seat-row{grid-template-columns:1fr;gap:14px}
+ .seat-hall{padding:26px 16px 24px}
+ .seat-hall-head h2{font-size:23px}
+ .seat-artwrap{height:112px}
+ .seat-chair-art{width:78px;height:110px}
+ .seat-chain{top:88px}
+ .seat-line{font-size:13px;max-width:38ch}
+ .track-row{grid-template-columns:1fr}
+ .track-head h2{font-size:23px}
+ .track-card{min-height:0;padding:18px}
+ .track-name{font-size:23px}
+ .el-sheet{padding:24px 20px 20px}
+ .el-head h2{font-size:22px;padding-right:46px}
+ .el-body p{font-size:14.5px;line-height:1.85}
+ .el-wax{width:38px;height:38px;top:16px;right:16px}
+ .mkt-gong-seal{font-size:min(17vw,54px);border-width:5px;padding:7px 12px 9px 28px}
+ .mkt-remarks{bottom:14px;gap:6px}
+ .mkt-remark{padding:12px 46px 12px 13px}
+ .mkt-remark p{font-size:13.5px}
+}
+
+/* —— §11 reduced-motion 兜底:§9 里每一条 keyframes 都在这里被关掉并置终态 —— */
+@media (prefers-reduced-motion: reduce){
+ /* fxChalk / fxCoin / fxFlip / fxPage:直接呈现终态 */
+ .fx-chalk,.fx-chalk-end{animation:none!important;clip-path:none!important;opacity:1!important}
+ .fx-coin,.fx-coin-end{animation:none!important;opacity:1!important;transform:none!important;
+  text-shadow:none!important}
+ .fx-flip,.fx-flip-end{animation:none!important;transform:none!important}
+ .fx-page,.fx-page-end{animation:none!important;opacity:1!important;transform:none!important}
+ /* fxGongBg / fxGong / fxGongRing */
+ .fx-gong,.fx-gong-end{animation:none!important;opacity:1!important}
+ .fx-gong .mkt-gong-seal,.fx-gong-end .mkt-gong-seal{animation:none!important;opacity:1!important;
+  transform:rotate(-8deg)!important}
+ .fx-gong .mkt-gong-seal::after,.fx-gong-end .mkt-gong-seal::after{animation:none!important;opacity:0!important}
+ /* fxSnipL / fxSnipR:静态呈现"两段掉下来" */
+ .fx-snip i,.fx-snip-end i{animation:none!important;opacity:.42!important}
+ .fx-snip i:nth-child(1),.fx-snip-end i:nth-child(1){transform:translate(-9px,38px) rotate(-20deg)!important}
+ .fx-snip i:nth-child(2),.fx-snip-end i:nth-child(2){transform:translate(9px,38px) rotate(20deg)!important}
+ /* fxGoldpin */
+ .fx-goldpin,.fx-goldpin-end{animation:none!important;opacity:1!important;transform:none!important}
+ /* fxLeafFall:落叶静止在牌面上 */
+ .fx-leaves .fx-leaf,.fx-leaves-end .fx-leaf{animation:none!important;opacity:.42!important;
+  transform:translate(10px,58px) rotate(22deg)!important}
+ /* slipFade / slipIn / remarkIn */
+ .mkt-slip-ov,.mkt-slip,.mkt-remark,.mkt-toast{animation:none!important;opacity:1!important;transform:none!important}
+ .mkt-remarks{transform:translateX(-50%)!important}
+ /* 交互 transition / hover 位移 */
+ .track-card,.track-card:hover{transition:none!important;transform:none!important}
+ .mkt-bet:active,.seat-enter:active,.fate-bet:active{transform:none!important}
+}
 
 </style>
 </head>
@@ -2049,6 +2674,49 @@ function sfx(kind){ var ac=_ac(); if(!ac||state.muted)return; var t=ac.currentTi
  else if(kind==="buzz"){ tone(170,0.16,"triangle",0.18,95); tone(95,0.2,"sine",0.13,62); }
  else if(kind==="pluck"){ tone(520,0.16,"triangle",0.2,360); }
  else if(kind==="tick"){ tone(880,0.05,"square",0.1); }
+ /* === v4 Task 9a 追加:账房席盘口音色(自带调度,不改上面的 tone/noise 助手) === */
+ else if(kind==="chalk"){ /* 粉笔划板:两下短促高频摩擦,第二下更轻 */
+  var _ck=function(off,dur,g){ var len=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);
+   for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+   var n=ac.createBufferSource();n.buffer=b;
+   var hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=2400;
+   var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=4300;bp.Q.value=1.5;
+   var ga=ac.createGain();ga.gain.setValueAtTime(g,t+off);ga.gain.exponentialRampToValueAtTime(0.001,t+off+dur);
+   n.connect(hp);hp.connect(bp);bp.connect(ga);ga.connect(MG);n.start(t+off);n.stop(t+off+dur); };
+  _ck(0,0.075,0.14); _ck(0.095,0.05,0.09);
+ }
+ else if(kind==="gong"){ /* 封盘锣:低频正弦簇 + 一击噪底 + 长衰减尾 */
+  tone(58,2.2,"sine",0.34,44); tone(87,1.7,"sine",0.15); tone(146,1.05,"triangle",0.085,131); tone(233,0.45,"sine",0.05);
+  noise(0.13,0.26,520);
+ }
+ else if(kind==="snip"){ /* 剪线:两声金属脆响 + 一记闷底 */
+  var _sp=function(off,dur,g,f){ var len=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);
+   for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
+   var n=ac.createBufferSource();n.buffer=b;
+   var fl=ac.createBiquadFilter();fl.type="bandpass";fl.frequency.value=f;fl.Q.value=2.4;
+   var ga=ac.createGain();ga.gain.setValueAtTime(g,t+off);ga.gain.exponentialRampToValueAtTime(0.001,t+off+dur);
+   n.connect(fl);fl.connect(ga);ga.connect(MG);n.start(t+off);n.stop(t+off+dur); };
+  _sp(0,0.05,0.34,3400); _sp(0.065,0.06,0.26,2500);
+  tone(300,0.22,"sine",0.07,140);
+ }
+ else if(kind==="flip"){ /* 翻牌:中频快扫 + 纸声 */
+  tone(760,0.11,"triangle",0.13,240); noise(0.09,0.13,2200);
+ }
+ else if(kind==="fate"){ /* 命运 pad:正弦二音 + 5Hz LFO 揉弦颤音,慢起长衰减 */
+  var _fo=ac.createOscillator(),_fo2=ac.createOscillator(),_flfo=ac.createOscillator(),
+      _flg=ac.createGain(),_fga=ac.createGain(),_ffl=ac.createBiquadFilter();
+  _fo.type="sine"; _fo.frequency.setValueAtTime(196,t);
+  _fo2.type="sine"; _fo2.frequency.setValueAtTime(293.7,t);
+  _flfo.type="sine"; _flfo.frequency.setValueAtTime(5,t);       /* 5Hz 揉弦 */
+  _flg.gain.setValueAtTime(6.5,t);                              /* ±6.5Hz 颤幅 */
+  _flfo.connect(_flg); _flg.connect(_fo.frequency); _flg.connect(_fo2.frequency);
+  _ffl.type="lowpass"; _ffl.frequency.setValueAtTime(1150,t);
+  _fga.gain.setValueAtTime(0.0001,t);
+  _fga.gain.exponentialRampToValueAtTime(0.14,t+0.28);
+  _fga.gain.exponentialRampToValueAtTime(0.001,t+2.6);
+  _fo.connect(_ffl); _fo2.connect(_ffl); _ffl.connect(_fga); _fga.connect(MG);
+  _fo.start(t);_fo2.start(t);_flfo.start(t); _fo.stop(t+2.7);_fo2.stop(t+2.7);_flfo.stop(t+2.7);
+ }
  else { tone(330,0.1,"square",0.1); }
 }
 function startAmbient(season){ var ac=_ac(); if(!ac||state.muted)return; if(_amb&&_amb.season===season)return; stopAmbient();
@@ -2828,7 +3496,100 @@ PORTRAITS.holford=function(){
 };
 
 /* == src/ui/fx.js == */
-/* v4: fx helper (reduced-motion aware effects) — implemented in Task 9 */
+/* === v4 Task 9a:动效框架 ===
+   fx(el, name, ms) —— 给元素加一次性动画类 name,ms 后换成终态类 name+"-end"。
+   prefers-reduced-motion: reduce 时一帧都不播,直接置终态类(styles.css 的
+   `=== v4 market UI ===` 段里每个 keyframes 都配了对应的 reduced-motion 兜底)。
+
+   动效清单(与 styles.css 一一对应):
+     fx-chalk    赔率数字粉笔手写(左→右擦出 + 落笔轻抖)
+     fx-coin     铜币落袋(弹跳 + 金光)
+     fx-gong     封盘章砸下(复用 stampslam 曲线)
+     fx-snip     红线剪断:两段分离 + 下坠
+     fx-goldpin  金钉膨出 + 辉光
+     fx-flip     盘口卡 rotateY 翻正/翻逆
+     fx-page     账页翻页
+     fx-leaves   茶叶旋落(命运签建仓专用,配 fxLeaves() 生成叶片层) */
+
+/* 各动效默认时长(ms)。改这里必须同步改 styles.css 里的 animation-duration。 */
+var FX_MS = {
+  "fx-chalk": 560, "fx-coin": 720, "fx-gong": 660, "fx-snip": 920,
+  "fx-goldpin": 900, "fx-flip": 720, "fx-page": 680, "fx-leaves": 2600
+};
+
+/* 每次实时读取而非模块加载期定值:预览页/系统设置可中途切换,且脚本在
+   matchMedia 缺席的环境(node 冒烟)里也不会永久判错。 */
+function fxReduced(){
+  try { return !!(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  catch(e){ return false; }
+}
+
+var _fxTimers = [];
+function fx(el, name, ms){
+  if (!el || !el.classList) return el;
+  el.classList.remove(name); el.classList.remove(name + "-end");
+  if (fxReduced()) { el.classList.add(name + "-end"); return el; }
+  void el.offsetWidth;                       /* 强制回流:同一元素连播同一动效才能重新触发 */
+  el.classList.add(name);
+  var d = ms || FX_MS[name] || 600;
+  var h = setTimeout(function(){
+    el.classList.remove(name); el.classList.add(name + "-end");
+    var i = _fxTimers.indexOf(h); if (i > -1) _fxTimers.splice(i, 1);
+  }, d);
+  _fxTimers.push(h);
+  return el;
+}
+
+/* 清掉某元素上的动效类(含终态),用于卡片复用前复位 */
+function fxClear(el, name){
+  if (!el || !el.classList) return el;
+  el.classList.remove(name); el.classList.remove(name + "-end");
+  return el;
+}
+
+/* 页面切走时把挂起的 fx 定时器一次性收掉,避免回调打到已卸载的 DOM 上 */
+function fxCancelAll(){
+  for (var i = 0; i < _fxTimers.length; i++) clearTimeout(_fxTimers[i]);
+  _fxTimers.length = 0;
+}
+
+/* 茶叶旋落层:命运签建仓时挂到牌面上,2-3 片深色叶子旋转下坠后自毁。
+   host 需要是 position:relative 的容器(命运签卡本身就是)。 */
+function fxLeaves(host, n){
+  if (!host || !host.appendChild) return null;
+  var layer = document.createElement("span");
+  layer.className = "fx-leaflayer"; layer.setAttribute("aria-hidden", "true");
+  var count = Math.max(2, Math.min(4, n || 3)), i;
+  for (i = 0; i < count; i++){
+    var leaf = document.createElement("i");
+    leaf.className = "fx-leaf";
+    leaf.style.setProperty("--lx", (13 + i * 26 + Math.round(Math.random() * 11)) + "%");
+    leaf.style.setProperty("--ld", (i * 0.34 + Math.random() * 0.16).toFixed(2) + "s");
+    leaf.style.setProperty("--lr", ((Math.random() > 0.5 ? 1 : -1) * (300 + Math.round(Math.random() * 280))) + "deg");
+    leaf.style.setProperty("--lt", (2.0 + Math.random() * 0.9).toFixed(2) + "s");
+    leaf.style.setProperty("--lw", (15 + Math.round(Math.random() * 7)) + "px");
+    leaf.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'
+      + '<path d="M12 2C7.2 6 4 11 4 15a8 8 0 0 0 16 0c0-4-3.2-9-8-13z"/>'
+      + '<path class="rib" d="M12 3.4v17.2M12 9l4-3M12 13l-4-3"/></svg>';
+    layer.appendChild(leaf);
+  }
+  host.appendChild(layer);
+  fx(layer, "fx-leaves");
+  var life = fxReduced() ? 1400 : (FX_MS["fx-leaves"] + 420);
+  setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, life);
+  return layer;
+}
+
+/* 元素真正进入文档后再执行 fn(纯构造器返回的元素由调用方挂载,
+   建仓音效/落叶必须等挂载完成才有意义)。最多等 ~10 帧,超时也执行一次。 */
+function fxOnMount(el, fn){
+  if (!el || typeof fn !== "function") return;
+  var tries = 0;
+  (function poll(){
+    if (el.isConnected || tries++ >= 10) { fn(el); return; }
+    setTimeout(poll, 16);
+  })();
+}
 
 /* == src/ui/render.js == */
 /* === v4 路由状态机 + render(route) 分发 + 共享构件 ===
@@ -3255,10 +4016,843 @@ function beatsForChar(cid){ return SCENES.filter(function(s){return (s.cast||[])
 function beatsForSeason(n){ return SCENES.filter(function(s){return s.season===n;}).map(function(s){return s.id;}); }
 
 /* == src/ui/market-ui.js == */
-/* v4: market UI (odds cards/bet flyout/settlement overlay) — implemented in Task 9 */
+/* ========================= v4 Task 9a · 账房席盘口 UI 组件层 =========================
+   全部为纯 DOM 构造器:入参 = 数据 + 回调,出参 = 元素。组件内不读 route/state 任何全局,
+   席位状态一律由调用方传入(接线任务 Task 9b 按下面的签名直调)。
+
+   本文件导出:
+     mktCard(m, odds, st)                          → 盘口卡元素(黑板底 + 铜版肖像圆窗 + 粉笔赔率)
+     betSlip(m, odds, seatMoney, onConfirm, onCancel) → 落注浮层元素
+     fateSlipCard(thread, st, onWager)             → 命运签(塔罗牌面,长线仓)
+     runSettle(caseData, seatState, betsWithResults, hooks) → 结算序列编排器
+     以及若干供接线层复用的小工具:mktKindLabel / mktOptionLabel / mktOddsText /
+     mktApplySettled / mktRemarkToast / mktToast
+   —— 组件不做任何引擎调用(赔率、结果、扣款全由调用方算好传进来),纯呈现。
+   ================================================================================ */
+
+/* i18n:真正的 L(obj, field) 由 i18n 收敛任务提供。它还没落地时(独立预览页 / 本组件单跑)
+   用同语义兜底;落地后本行原样让位给已存在的 L。 */
+var L = (typeof L !== 'undefined') ? L : function(o, f){
+  if (!o) return '';
+  return o[f + ((typeof lang !== 'undefined' && lang === 'zh') ? 'Zh' : 'En')] || o[f + 'Zh'] || '';
+};
+
+/* ---------- 小工具 ---------- */
+function _mkZH(){ return (typeof lang === 'undefined') || lang === 'zh'; }
+function _mkT(zh, en){ return _mkZH() ? zh : en; }
+function _mkEsc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;';
+  });
+}
+function _mkEl(tag, cls, html){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function _mkSfx(kind){ try { if (typeof sfx === 'function') sfx(kind); } catch(e){} }
+function _mkFx(el, name, ms){ try { if (typeof fx === 'function') fx(el, name, ms); } catch(e){} return el; }
+/* 截断长题面(账页表格用):中日文按字计,英文按词退让 */
+function _mkShort(s, n){
+  s = String(s == null ? '' : s);
+  if (s.length <= n) return s;
+  return s.slice(0, n - 1) + '…';
+}
+
+/* ---------- 盘口种类 ---------- */
+var MKT_KIND = {
+  outcome:{ zh:"成败", en:"Outcome" },
+  who:    { zh:"归属", en:"Who" },
+  cost:   { zh:"代价", en:"Cost" },
+  method: { zh:"方式", en:"Method" },
+  chain:  { zh:"串关", en:"Parlay" },
+  inverse:{ zh:"逆位", en:"Reversed" },
+  /* 长线仓(命运签)落账时 ledger 行的 kind */
+  thread: { zh:"命运签", en:"Fate" }
+};
+function mktKindLabel(kind){
+  var e = MKT_KIND[kind];
+  return e ? (_mkZH() ? e.zh : e.en) : (kind || '');
+}
+
+/* 赔率显示:统一 1 位小数,永远带 × 前缀 */
+function mktOddsText(odds){
+  var n = Number(odds); if (!isFinite(n)) n = 0;
+  return '×' + (Math.round(n * 10) / 10).toFixed(1);
+}
+function mktMoney(n){
+  n = Math.round(Number(n) || 0);
+  return (n < 0 ? '−£' : '£') + Math.abs(n);
+}
+
+/* ---------- 选项解析(选项可能是 {ref:"pin-x"} 或 {labelZh/En}) ---------- */
+function mktOptionRef(o){
+  if (!o || !o.ref) return null;
+  var pin = (typeof pinById === 'function') ? pinById(o.ref) : null;
+  if (pin) return pin.kind === 'photo' ? pin.ref : null;
+  /* 预览页 / BOARD_PINS 未加载时的兜底:pin-tommy → tommy */
+  return o.ref.indexOf('pin-') === 0 ? o.ref.slice(4) : o.ref;
+}
+function mktOptionLabel(o){
+  if (!o) return '';
+  if (o.ref){
+    var cid = mktOptionRef(o);
+    var c = (cid && typeof charById === 'function') ? charById(cid) : null;
+    if (c) return _mkZH() ? c.nameZh : c.nameEn;
+    var pin = (typeof pinById === 'function') ? pinById(o.ref) : null;
+    if (pin && pin.kind !== 'photo' && typeof sceneById === 'function'){
+      var s = sceneById(pin.ref); if (s) return _mkZH() ? s.titleZh : s.titleEn;
+    }
+    return cid || o.ref;
+  }
+  return L(o, 'label');
+}
+/* 铜版肖像圆窗;文本项退回粉笔手写字母盘(A/B/C),两者同尺寸同基线 */
+function mktFaceHtml(o, px, idx){
+  var cid = o && o.ref ? mktOptionRef(o) : null;
+  var box = 'style="--fw:' + px + 'px"';
+  if (cid && typeof portraitSvg === 'function'){
+    return '<span class="mkt-face" ' + box + ' aria-hidden="true">'
+      + '<svg viewBox="0 0 86 84" role="img">' + portraitSvg(cid) + '</svg>'
+      + '<i class="mkt-facering"></i></span>';
+  }
+  var letter = String.fromCharCode(65 + (idx || 0));
+  return '<span class="mkt-face chalkface" ' + box + ' aria-hidden="true">'
+    + '<span class="mkt-facechar">' + letter + '</span><i class="mkt-facering"></i></span>';
+}
+
+/* ---------- 盘口卡 ----------
+   mktCard(m, odds, st) → element
+   m    盘口数据(CASES[].markets[] 的一项)
+   odds 当前赔率(调用方用 oddsFor(m, viewedCount, track) 算好)
+   st   {examined:int, bet:{choice,stake,odds}|null, settled:{won,payout}|null,
+         windowClosed:bool, locked:bool, onBet:fn(m)|undefined}
+        onBet 是可选糖:不传时按钮仍带 .mkt-bet[data-mid],接线层可用事件委托。
+   返回的元素上挂了 el._mkt = m,结算时 mktApplySettled() 直接复用。 */
+function mktCard(m, odds, st){
+  st = st || {};
+  var settled = st.settled || null, bet = st.bet || null;
+  var closed  = !!st.windowClosed, locked = !!st.locked;
+
+  var el = document.createElement('article');
+  var cls = 'mkt-card seat-clerk';
+  if (m.big) cls += ' big';
+  if (m.trap) cls += ' trap';
+  if (locked) cls += ' locked';
+  if (closed && !settled) cls += ' closed';
+  if (bet && !settled) cls += ' hasbet';
+  if (settled) cls += ' settled ' + (settled.won ? 'won' : 'lost');
+  el.className = cls;
+  el.setAttribute('data-mid', m.id || '');
+  el.setAttribute('data-kind', m.kind || '');
+  el.setAttribute('role', 'group');
+  el.setAttribute('aria-label', mktKindLabel(m.kind) + ' · ' + _mkShort(L(m, 'prompt'), 40));
+  el._mkt = m;
+
+  el.innerHTML =
+    '<div class="mkt-slate">'
+    +  '<div class="mkt-rail" aria-hidden="true"><i></i><i></i></div>'
+    +  '<header class="mkt-head">'
+    +    '<span class="mkt-kind" data-k="' + _mkEsc(m.kind || '') + '">' + _mkEsc(mktKindLabel(m.kind)) + '</span>'
+    +    (m.big  ? '<span class="mkt-tag big">'  + _mkT('大盘', 'Main')  + '</span>' : '')
+    +    (m.trap ? '<span class="mkt-tag trap">' + _mkT('陷阱', 'Trap')  + '</span>' : '')
+    +    '<span class="mkt-odds" title="' + _mkT('赔率', 'Odds') + '">' + _mkEsc(mktOddsText(odds)) + '</span>'
+    +  '</header>'
+    +  '<p class="mkt-prompt">' + _mkEsc(L(m, 'prompt')) + '</p>'
+    +  '<ol class="mkt-opts">' + _mktOptsHtml(m, st) + '</ol>'
+    +  '<div class="mkt-state">' + _mktStateHtml(m, odds, st) + '</div>'
+    +  '<div class="mkt-act">' + _mktActHtml(m, st) + '</div>'
+    + '</div>'
+    + '<span class="mkt-stampwrap" aria-hidden="true"><span class="mkt-stamp">' + _mkT('封盘', 'CLOSED') + '</span></span>'
+    + '<span class="mkt-pin" aria-hidden="true"></span>'
+    + '<span class="mkt-snip" aria-hidden="true"><i></i><i></i></span>'
+    + '<span class="mkt-cross" aria-hidden="true">'
+    +   '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'
+    +     '<path d="M8 10 L92 90" /><path d="M92 10 L8 90" />'
+    +   '</svg></span>';
+
+  var btn = el.querySelector('.mkt-bet');
+  if (btn && typeof st.onBet === 'function'){
+    btn.addEventListener('click', function(){ st.onBet(m); });
+  }
+  /* 赔率数字:粉笔手写擦出(每次重建卡片都写一次,查证降赔率时视觉上"改写了板") */
+  var oddsEl = el.querySelector('.mkt-odds');
+  if (oddsEl && !settled) fxOnMountSafe(oddsEl, function(){ _mkFx(oddsEl, 'fx-chalk'); });
+  return el;
+}
+
+function fxOnMountSafe(el, fn){
+  if (typeof fxOnMount === 'function') fxOnMount(el, fn); else setTimeout(function(){ fn(el); }, 16);
+}
+
+function _mktOptsHtml(m, st){
+  var opts = m.options || [], bet = st.bet || null, settled = st.settled || null;
+  var faceSize = m.big ? 52 : 44;
+  return opts.map(function(o, i){
+    var c = 'mkt-opt', mark = '';
+    if (bet && bet.choice === i){ c += ' chosen'; mark = _mkT('你押的', 'YOURS'); }
+    if (settled){
+      if (i === m.answer){
+        c += ' answer';
+        /* 押中的那一项和"只是正解"的那一项要分得开 —— 前者是玩家的功劳 */
+        mark = (bet && bet.choice === i) ? _mkT('押中了', 'CALLED IT') : _mkT('正解', 'TRUE');
+      } else if (bet && bet.choice === i){ c += ' miss'; mark = _mkT('押砸', 'MISS'); }
+    }
+    return '<li class="' + c + '">'
+      + mktFaceHtml(o, faceSize, i)
+      + '<span class="mkt-olab">' + _mkEsc(mktOptionLabel(o)) + '</span>'
+      + '<span class="mkt-omark">' + mark + '</span>'
+      + '</li>';
+  }).join('');
+}
+
+/* 状态行:未开盘 / 落注窗口 / 已押 / 已封盘 / 已结算 */
+function _mktStateHtml(m, odds, st){
+  var settled = st.settled || null, bet = st.bet || null;
+  var examined = st.examined || 0;
+
+  if (settled){
+    var payout = settled.payout != null ? settled.payout
+               : (bet ? Math.round(bet.stake * bet.odds) : 0);
+    var net = settled.won ? (payout - (bet ? bet.stake : 0)) : -(bet ? bet.stake : 0);
+    var money = bet
+      ? '<span class="mkt-net ' + (net >= 0 ? 'up' : 'down') + '">' + (net >= 0 ? '+' : '') + mktMoney(net) + '</span>'
+      : '<span class="mkt-net idle">' + _mkT('未落注', 'no stake') + '</span>';
+    return '<p class="mkt-settleline"><span class="mkt-verdict ' + (settled.won ? 'won' : 'lost') + '">'
+      + (settled.won ? _mkT('押中', 'CALLED') : _mkT('押砸', 'MISSED')) + '</span>' + money + '</p>'
+      + '<p class="mkt-settletext">' + _mkEsc(L(m, 'settle')) + '</p>';
+  }
+  if (st.locked){
+    var need = (m.requires || []).map(function(id){
+      var s = (typeof sceneById === 'function') ? sceneById(id) : null;
+      return s ? (_mkZH() ? s.titleZh : s.titleEn) : id;
+    }).filter(Boolean).join(_mkT('、', ', '));
+    return '<p class="mkt-note lock">'
+      + (need ? _mkT('未开盘 · 先查证:', 'Not open — examine first: ') + _mkEsc(need)
+              : _mkT('未开盘 · 条件还不够', 'Not open yet — conditions unmet'))
+      + '</p>';
+  }
+  var lines = [];
+  if (bet){
+    lines.push('<p class="mkt-betline"><span class="mkt-betlab">' + _mkT('已押', 'Staked') + '</span>'
+      + '<b>' + _mkEsc(mktOptionLabel((m.options || [])[bet.choice])) + '</b>'
+      + '<span class="mkt-betnum">' + mktMoney(bet.stake) + ' @ ' + mktOddsText(bet.odds) + '</span>'
+      + '<span class="mkt-betret">→ ' + mktMoney(Math.round(bet.stake * bet.odds)) + '</span></p>');
+  }
+  if (st.windowClosed){
+    lines.push('<p class="mkt-note closed">' + _mkT('已封盘 · 不再收注', 'Board closed — no more stakes') + '</p>');
+  } else if (m.window == null){
+    lines.push('<p class="mkt-note">' + _mkT('小盘 · 随时可押', 'Side market — always open')
+      + (examined ? '<i>' + _mkT('已查证 ' + examined + ' 条', examined + ' examined') + '</i>' : '') + '</p>');
+  } else {
+    var left = Math.max(0, m.window - examined);
+    lines.push('<p class="mkt-note' + (left <= 1 ? ' warn' : '') + '">'
+      + _mkT('落注窗口 · 还剩 ' + left + ' 条查证', 'Window — ' + left + ' more to examine')
+      + '<i>' + _mkT('每查一条,赔率降 1', 'each check drops the odds by 1') + '</i></p>');
+  }
+  return lines.join('');
+}
+
+function _mktActHtml(m, st){
+  if (st.settled || st.locked || st.windowClosed || st.bet) return '';
+  return '<button class="mkt-bet" type="button" data-mid="' + _mkEsc(m.id || '') + '">'
+    + _mkT('押一注', 'Place a bet') + '</button>';
+}
+
+/* 把一张已在 DOM 里的盘口卡切到"已结算"面 —— runSettle 在翻牌到一半时调用,
+   也可供接线层在刷新页面时直接调用。 */
+function mktApplySettled(card, m, bet, res){
+  if (!card) return card;
+  m = m || card._mkt; if (!m) return card;
+  res = res || { won:false, payout:0 };
+  var st = { bet: bet || null, settled: res, examined: 0 };
+  card.classList.remove('closed', 'hasbet');
+  card.classList.add('settled', res.won ? 'won' : 'lost');
+  var opts = card.querySelector('.mkt-opts'); if (opts) opts.innerHTML = _mktOptsHtml(m, st);
+  var state = card.querySelector('.mkt-state'); if (state) state.innerHTML = _mktStateHtml(m, 0, st);
+  var act = card.querySelector('.mkt-act'); if (act) act.innerHTML = '';
+  return card;
+}
+
+/* ---------- 焦点管理(review fix:betSlip / ledgerPage / endingLetter 三个 aria-modal 遮罩共用) ----------
+   _modalFocus(dlg, onTeardown) → teardown()
+   dlg 是那个挂了 role="dialog" aria-modal="true" 的元素。打开时记住 document.activeElement,
+   等 dlg 真正挂进文档(走 fxOnMount,纯构造器返回时它可能还没被调用方 appendChild)后,
+   把焦点送进去(优先 dlg 内第一个可聚焦控件,没有就退回 dlg 本身,补一个 tabindex="-1" 撑住),
+   并挂一个 Tab 循环陷阱(Tab 到最后一个绕回第一个,Shift+Tab 反向)。
+   调用方在自己的每一条关闭路径上(确认/取消/Esc/遮罩点击/×,视各组件实际有哪些)都调同一个
+   teardown():它会摘掉 Tab 监听、跑 onTeardown()(通常就是"把 dlg 从 DOM 里摘掉"这段),
+   再把焦点还给打开前记的那个元素。
+   ledger.js / seat-screens.js 在 build-manifest.mjs / dev.html 里排在 market-ui.js 之后,
+   直接当全局函数调用即可,不用各自抄一份。 */
+var _MODAL_FOCUSABLE_SEL = 'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),' +
+  'select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function _modalFocusables(dlg){
+  if (!dlg || !dlg.querySelectorAll) return [];
+  return Array.prototype.filter.call(dlg.querySelectorAll(_MODAL_FOCUSABLE_SEL), function(el){
+    return el.offsetParent !== null || el === document.activeElement;
+  });
+}
+function _modalFocus(dlg, onTeardown){
+  var prevFocus = (typeof document !== 'undefined') ? document.activeElement : null;
+  var onKeydown = null, done = false;
+  if (dlg && !dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
+
+  fxOnMountSafe(dlg, function(){
+    if (done || !dlg) return;
+    var first = _modalFocusables(dlg)[0];
+    try { (first || dlg).focus(); } catch(e){}
+    onKeydown = function(e){
+      if (e.key !== 'Tab') return;
+      var items = _modalFocusables(dlg);
+      if (!items.length){ e.preventDefault(); dlg.focus(); return; }
+      var f = items[0], l = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === f){ e.preventDefault(); l.focus(); }
+      else if (!e.shiftKey && document.activeElement === l){ e.preventDefault(); f.focus(); }
+    };
+    dlg.addEventListener('keydown', onKeydown);
+  });
+
+  return function teardown(){
+    if (done) return; done = true;
+    if (onKeydown && dlg) dlg.removeEventListener('keydown', onKeydown);
+    if (typeof onTeardown === 'function') onTeardown();
+    if (prevFocus && typeof prevFocus.focus === 'function' && document.contains(prevFocus)){
+      try { prevFocus.focus(); } catch(e){}
+    }
+  };
+}
+
+/* ---------- 落注浮层 ----------
+   betSlip(m, odds, seatMoney, onConfirm, onCancel) → overlay element
+   注码三档:平注 £2 / 重注 £5 / 梭哈(= seatMoney)。余额不足的档位禁用,
+   全部禁用时给"家底不够,先去跑趟腿"提示且确认键不可点。
+   onConfirm(choiceIdx, stake) —— 梭哈判定(applyResult 需要的 bet.allin)由调用方
+   用 stake === seatMoney 得出,组件不碰引擎。
+   浮层自身处理:遮罩点击 / × / Esc → 自摘除后回调 onCancel。 */
+function betSlip(m, odds, seatMoney, onConfirm, onCancel){
+  var money = Math.max(0, Math.round(Number(seatMoney) || 0));
+  var choice = null, stake = null;
+  var TIERS = [
+    { k:'flat',  v:2,     zh:'平注', en:'Flat' },
+    { k:'heavy', v:5,     zh:'重注', en:'Heavy' },
+    { k:'allin', v:money, zh:'梭哈', en:'All in' }
+  ];
+  /* 只有一档都下不起(家底见底)才算"不够" —— £1 梭哈仍是一注合法的注 */
+  var broke = !TIERS.some(function(tr){ return tr.v > 0 && tr.v <= money; });
+
+  var ov = _mkEl('div', 'mkt-slip-ov seat-clerk');
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', _mkT('落注', 'Place a bet'));
+
+  var optHtml = (m.options || []).map(function(o, i){
+    return '<button class="slip-opt" type="button" data-i="' + i + '">'
+      + mktFaceHtml(o, 68, i)
+      + '<span class="slip-olab">' + _mkEsc(mktOptionLabel(o)) + '</span>'
+      + '<span class="slip-otick" aria-hidden="true">✓</span>'
+      + '</button>';
+  }).join('');
+
+  var tierHtml = TIERS.map(function(tr){
+    var dis = (tr.v <= 0 || tr.v > money);
+    return '<button class="slip-tier" type="button" data-v="' + tr.v + '" data-k="' + tr.k + '"'
+      + (dis ? ' disabled' : '') + '>'
+      + '<span class="slip-tlab">' + (_mkZH() ? tr.zh : tr.en) + '</span>'
+      + '<span class="slip-tval">' + mktMoney(tr.v) + '</span></button>';
+  }).join('');
+
+  ov.innerHTML =
+    '<div class="mkt-slip" role="document">'
+    + '<header class="slip-head">'
+    +   '<span class="mkt-kind" data-k="' + _mkEsc(m.kind || '') + '">' + _mkEsc(mktKindLabel(m.kind)) + '</span>'
+    +   '<span class="slip-odds">' + _mkEsc(mktOddsText(odds)) + '</span>'
+    +   '<button class="slip-x" type="button" aria-label="' + _mkT('取消', 'Cancel') + '">×</button>'
+    + '</header>'
+    + '<p class="slip-prompt">' + _mkEsc(L(m, 'prompt')) + '</p>'
+    + '<div class="slip-sect"><h4>' + _mkT('押哪一个', 'Pick one') + '</h4>'
+    +   '<div class="slip-opts">' + optHtml + '</div></div>'
+    + '<div class="slip-sect"><h4>' + _mkT('下多少', 'How much') + '</h4>'
+    +   '<div class="slip-tiers">' + tierHtml + '</div></div>'
+    + '<div class="slip-calc">'
+    +   '<span class="slip-purse">' + _mkT('家底', 'Purse') + ' <b>' + mktMoney(money) + '</b></span>'
+    +   '<span class="slip-payout" aria-live="polite">' + _mkT('先选一档注码', 'Pick a stake first') + '</span>'
+    + '</div>'
+    + '<p class="slip-warn' + (broke ? '' : ' hidden') + '">'
+    +   _mkT('家底不够,先去跑趟腿。', "Not enough in the purse — go run an errand first.") + '</p>'
+    + '<footer class="slip-foot">'
+    +   '<button class="slip-cancel" type="button">' + _mkT('算了', 'Leave it') + '</button>'
+    +   '<button class="slip-ok" type="button" disabled>' + _mkT('落注', 'Lay it down') + '</button>'
+    + '</footer>'
+    + '</div>';
+
+  var okBtn   = ov.querySelector('.slip-ok');
+  var payoutEl= ov.querySelector('.slip-payout');
+  var closed  = false;
+
+  var teardownFocus = _modalFocus(ov, function(){
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
+  });
+  function close(){
+    if (closed) return; closed = true;
+    document.removeEventListener('keydown', onKey, true);
+    teardownFocus();
+  }
+  function cancel(){ close(); if (typeof onCancel === 'function') onCancel(); }
+  function onKey(e){ if (e.key === 'Escape'){ e.stopPropagation(); cancel(); } }
+
+  function refresh(){
+    var ready = (choice !== null && stake !== null && stake > 0 && stake <= money);
+    okBtn.disabled = !ready;
+    if (stake === null){
+      payoutEl.className = 'slip-payout';
+      payoutEl.textContent = _mkT('先选一档注码', 'Pick a stake first');
+    } else {
+      var pay = Math.round(stake * (Number(odds) || 0));
+      payoutEl.className = 'slip-payout live';
+      payoutEl.innerHTML = mktMoney(stake) + ' <i>' + _mkEsc(mktOddsText(odds)) + '</i> = <b>' + mktMoney(pay) + '</b>'
+        + '<em>' + _mkT('净赚 ', 'net ') + '+' + mktMoney(pay - stake) + '</em>';
+    }
+  }
+
+  ov.querySelectorAll('.slip-opt').forEach(function(b){
+    b.addEventListener('click', function(){
+      ov.querySelectorAll('.slip-opt').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); choice = +b.dataset.i; _mkSfx('tick'); refresh();
+    });
+  });
+  ov.querySelectorAll('.slip-tier').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (b.disabled) return;
+      ov.querySelectorAll('.slip-tier').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); stake = +b.dataset.v; _mkSfx('chalk'); refresh();
+    });
+  });
+  ov.querySelector('.slip-x').addEventListener('click', cancel);
+  ov.querySelector('.slip-cancel').addEventListener('click', cancel);
+  ov.addEventListener('mousedown', function(e){ if (e.target === ov) cancel(); });
+  okBtn.addEventListener('click', function(){
+    if (okBtn.disabled) return;
+    var c = choice, s = stake;
+    _mkSfx('coin'); close();
+    if (typeof onConfirm === 'function') onConfirm(c, s);
+  });
+  document.addEventListener('keydown', onKey, true);
+
+  /* 预选最小可用档位:少点一次,且落注面板一进来就显示回本数 */
+  var first = ov.querySelector('.slip-tier:not([disabled])');
+  if (first){ first.classList.add('on'); stake = +first.dataset.v; }
+  refresh();
+  return ov;
+}
+
+/* ---------- 命运签(长线仓 / 塔罗牌面) ----------
+   fateSlipCard(thread, st, onWager) → element
+   thread  THREADS 里带 wagerZh/En + wagerOptions + omen* + stakeWindow 的那一条
+   st      {odds:number, bet:{choice,stake,odds}|null, settled:{won,payout}|null,
+            open:bool(默认 true,可建仓), closed:bool(窗口已过)}
+   onWager(thread) 建仓回调(按钮 .fate-bet)
+   建仓可押状态下挂载时自动播 fx-leaves + sfx('fate')。 */
+function fateSlipCard(thread, st, onWager){
+  st = st || {};
+  var odds = st.odds != null ? st.odds : 8;
+  var settled = st.settled || null, bet = st.bet || null;
+  var canWager = (st.open !== false) && !bet && !settled && !st.closed;
+
+  var el = document.createElement('article');
+  el.className = 'fate-slip'
+    + (settled ? ' settled ' + (settled.won ? 'won' : 'lost') : '')
+    + (bet && !settled ? ' hasbet' : '')
+    + (st.closed && !settled ? ' closed' : '');
+  el.setAttribute('data-thread', thread.id || '');
+  el.setAttribute('data-mid', thread.id || '');   /* runSettle 用同一把钥匙找卡 */
+  el.setAttribute('role', 'group');
+  el.setAttribute('aria-label', _mkT('命运签', 'Fate slip') + ' · ' + (_mkZH() ? thread.nameZh : thread.nameEn));
+  el._mkt = thread;
+
+  var win = thread.stakeWindow || {};
+  function caseLabel(id){
+    var c = (id && typeof caseById === 'function') ? caseById(id) : null;
+    return c ? (_mkZH() ? c.titleZh : c.titleEn) : (id || '');
+  }
+  var winLine = (win.openCase || win.closeCase)
+    ? _mkT('建仓 ', 'Opens ') + caseLabel(win.openCase) + ' → ' + _mkT('平仓 ', 'settles ') + caseLabel(win.closeCase)
+    : '';
+
+  var omen = settled
+    ? L(thread, settled.won ? 'omenHit' : 'omenMiss')
+    : L(thread, 'omen');
+
+  var optHtml = (thread.wagerOptions || []).map(function(o, i){
+    var c = 'fate-opt';
+    if (bet && bet.choice === i) c += ' chosen';
+    if (settled){
+      if (i === thread.wagerAnswer) c += ' answer';
+      else if (bet && bet.choice === i) c += ' miss';
+    }
+    return '<li class="' + c + '"><span class="fate-num">' + (i + 1) + '</span>'
+      + '<span class="fate-olab">' + _mkEsc(mktOptionLabel(o)) + '</span></li>';
+  }).join('');
+
+  var footHtml;
+  if (settled){
+    var pay = settled.payout != null ? settled.payout : (bet ? Math.round(bet.stake * bet.odds) : 0);
+    var net = settled.won ? pay - (bet ? bet.stake : 0) : -(bet ? bet.stake : 0);
+    footHtml = '<span class="fate-verdict ' + (settled.won ? 'won' : 'lost') + '">'
+      + (settled.won ? _mkT('应验', 'It held') : _mkT('落空', 'It missed')) + '</span>'
+      + (bet ? '<span class="mkt-net ' + (net >= 0 ? 'up' : 'down') + '">' + (net >= 0 ? '+' : '') + mktMoney(net) + '</span>' : '');
+  } else if (bet){
+    footHtml = '<span class="fate-held">' + _mkT('已建仓 ', 'Position open ')
+      + mktMoney(bet.stake) + ' @ ' + mktOddsText(bet.odds) + '</span>';
+  } else if (canWager){
+    footHtml = '<button class="fate-bet" type="button" data-thread="' + _mkEsc(thread.id || '') + '">'
+      + _mkT('押这一签', 'Take the slip') + '</button>';
+  } else {
+    footHtml = '<span class="fate-held muted">' + _mkT('这一签已经过了', 'This slip has passed') + '</span>';
+  }
+
+  el.innerHTML =
+    '<div class="fate-frame" aria-hidden="true"></div>'
+    + '<svg class="fate-orn tl" viewBox="-20 -22 40 44" aria-hidden="true"><use href="#orn-horseshoe"/></svg>'
+    + '<svg class="fate-orn tr" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#orn-wheel"/></svg>'
+    + '<svg class="fate-orn bl" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#orn-wheel"/></svg>'
+    + '<svg class="fate-orn br" viewBox="-20 -22 40 44" aria-hidden="true"><use href="#orn-horseshoe"/></svg>'
+    + '<div class="fate-body">'
+    +   '<div class="fate-tag">' + _mkT('命运签', 'THE FATE SLIP') + '</div>'
+    +   '<h3 class="fate-name">' + _mkEsc(_mkZH() ? thread.nameZh : thread.nameEn) + '</h3>'
+    +   '<div class="fate-rule" aria-hidden="true"></div>'
+    +   '<p class="fate-wager">' + _mkEsc(L(thread, 'wager')) + '</p>'
+    +   '<ol class="fate-opts">' + optHtml + '</ol>'
+    +   (omen ? '<p class="fate-omen' + (settled ? ' resolved' : '') + '">' + _mkEsc(omen) + '</p>' : '')
+    +   '<div class="fate-foot">'
+    +     '<span class="fate-odds">' + _mkEsc(mktOddsText(odds)) + '</span>'
+    +     (winLine ? '<span class="fate-window">' + _mkEsc(winLine) + '</span>' : '')
+    +   '</div>'
+    +   '<div class="fate-act">' + footHtml + '</div>'
+    + '</div>';
+
+  var b = el.querySelector('.fate-bet');
+  if (b && typeof onWager === 'function') b.addEventListener('click', function(){ onWager(thread); });
+
+  if (canWager){
+    fxOnMountSafe(el, function(){
+      _mkSfx('fate');
+      if (typeof fxLeaves === 'function') fxLeaves(el, 3);
+    });
+  }
+  return el;
+}
+
+/* ---------- 通用提示条 ---------- */
+function mktToast(host, text, ms){
+  host = host || document.body;
+  var t = _mkEl('div', 'mkt-toast', _mkEsc(text));
+  host.appendChild(t);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, ms || 3200);
+  return t;
+}
+
+/* 家人评语 toast:纸条质感 + 可手动关掉,默认 5s。
+   timers(可选):自动关闭的 setTimeout 句柄会顺带 push 进这个数组 —— runSettle 传自己的
+   timers 表进来,这样中途 cancel() 能把它跟翻牌节拍的其它计时器一起收掉。不传就是原来的
+   独立行为,不影响其它调用方。 */
+function mktRemarkToast(host, text, ms, timers){
+  host = host || document.body;
+  var col = host.querySelector(':scope > .mkt-remarks');
+  if (!col){ col = _mkEl('div', 'mkt-remarks'); host.appendChild(col); }
+  var t = _mkEl('div', 'mkt-remark');
+  t.innerHTML = '<p>' + _mkEsc(text) + '</p>'
+    + '<button class="mkt-remark-x" type="button" aria-label="' + _mkT('知道了', 'Dismiss') + '">×</button>';
+  function kill(){ if (t.parentNode) t.parentNode.removeChild(t); }
+  t.querySelector('.mkt-remark-x').addEventListener('click', kill);
+  col.appendChild(t);
+  var h = setTimeout(kill, ms || 5000);
+  if (timers) timers.push(h);
+  return t;
+}
+
+/* ---------- 结算序列 ----------
+   runSettle(caseData, seatState, betsWithResults, hooks) → {cancel()}
+   纯呈现编排:结果由调用方算好(settleBet/applyResult 都在调用方那边跑),
+   这里只负责 封盘锣 → 逐张翻牌(金钉/剪线) → 家人评语 → 账页落账 → done。
+
+   betsWithResults: [{ m|market|thread, bet:{marketId,choice,stake,odds}, res:{won,payout} }, ...]
+   hooks: {
+     host      : 挂封盘章/评语条的容器(默认 document.body)
+     cardFor   : fn(marketId) → 盘口卡元素(默认在 host 里找 [data-mid="…"])
+     remarkFor : fn(m, won) → string|null   —— 返回文本才弹家人评语
+     onLedger  : fn(record)                —— 每笔翻完立刻回调,record 见下
+     onEach    : fn(entry, i)              —— 可选,翻牌那一刻的钩子
+     pageEl    : 账页元素(可选,收尾时播 fx-page)
+     done      : fn()                      —— 全部结束
+   }
+   record: {caseId, marketId, kind, choice, stake, odds, won, payout, m, bet, res} */
+function runSettle(caseData, seatState, betsWithResults, hooks){
+  /* seatState 目前编排逻辑不读它(结算面全由 betsWithResults/res 决定)——占位保留给以后
+     想在结算文案/评语里插一句"当前信誉/家底"之类的钩子,先把签名订下来,免得以后改签名。 */
+  hooks = hooks || {};
+  var host = hooks.host || document.body;
+  var list = (betsWithResults || []).slice();
+  var timers = [], cancelled = false, idx = 0, lastRemarkAt = 0;
+
+  function later(fn, ms){
+    var h = setTimeout(function(){ if (!cancelled) fn(); }, ms);
+    timers.push(h); return h;
+  }
+  function cardFor(id){
+    if (typeof hooks.cardFor === 'function') return hooks.cardFor(id);
+    if (!id) return null;
+    return host.querySelector('[data-mid="' + id + '"]') || document.querySelector('[data-mid="' + id + '"]');
+  }
+
+  /* 1) 封盘锣 + 封盘章砸下 */
+  _mkSfx('gong');
+  var gong = _mkEl('div', 'mkt-gong');
+  gong.innerHTML = '<span class="mkt-gong-seal">' + _mkT('封盘', 'BOARD CLOSED') + '</span>';
+  host.appendChild(gong);
+  _mkFx(gong, 'fx-gong');
+  later(function(){
+    if (gong.parentNode) gong.parentNode.removeChild(gong);
+    step();
+  }, 1050);
+
+  /* 2) 逐张翻牌,700ms 节拍 */
+  function step(){
+    if (idx >= list.length){ finish(); return; }
+    var it = list[idx++] || {};
+    var m = it.m || it.market || it.thread || {};
+    var bet = it.bet || null;
+    var res = it.res || { won:false, payout:0 };
+    var card = cardFor(m.id || (bet && bet.marketId));
+
+    if (card){ _mkFx(card, 'fx-flip'); }
+    _mkSfx('flip');
+    if (typeof hooks.onEach === 'function') hooks.onEach(it, idx - 1);
+
+    /* 350ms ≈ fx-flip 的 50% 关键帧:卡片正立在侧面(宽度趋零)时换面,看不出接缝 */
+    later(function(){
+      if (card){
+        if (card.classList.contains('fate-slip')) _fateApplySettled(card, m, bet, res);
+        else mktApplySettled(card, m, bet, res);
+        var mark = card.querySelector(res.won ? '.mkt-pin' : '.mkt-snip');
+        if (mark) _mkFx(mark, res.won ? 'fx-goldpin' : 'fx-snip');
+        if (res.won){ var net = card.querySelector('.mkt-net'); if (net) _mkFx(net, 'fx-coin'); }
+      }
+      _mkSfx(res.won ? 'coin' : 'snip');
+    }, 350);
+
+    /* 落账 + 家人评语 */
+    later(function(){
+      if (typeof hooks.onLedger === 'function'){
+        hooks.onLedger({
+          caseId: (caseData && caseData.id) || null,
+          marketId: m.id || (bet && bet.marketId) || null,
+          kind: m.kind || null,
+          choice: bet ? bet.choice : null,
+          stake: bet ? bet.stake : 0,
+          odds: bet ? bet.odds : 0,
+          won: !!res.won,
+          payout: res.payout || 0,
+          m: m, bet: bet, res: res
+        });
+      }
+      var remark = (typeof hooks.remarkFor === 'function') ? hooks.remarkFor(m, !!res.won) : null;
+      /* 评语条自己的自动关闭计时器也报到 timers 里 —— 中途 cancel() 要能一并收掉,
+         不然切屏之后它还会在后台空转再摸一次(已摘除的)DOM */
+      if (remark){ mktRemarkToast(host, remark, 5000, timers); lastRemarkAt = Date.now(); }
+    }, 620);
+
+    later(step, 700);
+  }
+
+  function finish(){
+    /* 最后一条评语刚弹出来就切屏会读不完 —— 留一口气(最多 2.6s) */
+    var wait = 420;
+    if (lastRemarkAt) wait = Math.max(wait, Math.min(2600, 2600 - (Date.now() - lastRemarkAt)));
+    later(function(){
+      if (hooks.pageEl) _mkFx(hooks.pageEl, 'fx-page');
+      if (typeof hooks.done === 'function') hooks.done();
+    }, wait);
+  }
+
+  return {
+    cancel: function(){
+      cancelled = true;
+      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      timers.length = 0;
+      /* 收掉所有挂起的 fx(翻牌翻到一半时切屏,不该让回调再摸已卸载的卡) */
+      if (typeof fxCancelAll === 'function') fxCancelAll();
+      if (gong && gong.parentNode) gong.parentNode.removeChild(gong);
+    }
+  };
+}
+
+/* 命运签的"翻正/翻逆"面(与 mktApplySettled 对称,但用 omenHit/omenMiss 的口吻) */
+function _fateApplySettled(card, thread, bet, res){
+  if (!card) return card;
+  thread = thread || card._mkt; if (!thread) return card;
+  var fresh = fateSlipCard(thread, { odds: bet ? bet.odds : 0, bet: bet, settled: res, open:false }, null);
+  card.className = fresh.className;
+  card.innerHTML = fresh.innerHTML;
+  return card;
+}
 
 /* == src/ui/ledger.js == */
-/* v4: ledger page — implemented in Task 9 */
+/* ===================== v4 Task 9a · 账页(The Family Book) =====================
+   ledgerPage(seatState, opts) → 全屏元素(牛皮账本纸皮肤)
+     seatState  账房席状态 {wealth, trust, debt, ledger:[…], loans}
+                ledger 每行 = {t, caseId, marketId, kind, choice, stake, odds, won, payout}
+     opts       {onClose:fn, title:string?, subtitle:string?}
+   —— 纯构造器:不读全局 state,不写存档;关闭由 opts.onClose 决定去哪。
+   ============================================================================== */
+
+function _lgZH(){ return (typeof lang === 'undefined') || lang === 'zh'; }
+function _lgT(zh, en){ return _lgZH() ? zh : en; }
+
+/* 行内的案/盘口回查(数据缺席时优雅退回 id 本身,预览页也能跑) */
+function _lgCaseTitle(caseId){
+  var c = (caseId && typeof caseById === 'function') ? caseById(caseId) : null;
+  return c ? (_lgZH() ? c.titleZh : c.titleEn) : (caseId || '—');
+}
+function _lgMarket(caseId, marketId){
+  if (typeof CASES === 'undefined' || !marketId) return null;
+  for (var i = 0; i < CASES.length; i++){
+    var ms = CASES[i].markets || [];
+    for (var j = 0; j < ms.length; j++) if (ms[j].id === marketId) return ms[j];
+  }
+  return null;
+}
+function _lgThread(id){
+  if (typeof THREADS === 'undefined' || !id) return null;
+  for (var i = 0; i < THREADS.length; i++) if (THREADS[i].id === id) return THREADS[i];
+  return null;
+}
+/* 一笔账的"押了什么"—— 盘口题面缩写 + 所押选项 */
+function _lgRowLabels(r){
+  var m = _lgMarket(r.caseId, r.marketId);
+  var th = m ? null : _lgThread(r.marketId);
+  var subject, choice;
+  if (m){
+    subject = _mkShort(L(m, 'prompt'), _lgZH() ? 22 : 46);
+    choice  = mktOptionLabel((m.options || [])[r.choice]);
+  } else if (th){
+    subject = _mkShort(L(th, 'wager'), _lgZH() ? 22 : 46);
+    choice  = mktOptionLabel((th.wagerOptions || [])[r.choice]);
+  } else {
+    subject = r.marketId || '—';
+    choice  = r.choice != null ? String(r.choice) : '—';
+  }
+  return { subject: subject, choice: choice || '—', kind: r.kind || (m && m.kind) || '' };
+}
+
+function ledgerPage(seatState, opts){
+  opts = opts || {};
+  var seat = seatState || {};
+  var rows = (seat.ledger || []).slice();
+
+  var staked = 0, back = 0, wins = 0;
+  rows.forEach(function(r){
+    staked += Number(r.stake) || 0;
+    back   += Number(r.payout) || 0;
+    if (r.won) wins++;
+  });
+  var net = back - staked;
+
+  var el = _mkEl('div', 'ledger-page seat-clerk');
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', _lgT('总账', 'The family book'));
+
+  var head =
+    '<header class="lg-head">'
+    + '<div class="lg-title">'
+    +   '<h2>' + _mkEsc(opts.title || _lgT('总账', 'The Family Book')) + '</h2>'
+    +   '<p class="lg-sub">' + _mkEsc(opts.subtitle || _lgT('谢尔比公司 · 账房记', 'Shelby Company Ltd · kept by the clerk')) + '</p>'
+    + '</div>'
+    + '<button class="lg-x" type="button" aria-label="' + _lgT('合上', 'Close') + '">' + _lgT('合上账本', 'Close the book') + ' ×</button>'
+    + '</header>'
+    + '<div class="lg-stats">'
+    +   '<span class="lg-stat"><i>' + _lgT('家底', 'Purse') + '</i><b>' + mktMoney(seat.wealth || 0) + '</b></span>'
+    +   '<span class="lg-stat"><i>' + _lgT('信誉', 'Standing') + '</i><b>' + (seat.trust || 0) + '</b></span>'
+    +   '<span class="lg-stat"><i>' + _lgT('笔数', 'Entries') + '</i><b>' + rows.length + '</b></span>'
+    +   '<span class="lg-stat"><i>' + _lgT('押中', 'Called') + '</i><b>' + wins + '/' + rows.length + '</b></span>'
+    + '</div>';
+
+  var body;
+  if (!rows.length){
+    body = '<div class="lg-empty"><p>' + _lgT('这一页还是空的。', 'This page is still empty.') + '</p>'
+      + '<p class="lg-empty-sub">' + _lgT('先去开一夜盘。', 'Go and open a night of book.') + '</p></div>';
+  } else {
+    var trs = rows.map(function(r, i){
+      var lab = _lgRowLabels(r);
+      var stake = Number(r.stake) || 0, payout = Number(r.payout) || 0;
+      var pnl = payout - stake;
+      return '<tr class="' + (r.won ? 'won' : 'lost') + '">'
+        + '<td class="lg-no">' + (i + 1) + '</td>'
+        + '<td class="lg-case">' + _mkEsc(_lgCaseTitle(r.caseId)) + '</td>'
+        + '<td class="lg-mkt"><span class="mkt-kind sm" data-k="' + _mkEsc(lab.kind) + '">' + _mkEsc(mktKindLabel(lab.kind)) + '</span>'
+        +   '<span class="lg-subj" title="' + _mkEsc(lab.subject) + '">' + _mkEsc(lab.subject) + '</span></td>'
+        + '<td class="lg-choice">' + _mkEsc(lab.choice) + '</td>'
+        + '<td class="lg-num">' + mktMoney(stake) + '</td>'
+        + '<td class="lg-num">' + _mkEsc(mktOddsText(r.odds)) + '</td>'
+        + '<td class="lg-num lg-pnl ' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl > 0 ? '+' : '') + mktMoney(pnl) + '</td>'
+        + '</tr>';
+    }).join('');
+
+    body = '<div class="lg-scroll"><table class="lg-table">'
+      + '<thead><tr>'
+      +   '<th class="lg-no">#</th>'
+      +   '<th>' + _lgT('案', 'Case') + '</th>'
+      +   '<th>' + _lgT('盘口', 'Market') + '</th>'
+      +   '<th>' + _lgT('押', 'Called') + '</th>'
+      +   '<th class="lg-num">' + _lgT('注码', 'Stake') + '</th>'
+      +   '<th class="lg-num">' + _lgT('赔率', 'Odds') + '</th>'
+      +   '<th class="lg-num">' + _lgT('盈亏', 'P/L') + '</th>'
+      + '</tr></thead>'
+      + '<tbody>' + trs + '</tbody>'
+      /* 合计行不复用 注码/赔率 两列 —— 把总额塞进"赔率"栏是错读的 */
+      + '<tfoot><tr class="lg-total">'
+      +   '<td colspan="6">' + _lgT('盈亏合计', 'Net for the book')
+      +     '<i>' + _lgT('共押 ', 'staked ') + mktMoney(staked)
+      +     _lgT(' · 回 ', ' · returned ') + mktMoney(back) + '</i></td>'
+      +   '<td class="lg-num lg-pnl ' + (net >= 0 ? 'up' : 'down') + '">' + (net > 0 ? '+' : '') + mktMoney(net) + '</td>'
+      + '</tr></tfoot>'
+      + '</table></div>'
+      /* 竖屏下表格在自己的容器里横向滚动 —— 给一句可发现性提示(≥721px 时 CSS 隐藏) */
+      + '<p class="lg-swipe">' + _lgT('← 左右滑动看完整一行', '← swipe the table for the rest of each row') + '</p>';
+  }
+
+  var debt = Number(seat.debt) || 0;
+  var debtLine = debt > 0
+    ? '<p class="lg-debt">' + _lgT('欠 Polly', 'Owed to Polly') + ' <b>' + mktMoney(debt) + '</b>'
+      + '<i>' + _lgT('红字未销 —— 这一笔比什么都难看。', 'Red ink, unpaid — nothing on this page looks worse.') + '</i></p>'
+    : '';
+
+  var foot =
+    debtLine
+    + '<div class="lg-orn" aria-hidden="true">'
+    +   '<svg viewBox="-20 -22 40 44"><use href="#orn-horseshoe"/></svg>'
+    +   '<svg viewBox="-18 -18 36 36"><use href="#orn-wheel"/></svg>'
+    +   '<svg viewBox="-18 -22 36 44"><use href="#orn-bead"/></svg>'
+    +   '<svg viewBox="-14 -22 28 44"><use href="#orn-cat"/></svg>'
+    + '</div>';
+
+  el.innerHTML = '<div class="lg-sheet">' + head + body + foot + '</div>';
+
+  /* review fix:焦点管理走 market-ui.js 的共用助手(它排在本文件前,直接当全局函数用) */
+  var teardownFocus = _modalFocus(el, function(){
+    if (el.parentNode) el.parentNode.removeChild(el);
+  });
+  var x = el.querySelector('.lg-x');
+  if (x) x.addEventListener('click', function(){
+    teardownFocus();
+    if (typeof opts.onClose === 'function') opts.onClose();
+  });
+
+  fxOnMountSafe(el, function(){ _mkFx(el.querySelector('.lg-sheet'), 'fx-page'); });
+  return el;
+}
 
 /* == src/ui/screens.js == */
 /* === 推理玩法:案件流程 (Task C/D) ===
@@ -3409,6 +5003,295 @@ function renderTitle(r){
    else { go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); openScene(state.lastBeat); }
  };
  el.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){ setLang(b.dataset.l); });});
+}
+
+/* == src/ui/seat-screens.js == */
+/* ===================== v4 Task 9a · 席位级屏幕组件 =====================
+     seatHall(seatsState, onEnter)                     → 三把椅子的席位厅
+     trackSelect(onPick)                               → 开局一问:明盘 / 暗盘
+     endingLetter(letterDef, seatState, computed, onClose) → 账房席结局信屏
+   全部纯构造器,不读 route/state;文案双语走 L()/内置词条。
+   ====================================================================== */
+
+function _ssZH(){ return (typeof lang === 'undefined') || lang === 'zh'; }
+function _ssT(zh, en){ return _ssZH() ? zh : en; }
+
+/* ---------- 三席定义(文案层在 UI,数值/解锁由传入的 seatsState 决定) ---------- */
+var SEAT_DEFS = [
+  { id:'clerk', phase:'P1',
+    nameZh:'账房',    nameEn:'The Clerk',
+    subZh:'谢尔比家的账本',       subEn:'The Family Book',
+    lineZh:'Tommy 的每一场豪赌都从你手里过账。正史由他写,盘口由你押。',
+    lineEn:"Every one of Tommy's gambles passes through your hands. He writes the history; you take the book." },
+  { id:'inspector', phase:'P2',
+    nameZh:'督察',    nameEn:'The Inspector',
+    subZh:'拿警徽下注',           subEn:'Stake the Badge',
+    lineZh:'在正史的铁轨上,用警徽、仕途与灵魂对赌真相。',
+    lineEn:'On the rails of history, you wager the badge, the career and the soul against the truth.' },
+  { id:'seer', phase:'P3',
+    nameZh:'看牌人',  nameEn:'The Seer',
+    subZh:'雾中的账',             subEn:'The Fog Ledger',
+    lineZh:'1934 年的雾夜,你与"命运"隔桌对坐,押的是对已注定之事的解读权。',
+    lineEn:'A foggy night in 1934: you sit across from Fate itself, wagering on how the settled is read.' }
+];
+
+/* 铜版线稿的三把椅子(同一张椅子,座上摆各席的信物) */
+function _seatChairSvg(id){
+  var chair =
+      '<path d="M22 132V70M78 132V70M22 92h56"/>'
+    + '<path d="M18 70h64l-4 10H22z"/>'
+    + '<path d="M26 70V26h48v44"/>'
+    + '<path d="M34 34v30M50 32v32M66 34v30"/>'
+    + '<path d="M26 26q24-8 48 0"/>';
+  var prop = '';
+  if (id === 'clerk'){
+    prop = '<g class="ch-prop"><path d="M32 62h36l-3 8H35z"/><path d="M36 62V52h28v10"/>'
+         + '<path d="M40 56h20M40 59h14"/><path d="M70 46l6-12 3 2-6 12z"/></g>';
+  } else if (id === 'inspector'){
+    prop = '<g class="ch-prop"><path d="M34 62q16-12 32 0"/><path d="M34 62h32l3 6H31z"/>'
+         + '<circle cx="50" cy="44" r="7"/><path d="M50 37v14M43 44h14"/></g>';
+  } else {
+    prop = '<g class="ch-prop"><path d="M34 66l10-22 12 4-10 22z"/><path d="M46 66l10-22 12 4-10 22z"/>'
+         + '<path d="M58 52l4-8"/><circle cx="42" cy="54" r="2"/>'
+         + '<path d="M74 66q6-2 6-8 0-4-3-6l2-3q5 4 5 9 0 8-9 10z"/></g>';
+  }
+  return '<svg class="seat-chair-art" viewBox="0 0 100 140" role="img" aria-hidden="true">'
+    + '<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
+    + chair + prop + '</g></svg>';
+}
+
+/* 锁席的链条纹样 */
+function _seatChainSvg(){
+  return '<svg class="seat-chain" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true">'
+    + '<g fill="none" stroke="currentColor" stroke-width="4">'
+    + [0,1,2,3,4,5,6].map(function(i){
+        return '<ellipse cx="' + (18 + i * 34) + '" cy="20" rx="15" ry="9"/>';
+      }).join('')
+    + '</g></svg>';
+}
+
+/* ---------- 席位厅 ----------
+   seatHall(seatsState, onEnter) → element
+   seatsState = state.seats,形如 {clerk:{unlocked,done,wealth,…}, inspector:{…}, seer:{…}}
+   onEnter(seatId) —— 只有已解锁的席位会回调 */
+function seatHall(seatsState, onEnter){
+  var seats = seatsState || {};
+  var el = _mkEl('div', 'seat-hall');
+  el.setAttribute('role', 'group');
+  el.setAttribute('aria-label', _ssT('席位厅', 'The table'));
+
+  var chairs = SEAT_DEFS.map(function(d){
+    var s = seats[d.id] || {};
+    var unlocked = !!s.unlocked, done = !!s.done;
+    var status = unlocked
+      ? (done ? '<span class="seat-badge done">' + _ssT('已收官', 'Finished') + '</span>'
+              : '<span class="seat-badge open">' + _ssT('可入席', 'Open') + '</span>')
+      : '<span class="seat-badge lock">' + d.phase + ' ' + _ssT('上桌', 'to come') + '</span>';
+    var act = unlocked
+      ? '<button class="seat-enter" type="button" data-seat="' + _mkEsc(d.id) + '">'
+        + (done ? _ssT('回到这一席', 'Sit again') : _ssT('入席', 'Take the seat')) + ' &#9656;</button>'
+      : '<span class="seat-lockline">' + _ssT('这把椅子还空着', 'This chair is still empty') + '</span>';
+    var stat = (unlocked && d.id === 'clerk' && s.wealth != null)
+      ? '<div class="seat-stat"><i>' + _ssT('家底', 'Purse') + '</i><b>' + mktMoney(s.wealth) + '</b>'
+        + '<i>' + _ssT('信誉', 'Standing') + '</i><b>' + (s.trust || 0) + '</b>'
+        + (s.debt > 0 ? '<i class="red">' + _ssT('欠债', 'Debt') + '</i><b class="red">' + mktMoney(s.debt) + '</b>' : '')
+        + '</div>'
+      : '';
+    return '<article class="seat-chair ' + (unlocked ? 'on' : 'off') + '" data-seat="' + _mkEsc(d.id) + '">'
+      + (unlocked ? '' : _seatChainSvg())
+      + '<div class="seat-artwrap">' + _seatChairSvg(d.id) + '</div>'
+      + '<h3 class="seat-name">' + _mkEsc(_ssZH() ? d.nameZh : d.nameEn) + '</h3>'
+      + '<p class="seat-sub">' + _mkEsc(_ssZH() ? d.subZh : d.subEn) + '</p>'
+      + '<p class="seat-line">' + _mkEsc(_ssZH() ? d.lineZh : d.lineEn) + '</p>'
+      + stat + status
+      + '<div class="seat-act">' + act + '</div>'
+      + '</article>';
+  }).join('');
+
+  el.innerHTML =
+    '<header class="seat-hall-head">'
+    +  '<p class="seat-kicker">' + _ssT('一张桌 · 一部正史 · 三席轮坐', 'One table · one history · three seats') + '</p>'
+    +  '<h2>' + _ssT('挑一把椅子坐下', 'Pick a chair') + '</h2>'
+    + '</header>'
+    + '<div class="seat-row">' + chairs + '</div>'
+    + '<footer class="seat-foot" aria-hidden="true">'
+    +   '<svg viewBox="-20 -22 40 44"><use href="#orn-horseshoe"/></svg>'
+    +   '<svg viewBox="-18 -18 36 36"><use href="#orn-wheel"/></svg>'
+    +   '<svg viewBox="-18 -22 36 44"><use href="#orn-bead"/></svg>'
+    +   '<svg viewBox="-14 -22 28 44"><use href="#orn-cat"/></svg>'
+    + '</footer>';
+
+  el.querySelectorAll('.seat-enter').forEach(function(b){
+    b.addEventListener('click', function(){
+      _mkSfx('enter');
+      if (typeof onEnter === 'function') onEnter(b.dataset.seat);
+    });
+  });
+  return el;
+}
+
+/* ---------- 开局一问:明盘 / 暗盘 ----------
+   trackSelect(onPick) → element;onPick("fresh"|"veteran") */
+function trackSelect(onPick){
+  var el = _mkEl('div', 'track-select');
+  el.setAttribute('role', 'group');
+  el.setAttribute('aria-label', _ssT('选轨', 'Choose your track'));
+
+  var CARDS = [
+    { id:'fresh',
+      nameZh:'明盘', nameEn:'Open board',
+      capZh:'没看过', capEn:"Haven't seen it",
+      lineZh:'全部盘口照常开,成败盘是真悬念——答案永远能从在场情报推出来。',
+      lineEn:'Every market opens as written, and the outcome bets are real suspense — the answer is always in the evidence on the table.' },
+    { id:'veteran',
+      nameZh:'暗盘', nameEn:'Insiders’ board',
+      capZh:'看过', capEn:'Seen it all',
+      lineZh:'成败盘折成 ×1.0(你知道结果,庄家不傻),代价/方式/逆位盘 ×2 起,陷阱盘开放。',
+      lineEn:'Outcome bets fold to ×1.0 (you know how it ends, and so does the house); cost/method/reversed pay double, and the trap markets open.' }
+  ];
+
+  el.innerHTML =
+    '<header class="track-head">'
+    +  '<p class="track-kicker">' + _ssT('开局一问', 'One question first') + '</p>'
+    +  '<h2>' + _ssT('这二十年,你看过吗?', 'These twenty years — have you seen them?') + '</h2>'
+    + '</header>'
+    + '<div class="track-row">'
+    + CARDS.map(function(c){
+        return '<button class="track-card" type="button" data-track="' + c.id + '">'
+          + '<span class="track-cap">' + _mkEsc(_ssZH() ? c.capZh : c.capEn) + '</span>'
+          + '<span class="track-name">' + _mkEsc(_ssZH() ? c.nameZh : c.nameEn) + '</span>'
+          + '<span class="track-line">' + _mkEsc(_ssZH() ? c.lineZh : c.lineEn) + '</span>'
+          + '<span class="track-go">' + _ssT('就这个', 'This one') + ' &#9656;</span>'
+          + '</button>';
+      }).join('')
+    + '</div>'
+    + '<p class="track-note">' + _ssT('设置里随时可以改。', 'You can change this later in settings.') + '</p>';
+
+  el.querySelectorAll('.track-card').forEach(function(b){
+    b.addEventListener('click', function(){
+      _mkSfx('stamp');
+      if (typeof onPick === 'function') onPick(b.dataset.track);
+    });
+  });
+  return el;
+}
+
+/* ---------- 结局信 ----------
+   endingLetter(letterDef, seatState, computed, onClose) → element
+     letterDef  CLERK_LETTERS[ending] —— {titleZh/En, bodyZh/En}(正文含 {bestBet}/{worstBet})
+                可选 letterDef.opts:尾注盘卡的选项(不改写、原样渲染)
+     seatState  账房席状态(取 wealth/trust/debt/ledger 做落款统计)
+     computed   {bestBet:string, worstBet:string, ending?:string, signer?:cid}
+     onClose()  关闭 */
+var CLERK_SIGNER = { family:'polly', america:'tommy', garrison:'arthur', 'red-ink':'charlie', 'gypsy-eye':'polly' };
+var CLERK_SIGN_NAME = {
+  polly:   { zh:'帕姨',  en:'Polly' },
+  tommy:   { zh:'T.S.',  en:'T.S.' },
+  arthur:  { zh:'亚瑟',  en:'Arthur' },
+  charlie: { zh:'查理',  en:'Charlie' }
+};
+/* 永不结算的尾注盘 —— 全剧唯一一张不会翻面的卡 */
+var FOREVER_MARKET = {
+  id: 'm-forever-tommy', kind: 'outcome', big: true,
+  promptZh: '押 Tommy Shelby 的结局。',
+  promptEn: 'Bet on how Tommy Shelby ends.',
+  options: [
+    { labelZh:'他死在了那片雾里',            labelEn:'He died out in that fog' },
+    { labelZh:'他还活着,只是不再叫这个名字', labelEn:"He's alive — just not under that name" },
+    { labelZh:'谁也不知道,所以这一盘不开',   labelEn:'Nobody knows, so this one never opens' }
+  ],
+  noteZh: '本盘永不结算。庄家自己也不敢开。',
+  noteEn: 'This market never settles. The house daren’t open it either.'
+};
+
+function endingLetter(letterDef, seatState, computed, onClose){
+  letterDef = letterDef || {};
+  var seat = seatState || {};
+  var c = computed || {};
+  var dash = _ssT('（那一笔,你自己知道）', '(that entry — you know the one)');
+
+  var body = String(L(letterDef, 'body') || '')
+    .split('{bestBet}').join(c.bestBet || dash)
+    .split('{worstBet}').join(c.worstBet || dash);
+  var lines = body.split('\n').map(function(p){ return p.trim(); }).filter(Boolean);
+
+  var endingId = c.ending || letterDef.ending || letterDef.id || '';
+  var signer = c.signer || CLERK_SIGNER[endingId] || 'polly';
+  var sname = CLERK_SIGN_NAME[signer] || { zh: signer, en: signer };
+
+  /* 信末的落款(数据里就是最后一行短句,如 "帕姨" / "T.S.")升格成署名位,
+     免得正文和署名位把同一个名字印两遍。 */
+  var tail = lines.length > 1 ? lines[lines.length - 1] : '';
+  /* 句读一律排除,但保留 "T.S." 这类缩写里的点 */
+  if (tail && tail.length <= 12 && !/[。,,!!??;;:—]/.test(tail) && !/\.\s/.test(tail)){
+    lines.pop();
+    sname = { zh: tail, en: tail };
+  }
+  var paras = lines.map(function(p){ return '<p>' + _mkEsc(p) + '</p>'; }).join('');
+
+  var el = _mkEl('div', 'ending-letter seat-clerk');
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', L(letterDef, 'title') || _ssT('结局信', 'The letter'));
+
+  var opts = (letterDef.opts && letterDef.opts.length) ? letterDef.opts : FOREVER_MARKET.options;
+  var foreverOpts = opts.map(function(o, i){
+    return '<li class="mkt-opt"><span class="mkt-face chalkface" style="--fw:40px" aria-hidden="true">'
+      + '<span class="mkt-facechar">' + String.fromCharCode(65 + i) + '</span><i class="mkt-facering"></i></span>'
+      + '<span class="mkt-olab">' + _mkEsc(L(o, 'label') || mktOptionLabel(o)) + '</span></li>';
+  }).join('');
+
+  el.innerHTML =
+    '<div class="el-sheet">'
+    +  '<div class="el-wax" aria-hidden="true"><svg viewBox="-20 -22 40 44"><use href="#orn-horseshoe"/></svg></div>'
+    +  '<header class="el-head">'
+    +    '<p class="el-kicker">' + _ssT('给账房的信', 'A letter to the clerk') + '</p>'
+    +    '<h2>' + _mkEsc(L(letterDef, 'title')) + '</h2>'
+    +  '</header>'
+    +  '<div class="el-body">' + paras + '</div>'
+    +  '<div class="el-sign">'
+    +    '<span class="el-portrait">'
+    +      (typeof portraitSvg === 'function'
+          ? '<svg viewBox="0 0 86 84" role="img" aria-hidden="true">' + portraitSvg(signer) + '</svg>' : '')
+    +    '</span>'
+    +    '<span class="el-signname">' + _mkEsc(_ssZH() ? sname.zh : sname.en) + '</span>'
+    +  '</div>'
+    +  '<div class="el-stats">'
+    +    '<span><i>' + _ssT('家底', 'Purse') + '</i><b>' + mktMoney(seat.wealth || 0) + '</b></span>'
+    +    '<span><i>' + _ssT('信誉', 'Standing') + '</i><b>' + (seat.trust || 0) + '</b></span>'
+    +    '<span><i>' + _ssT('笔数', 'Entries') + '</i><b>' + ((seat.ledger || []).length) + '</b></span>'
+    +    (seat.debt > 0 ? '<span class="red"><i>' + _ssT('欠债', 'Debt') + '</i><b>' + mktMoney(seat.debt) + '</b></span>' : '')
+    +  '</div>'
+    +  '<article class="mkt-card seat-clerk big forever" data-mid="' + FOREVER_MARKET.id + '" data-kind="outcome">'
+    +    '<div class="mkt-slate">'
+    +      '<div class="mkt-rail" aria-hidden="true"><i></i><i></i></div>'
+    +      '<header class="mkt-head">'
+    +        '<span class="mkt-kind" data-k="outcome">' + _mkEsc(mktKindLabel('outcome')) + '</span>'
+    +        '<span class="mkt-tag big">' + _ssT('尾注', 'Last call') + '</span>'
+    +        '<span class="mkt-odds">×?</span>'
+    +      '</header>'
+    +      '<p class="mkt-prompt">' + _mkEsc(L(FOREVER_MARKET, 'prompt')) + '</p>'
+    +      '<ol class="mkt-opts">' + foreverOpts + '</ol>'
+    +      '<div class="mkt-state"><p class="mkt-note">' + _mkEsc(L(FOREVER_MARKET, 'note')) + '</p></div>'
+    +    '</div>'
+    +    '<span class="mkt-stampwrap" aria-hidden="true"><span class="mkt-stamp forever">'
+    +      _ssT('永不结算', 'NEVER SETTLES') + '</span></span>'
+    +  '</article>'
+    +  '<footer class="el-foot"><button class="el-close" type="button">'
+    +    _ssT('合上案卷', 'Close the dossier') + '</button></footer>'
+    + '</div>';
+
+  /* review fix:焦点管理走 market-ui.js 的共用助手(它排在本文件前,直接当全局函数用) */
+  var teardownFocus = _modalFocus(el, function(){
+    if (el.parentNode) el.parentNode.removeChild(el);
+  });
+  var x = el.querySelector('.el-close');
+  if (x) x.addEventListener('click', function(){
+    teardownFocus();
+    if (typeof onClose === 'function') onClose();
+  });
+  fxOnMountSafe(el, function(){ _mkFx(el.querySelector('.el-sheet'), 'fx-page'); });
+  return el;
 }
 
 /* == src/ui/boot.js == */
