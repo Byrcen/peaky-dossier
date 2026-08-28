@@ -449,3 +449,13 @@ omenMissZh:"这一次,茶渣也看错了。", omenMissEn:"This once, even the le
 1. **Spec 覆盖**：设计稿 §2 共享底盘→Task 3/4/5；§3.1 账房→Task 6/8/10/11；§2.1 市场→Task 5/8；§4.1/4.3(部分)→Task 12（管线化 dev 预览已由 dev.html+manifest 覆盖最小版，画布规范校验与变体肖像激活**移入 P2**——P1 无盘口用到配角肖像，YAGNI）；§5 工程→Task 1-4；§7 验收门→Task 7/8/13。督察/看牌人席、figS v2、构图去重为 P2/P3，不在本计划。
 2. **占位符扫描**：c4 method 盘与 c5 cost 盘答案标"执行时考据"——保留为显式考据步骤（Task 10 Step 1），非 TBD；其余无。
 3. **类型一致性**：`oddsFor/windowOpen/marketOpen/placeBet/settleBet/parlayOdds/marketsFor` 签名在 Task 5 定义、Task 7/9/10 引用一致；`state.seats.clerk` 字段在 Task 3 定义、Task 6/9/10/11 引用一致；`L()/go()/fx()` 在 Task 4/9 定义后各处一致。
+
+---
+
+## 追加任务（画风拍板后，2026-08-28）
+
+### Task 14: 场景重绘底盘（铜版插画级）
+用户从三方向打样中选定 A 铜版版画插画级（打样存档 scratchpad/scene-styles/）。本任务：新建 `src/art/engrave-kit.js` 共享库——3 款排线 pattern（细/中/交叉）、烟/雾 filter 各 1、8-10 个有姿态的人物剪影组件（立/持枪/奔/倒/坐/骑/裙装/回头，铜版排线塑体积、受光边缘线）；用它把三幕样张（s1-showdown/s2-garrison/s5-fog）重绘到量产终稿质量（修正打样已知缺陷：s1 姿态硬、排线 tone 不可感知）；场景数据规格升级：每幕 `hotspots:[{kind:"advance"|"intel"|"egg", x,y, prop}]`（1 主推进 + 0-2 情报点，多热点交互）。三幕终稿 + 组件库总览页过用户视觉门后才准 T15 铺量。产物体积纪律：每幕 5-8KB、37 幕总增量 ≤120KB（在 300KB 预算内重新核算，超则回报）。
+
+### Task 15: 批量重绘 34 幕
+消费 engrave-kit，按季分包并行重绘其余 34 幕（含 5 幕老 tableau 的重构图重绘——T12 的 Step 2 已裁定跳过）；每幕逐张截图自查 + 跨包一致性审查（构图语言/明暗纪律/锚点齐全）；分季合并、每季跑全套件 + 真机帧率抽查。
