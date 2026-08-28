@@ -1304,16 +1304,25 @@ function marketsFor(caseData, seat, track){
    (from the v2 save schema): {unlocked,done,wealth,trust,debt,caseIdx,ledger:[],ending}. */
 
 /* All tunable numbers live here — nowhere else in this file. Task 7's Monte-Carlo sim adjusts
-   these to pass the acceptance gate; the functions/interfaces below stay fixed. */
+   these to pass the acceptance gate; the functions/interfaces below stay fixed.
+   loanPrincipal/loanOwed/garrisonRefill raised from 10/12/8 (Task 6 defaults) to 18/21/16 in
+   Task 7's "Fix round": under the amended gate's shared fixed-cap stake policy, 盲押流 (blind)
+   goes bankrupt ~65-70% of games (low per-market accuracy), so its final mean was dominated by
+   how much it recovers to on each loan/garrison reset, not by compounding — the low Task-6
+   values kept it perpetually poor and opened a 35-50% EV gap against 全查流 (scout, which almost
+   never busts and compounds freely). Raising these three constants lifts blind's post-bankruptcy
+   floor without materially affecting scout (rarely triggers checkLoan) or balanced's bankruptcy
+   *rate* (only the wealth it's refilled to afterward, not gate 2's pass/fail). See
+   test/sim.mjs's "Fix round" and task-7-report.md for the full sweep. */
 var CLERK_TUNING = {
   startWealth: 20,
   entryFeeFloor: 3,
   entryFeeRate: 0.10,
   errandPay: 3,
   errandCapPerCase: 2,
-  loanPrincipal: 10,
-  loanOwed: 12,
-  garrisonRefill: 8,
+  loanPrincipal: 18,
+  loanOwed: 21,
+  garrisonRefill: 16,
   trustGate: [0, 1, 2, 3, 4, 5, 6],
   trustWinDelta: 1,
   trustAllinLossDelta: 1,
