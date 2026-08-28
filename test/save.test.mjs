@@ -34,11 +34,16 @@ function freshSeatsDefault(){
   return {
     // NOTE: clerk gained errands/loans/garrison (Task 6 fix-round Finding 2) — this fixture
     // is kept in lockstep with src/engine/save.js's freshState().seats.clerk shape.
+    // wealth is deliberately literal (20 = CLERK_TUNING.startWealth); the "one source of
+    // truth" wiring itself is asserted separately below, against CLERK_TUNING.
     clerk:     { unlocked:true,  done:false, wealth:20, trust:0, debt:0, caseIdx:0, ledger:[], ending:null, errands:{}, loans:0, garrison:false },
     inspector: { unlocked:false, done:false, credit:0,  soul:0,  blots:[],  ledger:[], ending:null },
     seer:      { unlocked:false, done:false, obols:12,  fogdebt:0, weave:[], ledger:[], ending:null }
   };
 }
+// The night runtime's fresh shape, in one place — every assertion below compares against this.
+const FRESH_NIGHT = { fees:{}, bets:{}, settled:{} };
+const FRESH_CASES = { examined:{}, night:FRESH_NIGHT };
 
 // --- module-level: sandbox loads clean, `state`/`freshState`/`save`/`load`/`migrate` exist ---
 {
@@ -71,10 +76,25 @@ function freshSeatsDefault(){
   ok(Array.isArray(f.seats.clerk.ledger) && f.seats.clerk.ledger.length === 0, 'freshState ledger arrays start empty');
   ok(f.eye.correct === 0 && f.eye.total === 0, 'freshState eye counters');
   ok(f.legacyNote === false, 'freshState legacyNote false');
-  // transitional v1-compat keys (removed in Task 9)
-  ok(f.cases && typeof f.cases.solved === 'object', 'freshState transitional cases.solved present');
-  ok(f.instinct && f.instinct.correct === 0 && f.instinct.total === 0, 'freshState transitional instinct present');
-  ok(f.lastBeat === null && f.lastThread === null && f.season === null, 'freshState transitional lastBeat/lastThread/season null');
+  // the night runtime is a FIRST-CLASS schema subtree, not a passthrough accident
+  ok(JSON.stringify(f.cases) === JSON.stringify(FRESH_CASES), 'freshState cases === {examined, night:{fees,bets,settled}}');
+  ok(f.lastBeat === null && f.lastThread === null && f.season === null, 'freshState lastBeat/lastThread/season null');
+  // keys of the retired deduction flow are GONE from the schema, not merely unused
+  ok(f.instinct === undefined, 'freshState no longer carries the retired instinct counter');
+  ['solved', 'current', 'step', 'connected'].forEach(k =>
+    ok(f.cases[k] === undefined, `freshState no longer carries the retired cases.${k}`));
+
+  // one source of truth for the starting purse: CLERK_TUNING, not a literal in save.js
+  ok(f.seats.clerk.wealth === G.CLERK_TUNING.startWealth,
+     'freshState().seats.clerk.wealth reads CLERK_TUNING.startWealth (single source)');
+  {
+    // …and it is genuinely wired, not coincidentally equal: retune, re-derive.
+    const before = G.CLERK_TUNING.startWealth;
+    G.CLERK_TUNING.startWealth = 77;
+    ok(G.freshState().seats.clerk.wealth === 77, 'retuning CLERK_TUNING.startWealth moves the starting purse');
+    G.CLERK_TUNING.startWealth = before;
+    ok(G.freshState().seats.clerk.wealth === before, 'starting purse restored with the tuning value');
+  }
 
   // freshState() returns independent objects each call (no shared references)
   const f2 = G.freshState();
@@ -101,12 +121,11 @@ function freshSeatsDefault(){
   const m = G.migrate(v1);
   ok(m.v === 2 && m.lang === 'en' && m.muted === true && m.visited.prologue === 1, 'v1 keeps lang/muted/visited');
   ok(m.legacyNote === true, 'v1 migration flags first-boot note');
-  // transitional keys EXIST (whitelist-driven freshState always includes them) but equal fresh
+  // cases EXISTS (whitelist-driven freshState always includes it) but equals fresh
   // defaults — the v1 save's old case/instinct progress is NOT carried over.
-  ok(m.cases !== undefined && JSON.stringify(m.cases) === JSON.stringify({ solved: {}, current: null, step: 0, examined: {}, connected: {} }),
+  ok(JSON.stringify(m.cases) === JSON.stringify(FRESH_CASES),
      'v1 old case progress dropped; m.cases exists but equals fresh defaults');
-  ok(m.instinct !== undefined && m.instinct.correct === 0 && m.instinct.total === 0,
-     'v1 old instinct progress dropped; m.instinct exists but equals fresh defaults');
+  ok(m.instinct === undefined, 'v1 instinct is dropped outright (key no longer in the schema)');
   ok(JSON.stringify(m.seats) === JSON.stringify(freshSeatsDefault()), 'v1 migration seats reset to v2 defaults');
 }
 
@@ -177,8 +196,26 @@ function freshSeatsDefault(){
   ok(m && m.muted === false, 'corrupt muted (wrong type) falls back to default');
   ok(m && Object.keys(m.visited).length === 0, 'corrupt visited (array, not object) falls back to default empty map');
   ok(m && m.eye.correct === 0 && m.eye.total === 0, 'corrupt eye (wrong type) falls back to defaults');
-  ok(m && JSON.stringify(m.cases) === JSON.stringify({ solved: {}, current: null, step: 0, examined: {}, connected: {} }), 'corrupt cases (wrong type) falls back to defaults');
-  ok(m && m.instinct.correct === 0 && m.instinct.total === 0, 'corrupt instinct (null) falls back to defaults');
+  ok(m && JSON.stringify(m.cases) === JSON.stringify(FRESH_CASES), 'corrupt cases (wrong type) falls back to defaults');
+}
+
+// --- corrupt night subtree: every wrong-typed shape resets to an empty map rather
+// than throwing or leaving a non-object where the UI will do `rt.bets[id]=…`. ---
+{
+  const G = loadSandbox();
+  [
+    ['night is a string', { v: 2, cases: { night: 'nope' } }],
+    ['night is an array', { v: 2, cases: { night: [1, 2] } }],
+    ['night is null', { v: 2, cases: { night: null } }],
+    ['night.bets is a number', { v: 2, cases: { night: { fees: {}, bets: 7, settled: {} } } }],
+    ['night.settled is an array', { v: 2, cases: { night: { fees: {}, bets: {}, settled: ['x'] } } }],
+  ].forEach(([label, raw]) => {
+    let threw = false, m;
+    try { m = G.migrate(raw); } catch (e) { threw = true; }
+    ok(!threw, `migrate() does not throw when ${label}`);
+    ok(m && JSON.stringify(m.cases.night) === JSON.stringify(FRESH_NIGHT),
+       `corrupt night (${label}) resets to {fees,bets,settled} empty maps`);
+  });
 }
 
 // --- v2 input keeps legacyNote false (only the v1 legacy path ever sets it true) ---
@@ -220,44 +257,96 @@ function freshSeatsDefault(){
   ok(returned === G.state, "load()'s return value is the same (mutated) state object");
 }
 
-// --- FINDING 2 fix: ad-hoc cases.onboarded/justSolved runtime flags survive a
-// migrate() round-trip (they're written directly onto state.cases by
-// src/ui/screens.js at runtime, outside the fixed 5-key v1-compat schema) ---
+// === THE NIGHT RUNTIME (final-review Important #1) ==========================
+// state.cases.night holds REAL DEDUCTED MONEY: every entry in night.bets had its
+// stake taken out of seat.wealth at placeBet() time and has not settled yet, and
+// night.fees is the "entry fee already charged for this case" mark. Losing either
+// across a reload burns the player's stake / double-charges the table.
+//
+// Until this wave it survived migrate() only via _whitelistCopy's passthroughExtra
+// escape hatch — an accident of a mechanism written for the retired flow's ad-hoc
+// flags, and one stale comment away from deletion. It is now a declared, fixed-shape
+// schema subtree, and these are the assertions that keep it one.
 {
   const G = loadSandbox();
   const raw = {
     v: 2,
     cases: {
-      solved: { 'c1-mole': { rating: 3 } },
-      current: 'c2-bullet',
-      step: 1,
-      examined: { 's1-intro': 1 },
-      connected: {},
-      onboarded: 1,
-      justSolved: 'c1-mole'
+      examined: { 'prologue': 1, 's1-guns': 1 },
+      night: {
+        fees: { 'c1-mole': 3 },
+        bets: {
+          'm-c1-shield': { marketId: 'm-c1-shield', choice: 1, stake: 5, odds: 3, allin: false },
+          // an all-in bet: `allin` is set by the caller at placement time and is the
+          // only record that the stake equalled the whole purse — applyResult() reads
+          // it to dock trust on a loss. Dropping it silently changes the ending.
+          'm-c1-guns':   { marketId: 'm-c1-guns', choice: 0, stake: 12, odds: 2.5, allin: true },
+          'bullet':      { marketId: 'bullet', choice: 1, stake: 4, odds: 8, allin: false }
+        },
+        settled: { 'm-c1-eyes': { won: true, payout: 15 } }
+      }
     }
   };
   const m = G.migrate(raw);
-  ok(m.cases.onboarded === 1, 'cases.onboarded (ad-hoc runtime flag) survives migrate() round-trip');
-  ok(m.cases.justSolved === 'c1-mole', 'cases.justSolved (ad-hoc runtime flag) survives migrate() round-trip');
-  // the 5 known/fixed cases fields are still validated + backfilled as before
-  ok(m.cases.solved['c1-mole'].rating === 3, 'known cases.solved subtree still passed through (free-form map)');
-  ok(m.cases.current === 'c2-bullet' && m.cases.step === 1, 'known cases.current/step still copied through');
-  ok(m.cases.examined['s1-intro'] === 1, 'known cases.examined subtree still passed through (free-form map)');
-  ok(typeof m.cases.connected === 'object', 'known cases.connected still backfilled as an object');
 
-  // a v2 save whose cases subtree is missing entirely still backfills the 5
-  // known defaults (passthroughExtra must not skip backfill when raw is absent)
-  const m2 = G.migrate({ v: 2 });
-  ok(JSON.stringify(m2.cases) === JSON.stringify({ solved: {}, current: null, step: 0, examined: {}, connected: {} }),
-     'cases subtree still fully backfills to fixed defaults when entirely absent from raw');
+  ok(m.cases.night.fees['c1-mole'] === 3, 'night.fees survives migrate() (no double entry-fee on reload)');
+  ok(Object.keys(m.cases.night.bets).length === 3, 'night.bets keeps every open stake');
+  const shield = m.cases.night.bets['m-c1-shield'];
+  ok(shield.marketId === 'm-c1-shield' && shield.choice === 1 && shield.stake === 5 && shield.odds === 3,
+     'an open bet round-trips with marketId/choice/stake/odds intact');
+  ok(m.cases.night.bets['m-c1-guns'].allin === true, 'bet.allin === true survives (drives the all-in trust penalty)');
+  ok(m.cases.night.bets['m-c1-shield'].allin === false, 'bet.allin === false survives too');
+  ok(m.cases.night.bets['bullet'].odds === 8, 'a fate-slip position (thread id key, ×8) round-trips like any other stake');
+  ok(m.cases.night.settled['m-c1-eyes'].won === true && m.cases.night.settled['m-c1-eyes'].payout === 15,
+     'night.settled results round-trip (a reload mid-settle resumes instead of re-settling)');
+  ok(m.cases.examined['prologue'] === 1 && m.cases.examined['s1-guns'] === 1,
+     'cases.examined round-trips (odds ladder + bet windows both read it)');
 
-  // this passthrough is scoped to `cases` only — sibling top-level junk keys
-  // (and junk nested inside other fixed-shape subtrees) are still dropped
-  const m3 = G.migrate({ v: 2, cases: { onboarded: 1 }, junkTop: 1, seats: { clerk: { junkNested: 1 } } });
-  ok(m3.cases.onboarded === 1, 'cases passthrough still works alongside other top-level keys');
-  ok(m3.junkTop === undefined, 'top-level junk outside cases is still dropped');
-  ok(m3.seats.clerk.junkNested === undefined, 'junk nested inside a non-cases fixed-shape subtree (seats.clerk) is still dropped');
+  // a full JSON round-trip through save()'s serialiser, not just migrate()
+  const back = G.migrate(JSON.parse(JSON.stringify(m)));
+  ok(JSON.stringify(back.cases) === JSON.stringify(m.cases), 'cases subtree is stable across a second save/load round-trip');
+
+  // absent night backfills instead of leaving undefined for `rt.bets[id]=…`
+  ok(JSON.stringify(G.migrate({ v: 2 }).cases) === JSON.stringify(FRESH_CASES),
+     'cases subtree fully backfills when entirely absent from raw');
+  ok(JSON.stringify(G.migrate({ v: 2, cases: { examined: { x: 1 } } }).cases.night) === JSON.stringify(FRESH_NIGHT),
+     'night backfills when a save has examined but no night yet');
+
+  // junk is still junk, in `cases` as everywhere else — the escape hatch is gone
+  const m3 = G.migrate({ v: 2, cases: { onboarded: 1, justSolved: 'c1-mole', solved: { x: 1 } }, junkTop: 1, seats: { clerk: { junkNested: 1 } } });
+  ok(m3.cases.onboarded === undefined && m3.cases.justSolved === undefined,
+     'the retired ad-hoc cases flags are dropped now that nothing writes them');
+  ok(m3.cases.solved === undefined, 'retired cases.solved is dropped');
+  ok(m3.junkTop === undefined, 'top-level junk is dropped');
+  ok(m3.seats.clerk.junkNested === undefined, 'junk nested inside a fixed-shape subtree (seats.clerk) is dropped');
+  ok(JSON.stringify(m3.cases.night) === JSON.stringify(FRESH_NIGHT), 'dropping junk siblings does not disturb night');
+}
+
+// --- SAVE-COMPAT: a real save written by the PREVIOUS build (captured from a live
+// mid-night session over CDP: entry fee charged, two markets staked, nothing settled)
+// must still load, with the money intact, after the schema change. ---
+{
+  const G = loadSandbox();
+  const ON_DISK = '{"v":2,"lang":"zh","muted":false,"track":"fresh","seat":"clerk","seats":{"clerk":{"unlocked":true,"done":false,"wealth":10,"trust":0,"debt":0,"caseIdx":0,"ledger":[],"ending":null,"errands":{},"loans":0,"garrison":false},"inspector":{"unlocked":false,"done":false,"credit":0,"soul":0,"blots":[],"ledger":[],"ending":null},"seer":{"unlocked":false,"done":false,"obols":12,"fogdebt":0,"weave":[],"ledger":[],"ending":null}},"eye":{"correct":0,"total":0},"visited":{},"legacyNote":false,"cases":{"solved":{},"current":null,"step":0,"examined":{"prologue":1,"s1-guns":1},"connected":{},"night":{"fees":{"c1-mole":3},"bets":{"m-c1-shield":{"marketId":"m-c1-shield","choice":1,"stake":5,"odds":3,"allin":false},"m-c1-guns":{"marketId":"m-c1-guns","choice":1,"stake":2,"odds":2,"allin":false}},"settled":{}}},"instinct":{"correct":0,"total":0},"lastBeat":null,"lastThread":null,"season":null}';
+  const m = G.migrate(JSON.parse(ON_DISK));
+
+  ok(m.v === 2 && m.track === 'fresh' && m.seat === 'clerk', 'pre-change save: track/seat survive');
+  ok(m.seats.clerk.wealth === 10 && m.seats.clerk.caseIdx === 0, 'pre-change save: purse and case index survive');
+  ok(m.cases.night.fees['c1-mole'] === 3, 'pre-change save: the already-charged entry fee survives (no double charge)');
+  ok(m.cases.night.bets['m-c1-shield'].stake === 5 && m.cases.night.bets['m-c1-shield'].odds === 3,
+     'pre-change save: the £5 @ ×3 open stake survives the schema change');
+  ok(m.cases.night.bets['m-c1-guns'].stake === 2 && m.cases.night.bets['m-c1-guns'].odds === 2,
+     'pre-change save: the £2 @ ×2 open stake survives the schema change');
+  ok(Object.keys(m.cases.night.settled).length === 0, 'pre-change save: nothing was settled, and nothing is invented');
+  ok(m.cases.examined['prologue'] === 1 && m.cases.examined['s1-guns'] === 1,
+     'pre-change save: the two examined scenes survive (the odds the bets were struck at stay reproducible)');
+  // the money in the purse plus the money on the table is conserved across the migration
+  const staked = Object.keys(m.cases.night.bets).reduce((a, k) => a + m.cases.night.bets[k].stake, 0);
+  ok(m.seats.clerk.wealth + staked + m.cases.night.fees['c1-mole'] === G.CLERK_TUNING.startWealth,
+     'pre-change save: purse + open stakes + entry fee still reconcile to the starting purse');
+  // dead keys of the retired flow are gone from the loaded state
+  ok(m.instinct === undefined && m.cases.solved === undefined && m.cases.connected === undefined,
+     'pre-change save: retired keys drop out on load');
 }
 
 // --- Task 6 fix-round FINDING 2: seats.clerk.errands/loans/garrison (runtime keys

@@ -1,4 +1,7 @@
-/* === 存档 v2（schema-driven whitelist migration）=== */
+/* === 存档 v2（schema-driven whitelist migration）===
+   本文件排在 src/engine/seats.js 之后（见 build-manifest.mjs）——freshState() 要读
+   CLERK_TUNING.startWealth，模块加载时 `var state=load()` 就会跑到它。seats.js 是纯
+   声明（常量表 + 纯函数），不依赖本文件任何东西，所以这个顺序单向、无环。 */
 function freshState(){
   return {
     v:2,
@@ -7,16 +10,24 @@ function freshState(){
     track:null,                 // null=未选轨; "fresh"|"veteran"
     seat:null,                  // null=未入席; "clerk"|"inspector"|"seer"
     seats:{
-      clerk:     { unlocked:true,  done:false, wealth:20, trust:0, debt:0, caseIdx:0, ledger:[], ending:null, errands:{}, loans:0, garrison:false },
+      /* 开局家底的唯一出处是 CLERK_TUNING —— 桌子调数值只改那一张表，
+         这里跟着走（原来这里硬编码 20，改 CLERK_TUNING 静默无效果）。 */
+      clerk:     { unlocked:true,  done:false, wealth:CLERK_TUNING.startWealth, trust:0, debt:0, caseIdx:0, ledger:[], ending:null, errands:{}, loans:0, garrison:false },
       inspector: { unlocked:false, done:false, credit:0,  soul:0,           blots:[],  ledger:[], ending:null },
       seer:      { unlocked:false, done:false, obols:12,  fogdebt:0,        weave:[],  ledger:[], ending:null }
     },
     eye:{ correct:0, total:0 },
     visited:{},
     legacyNote:false,
-    /* transitional v1-compat — removed in Task 9 */
-    cases:{ solved:{}, current:null, step:0, examined:{}, connected:{} },
-    instinct:{ correct:0, total:0 },
+    /* 开盘夜运行时。**这里面是真金白银**：night.bets 的每一笔在 placeBet 那一刻就已经
+       从 seat.wealth 扣过款了，还没结算——丢一次就等于凭空烧掉玩家的本金；night.fees
+       是"这一案的入场费已抽过"的标记，丢一次就会重载后二次扣费。examined 是本案已查证
+       条数的来源（赔率梯度 + 落注窗口都吃它）。三者都是固定形状的 schema 键，不是
+       "过渡期残留"——早先版本靠 _whitelistCopy 的 passthroughExtra 才勉强活下来，那是
+       个意外，不是契约（见 test/save.test.mjs 的 night 往返用例）。
+       night.fees/bets/settled 各自是自由映射（key 是 caseId / marketId），
+       _whitelistCopy 对"自身无固定子键的对象"整体放行。 */
+    cases:{ examined:{}, night:{ fees:{}, bets:{}, settled:{} } },
     lastBeat:null,
     lastThread:null,
     season:null
@@ -28,25 +39,21 @@ function _shallowCopyObj(x){ var out={}; for(var k in x){ if(Object.prototype.ha
 
 /* Whitelist copy: walk `def`'s own shape, pull matching-typed values from `raw`,
    backfilling anything missing/mismatched from `def`. An object with no fixed
-   subkeys of its own (visited, cases.solved/examined/connected) is a free-form
-   map — passed through wholesale when raw supplies a plain object, else reset.
-   `passthroughExtra` additionally lets *unknown* sibling keys of a fixed-shape
-   object survive verbatim alongside the known/backfilled ones — used only for
-   the transitional `cases` subtree (see migrate() below), since live UI code
-   stashes ad-hoc runtime flags (onboarded/justSolved) on it that aren't part
-   of the v1-compat schema proper. */
-function _whitelistCopy(raw, def, passthroughExtra){
+   subkeys of its own (visited, cases.examined, cases.night.fees/bets/settled,
+   seats.clerk.errands) is a free-form map — passed through wholesale when raw
+   supplies a plain object, else reset.
+   There is no escape hatch: every key that must survive a reload is declared in
+   freshState(). The old `passthroughExtra` flag (which let unknown siblings of
+   the `cases` subtree ride along) is gone — it was carrying the live night
+   runtime by accident, one comment away from being deleted with the dead keys
+   it was actually written for. */
+function _whitelistCopy(raw, def){
   if (Array.isArray(def)) return Array.isArray(raw) ? raw.slice() : def.slice();
   if (_isPlainObj(def)){
     var keys=[]; for(var k in def){ if(Object.prototype.hasOwnProperty.call(def,k)) keys.push(k); }
     if (keys.length===0) return _isPlainObj(raw) ? _shallowCopyObj(raw) : {};
     var out={}, src=_isPlainObj(raw)?raw:{};
     for (var i=0;i<keys.length;i++){ var kk=keys[i]; out[kk]=_whitelistCopy(src[kk], def[kk]); }
-    if (passthroughExtra && _isPlainObj(raw)){
-      for (var pk in raw){
-        if (Object.prototype.hasOwnProperty.call(raw,pk) && !Object.prototype.hasOwnProperty.call(out,pk)) out[pk]=raw[pk];
-      }
-    }
     return out;
   }
   if (raw===undefined) return def;
@@ -65,13 +72,15 @@ function migrate(raw){
     fresh.legacyNote=true;
     return fresh;
   }
+  /* v2 → v2: whitelist copy against freshState()'s shape. Keys that the retired
+     deduction flow used to write (cases.solved/current/step/connected, instinct,
+     and the ad-hoc cases.onboarded/justSolved flags) are simply absent from the
+     schema now, so they drop here — nothing reads them any more. cases.examined
+     and cases.night are *declared*, so they survive on the schema's terms. */
   var out={};
   for (var k in fresh){
     if (!Object.prototype.hasOwnProperty.call(fresh,k)) continue;
-    /* transitional v1-compat — removed in Task 9: `cases` carries ad-hoc runtime
-       flags (onboarded/justSolved) that live outside the fixed schema; let them
-       pass through untouched instead of being dropped as "junk". */
-    out[k] = _whitelistCopy(raw[k], fresh[k], k==="cases");
+    out[k] = _whitelistCopy(raw[k], fresh[k]);
   }
   out.v=2;
   return out;

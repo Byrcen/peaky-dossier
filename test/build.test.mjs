@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { JS_ORDER } from '../build-manifest.mjs';
 
 /* T17 minify 安全回归:build.mjs 用 esbuild 在非 module/非 --bundle 的 stdin
    transform 模式下 --minify 整个仓库,这套仓库的所有跨文件共享全靠顶层
@@ -24,6 +25,17 @@ function ok(cond, msg){
    的 result.stderr 完整捕获)。用它来给 esbuild 的 duplicate-object-key 之类
    警告钉一道"零警告"门槛:任何未来在 src/data 里手滑复制粘贴出重复 key 的
    回归,都会在这里直接炸,而不是被 build.mjs 悄悄放过又在浏览器里出岔子。 */
+/* dev.html 是 build-manifest 的手工副本(dev 用逐个 <script src> 直跑,不经构建)。
+   两边不同步是静默 bug:build 出来的产物好好的,dev.html 里却因为顺序不对而
+   ReferenceError —— 而且只在加载期求值的那几个文件上才炸(engine/save.js 的
+   `var state=load()` 要 seats.js 的 CLERK_TUNING 先就位)。逐项比对钉死。 */
+{
+  const devHtml = readFileSync(new URL('../dev.html', import.meta.url), 'utf8');
+  const devOrder = [...devHtml.matchAll(/<script\s+src="([^"]+)"><\/script>/g)].map(m => m[1]);
+  ok(devOrder.join('|') === JS_ORDER.join('|'),
+    `dev.html 的 <script src> 顺序须与 build-manifest.mjs 的 JS_ORDER 完全一致\n  manifest: ${JS_ORDER.join(', ')}\n  dev.html: ${devOrder.join(', ')}`);
+}
+
 const buildProc = spawnSync('node', ['build.mjs'], { encoding: 'utf8', cwd: new URL('..', import.meta.url) });
 const buildOut = buildProc.stdout || '';
 const buildErr = buildProc.stderr || '';

@@ -149,10 +149,11 @@ function setLang(l){ lang=l; state.lang=l; save(); render(route); }
 function nT(zh,en){ return lang==="zh"?zh:en; }
 
 /* 开盘夜运行时:入场费已扣标记 / 未结算的注 / 已结算结果。
-   挂在 state.cases 下 —— 存档 v2 只给这棵子树开了 passthroughExtra,
-   挂在 state.seats.clerk 上的自定义键会被白名单迁移丢掉(见 engine/save.js)。 */
+   state.cases.night 是存档 v2 的**固定形状 schema 键**(见 engine/save.js 的
+   freshState),迁移后形状有保证 —— 下面这几道守卫只兜底"玩家手改了 localStorage"
+   这一种情形,不是迁移的补丁。 */
 function nightRuntime(){
- if(!state.cases||typeof state.cases!=="object") state.cases={solved:{},current:null,step:0,examined:{},connected:{}};
+ if(!state.cases||typeof state.cases!=="object") state.cases={examined:{},night:{fees:{},bets:{},settled:{}}};
  var rt=state.cases.night;
  if(!rt||typeof rt!=="object"){ rt={fees:{},bets:{},settled:{}}; state.cases.night=rt; }
  if(!rt.fees||typeof rt.fees!=="object") rt.fees={};
@@ -161,8 +162,9 @@ function nightRuntime(){
  return rt;
 }
 function clerkSeat(){ return state.seats.clerk; }
-/* 本案已查证条数 —— 赔率梯度与落注窗口都吃它。沿用 state.cases.examined
-   这张过渡期的自由映射(全局 sceneId→1,各案 evidence 幕互不重叠)。 */
+/* 本案已查证条数 —— 赔率梯度与落注窗口都吃它。state.cases.examined 是一张全局
+   自由映射(sceneId→1);它能替各案独立计数,靠的是「各案 evidence 幕互不重叠」——
+   由 test/cases-data.test.mjs 的跨案重叠断言钉住,不是口头约定。 */
 function examinedCount(c){
  var m=state.cases.examined||{};
  return ((c&&c.evidence)||[]).filter(function(e){ return !!m[e.scene]; }).length;

@@ -82,10 +82,11 @@ function runSuite(){
   const _sapphire = G.THREADS.filter(function(t){ return t.id === 'sapphire'; })[0];
   ok(!!_sapphire && _sapphire.beatIds.length >= 2 && _sapphire.beatIds[0] === 's3-grace' && _sapphire.beatIds[_sapphire.beatIds.length - 1] === 's6-ruby', '蓝宝石暗线序应 grace→ruby');
 
-  /* --- 推理层 (Task A1/A2/A3) --- */
+  /* --- 案件数据层 --- */
   ['pin-vicente', 'pin-finn', 'pin-holford'].forEach(function(id){ ok(pinIds.has(id), '应存在新图钉 ' + id); });
-  ok(G.state.cases && typeof G.state.cases.solved === 'object', 'state.cases.solved 应存在');
-  ok(G.state.instinct && typeof G.state.instinct.correct === 'number', 'state.instinct 应存在');
+  /* 开局那一刻 state 上就该有开盘夜要用的两棵子树(存档形状见 test/save.test.mjs) */
+  ok(G.state.cases && typeof G.state.cases.examined === 'object', 'state.cases.examined 应存在');
+  ok(G.state.cases.night && typeof G.state.cases.night.bets === 'object', 'state.cases.night.bets 应存在');
   ok(Array.isArray(G.CASES) && G.CASES.length >= 7, 'CASES 应至少 7 案');
   const caseIds = new Set();
   G.CASES.forEach(function(c){
