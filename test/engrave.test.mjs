@@ -46,7 +46,7 @@ function runSuite(){
     /* 路径必须以命令字母开头,且 Z 后面不能直接跟坐标(会让整条路径在此中断) */
     (s.match(/ d="([^"]*)"/g) || []).forEach(function(d){
       const v = d.slice(4, -1);
-      ok(/^[MmCc]/.test(v), p + ' 路径未以 M 开头:' + v.slice(0, 24));
+      ok(/^[Mm]/.test(v), p + ' 路径未以 M 开头:' + v.slice(0, 24));
       ok(!/[Zz]\s*-?[.\d]/.test(v), p + ' 路径 Z 之后直接跟了坐标(缺 M):' + v.slice(0, 40));
     });
   });
