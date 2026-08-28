@@ -212,7 +212,10 @@ ok(w.seats.clerk.wealth===99 && w.junk===undefined && w.seats.clerk.trust===0, '
 
 ```js
 ok(G.nextRoute({screen:"title"},{screen:"hall"}).screen==="hall", 'route merge');
-ok(G.L({nameZh:"波莉",nameEn:"Polly"},"name")==="波莉" || true, 'L() zh');  // lang 依 sandbox 默认 zh
+G.lang = "zh"; ok(G.L({nameZh:"波莉",nameEn:"Polly"},"name")==="波莉", 'L() zh');
+G.lang = "en"; ok(G.L({nameZh:"波莉",nameEn:"Polly"},"name")==="Polly", 'L() en');
+G.lang = "en"; ok(G.L({nameZh:"只有中文"},"name")==="只有中文", 'L() falls back to Zh');
+G.lang = "zh";
 ```
 
 - [ ] **Step 2: 实现 `render(route)` 分发**：switch(screen) 调各 ui 模块的 `renderX(route)`；每个现有渲染函数改签名接 route、内部散落的 `lang==="zh"?:` 三元逐个换成 `L()` 或 T 词表键（新增键同步补双语，test/run.mjs 的双语扫描会兜底）。季筛选恢复 bug 顺手修：`renderBoard` 读 `state.season` 回放。
@@ -282,7 +285,7 @@ ok(G.parlayOdds([3,4,5])===40, 'parlay capped ×40');
 **Interfaces:**
 - Produces: `node test/sim.mjs` 输出三策略统计并按验收门 exit 0/1
 
-- [ ] **Step 1: 实现三策略机器人**：盲押流（开夜即押最高赔率，命中率=1/选项数）、全查流（看完全部证物再押，命中率 0.9）、均衡流（看到窗口关前一条押，命中率 0.7）；各 1000 局跑完 7 案（c2-c7 数据未铺前用 c1 克隆占位跑通管线，Task 10 后重跑真数据）。伪随机用带种子 LCG（禁 Math.random——与 idRand 同理保证可复现）。
+- [ ] **Step 1: 实现三策略机器人**：盲押流（开夜即押最高赔率，命中率=1/选项数）、全查流（看完全部证物再押，命中率 0.9）、均衡流（看到窗口关前一条押，命中率 0.7）；各 1000 局跑完 7 案。**本任务阶段真实盘口数据尚不存在（Task 8/10 才写入）：sim.mjs 内置一组合成盘口夹具（7 案 × 3 盘，覆盖三种 kind/big/window 组合）跑通管线与验收门；Task 10 Step 2 换 `CASES[].markets` 真数据重跑。** 伪随机用带种子 LCG（禁 Math.random——保证可复现）。
 - [ ] **Step 2: 验收门断言**：`|EV盲押-EV全查|/EV全查 < 0.15`；破产率 20–35%；三策略终局家底中位数单调不塌缩。不过门就调 Task 6 数值常量（oddsBase/entryFee 比例/errand 上限）直至过门，调整值回写 seats.js 常量表。
 - [ ] **Step 3: Commit** `test(v4): monte-carlo economy sim as acceptance gate`
 
