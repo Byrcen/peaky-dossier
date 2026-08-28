@@ -370,11 +370,108 @@ var SCENES=[
  {id:"s5-plot",season:5,no:"27",year:"1929",titleZh:"刺杀莫斯利",titleEn:"The plot to kill Mosley",
   taleZh:"汤米从疯人院捞出狙击手 Barney 刺杀莫斯利,阿贝拉马去杀麦卡文;Finn 嘴快走漏给 Billy Grade,Billy 密告了 IRA。",
   taleEn:"Tommy springs the sniper Barney to kill Mosley and sends Aberama for McCavern; but Finn lets it slip to Billy Grade, who tips off the IRA.",
-  cast:["tommy","barney","aberama","billygrade","finn"],threads:[],art:svgScene(bg([['#1a1814',300],['#0e0b08',260]])+ground(360,'#100d0a')+'<rect x="70" y="220" width="210" height="140" fill="#0a0807"/>'+figS(180,222,'cap',1.9,'#0a0807')+'<rect x="196" y="186" width="90" height="6" fill="#15110a"/>'+'<circle cx="120" cy="150" r="7" fill="#f2d27a"/>'+'<rect x="430" y="300" width="170" height="60" fill="#15110c"/>'+figS(510,360,'fedora',1.5,'#0a0807'))},
+  cast:["tommy","barney","aberama","billygrade","finn"],threads:[],hotspots:[{kind:"advance",x:340,y:146,prop:"gun"},{kind:"intel",x:240,y:360}],
+  art:(function(){eReset();
+   var BAG="M322 300L338 296L356 146L340 142Z";
+   return svgScene(
+    eDefs('<linearGradient id="kdS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15130f"/><stop offset="0.62" stop-color="#221c12"/><stop offset="1" stop-color="#3a2c18"/></linearGradient>'
+     +ePats("kda","#060504",0.55,1,5,"fmx")+ePats("kdb","#f2d9a2",0.3,1,-58,"fm")
+     +eGlowDef("kdg","#ffd68a",0.62)+eSmokeF("kdm",9))
+    /* 高墙:一线夜空 + 压顶 + 一排铁窗,中间那扇开着,绳子垂下来 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="url(#kdS)"/><path d="M0 0h680v560H0Z" fill="url(#kdax)" opacity=".5"/>'
+     +'<path d="M0 0h680v34H0Z" fill="#191d24"/>'
+     +'<path d="M46 34V14h12v20ZM128 34V6h14v28ZM508 34V12h13v22ZM596 34V18h12v16Z" fill="#0d0f13"/>'
+     +'<path d="M-30 34h740v18H-30Z" fill="#2c2418"/><path d="M-30 34h740v18H-30Z" fill="url(#kdbf)" opacity=".22"/>'
+     +eLine("M-30 35H710","#c9a86c",1.6,0.4)
+     +'<path d="M40 62h84v76H40ZM168 62h84v76h-84ZM428 62h84v76h-84ZM556 62h84v76h-84Z" fill="#0a0806"/>'
+     +'<path d="M62 62v76M84 62v76M106 62v76M190 62v76M212 62v76M234 62v76M450 62v76M472 62v76M494 62v76M578 62v76M600 62v76" stroke="#2a2116" stroke-width="2.4" fill="none"/>'
+     +'<path d="M296 62h88v76h-88z" fill="#0a0806"/><path d="M300 66h80v68h-80z" fill="#1a1610"/>'
+     +'<path d="M318 62v34M340 62v22M362 62v40" stroke="#4a3c26" stroke-width="2.6" fill="none"/>'
+     +'<path d="M300 128h80v8h-80z" fill="#0a0806"/>'
+     +eLine("M40 63h82M168 63h82M296 63h86M428 63h82M556 63h82","#b08f58",1.2,0.3)
+     /* 砖体:课线 + 竖缝,越靠下越密(hC) */
+     +'<path d="M-30 176h740M-30 224h740M-30 272h740M-30 320h740M-30 366h740M-30 410h740" stroke="#0a0806" stroke-width="2.2" fill="none" opacity=".7"/>'
+     +'<path d="M60 176v48M180 224v48M420 176v48M540 272v48M120 320v46M600 366v44M260 410v40" stroke="#0a0806" stroke-width="2" fill="none" opacity=".5"/>')
+    /* 中景:垂绳 → 枪袋 → 绳上的 Barney → 墙根的汤米与提灯 */
+    +ly("mid",'<path d="M352 130q-6 60-2 118 4 66-6 150-8 62-4 96" fill="none" stroke="#0d0b08" stroke-width="7"/>'
+     +'<path d="M352 130q-6 60-2 118 4 66-6 150-8 62-4 96" fill="none" stroke="#c9a86c" stroke-width="2.4" opacity=".62"/>'
+     +'<ellipse cx="336" cy="246" rx="96" ry="140" fill="url(#kdg)" opacity=".55"/>'
+     +eFig("descend-rope",348,330,1.5,{col:"#060505",hat:"cap",pid:"kdbf",pid2:"kdam",rim:"#f5cc82",ro:0.7,rw:1.8,so:0.4})
+     +'<path d="'+BAG+'" fill="#0a0907"/><path d="'+BAG+'" fill="url(#kdbf)" opacity=".26"/>'
+     +'<path d="M334 190l17-4 3-14-18 4ZM324 272l17-4 3-14-18 4Z" fill="#040303"/>'
+     +eLine("M340 143l16 4L338 297M330 216q16 10 30 6","#e8c078",1.5,0.6)
+     +eProp("gun",340,146,{r:12,star:0.22,cr:1.6,co:0.6})
+     /* 墙根:提灯的汤米,仰头。手臂与提灯是场景件,姿态库里没有 */
+     +eFig("stand",234,400,1.78,{col:"#060505",hat:"cap",pid:"kdbf",pid2:"kdam",rim:"#f0c47c",ro:0.55,rw:1.5,so:0.3})
+     +'<path d="M250 322q-6-24 4-42l16 8q-8 14-4 30Z" fill="#060505"/>'
+     +'<path d="M266 282q16-12 32-6l-4 16q-12-4-22 4Z" fill="#060505"/>'
+     +'<ellipse cx="300" cy="306" rx="58" ry="50" fill="url(#kdg)"/>'
+     +'<path d="M292 298h17v20h-17z" fill="#ffe6ae"/><path d="M290 294h21v5h-21zM294 318h13v4h-13z" fill="#100c07"/>'
+     +'<path d="M296 288q5-6 10 0" fill="none" stroke="#100c07" stroke-width="2.2"/>'
+     +eLine("M293 299h15M301 288V280M252 320q-5-22 4-38","#ffeec2",1.4,0.72)
+     /* 地面 + 脚边的绳圈(intel 锚) */
+     +'<path d="M-30 400h740v162H-30Z" fill="#12100b"/><path d="M-30 400h740v162H-30Z" fill="url(#kdax)" opacity=".5"/>'
+     +eLine("M-30 401H710","#a4844e",1.6,0.34)
+     +'<path d="M212 366q28-16 56-2 22 12 2 20-30 10-58-2-14-8 0-16Z" fill="#0c0a08"/>'
+     +'<path d="M218 364q26-12 50-2M216 374q28 10 56-2M226 358q22-8 40 0" fill="none" stroke="#c9a86c" stroke-width="2" opacity=".55"/>'
+     +'<g filter="url(#kdm)" fill="#b9ab90"><ellipse cx="180" cy="404" rx="230" ry="20" opacity=".2"/><ellipse cx="520" cy="414" rx="210" ry="18" opacity=".16"/></g>')
+    /* 前景:左下灌木 + 右下铁艺院门一角 */
+    +ly("fg",eMass("M-30 562V448q28-26 56-16 8-24 34-22 14-24 40-8 20-20 42 4 26-10 34 20 10 30-12 56Z",[["#040403"],["url(#kdax)",0.4]])
+     +'<path d="M18 448L4 422M56 428l-8-28M96 424l14-24M140 438l10-26M170 456l20-16" stroke="#040403" stroke-width="4.5" stroke-linecap="round" fill="none"/>'
+     +eLine("M-28 450q28-24 54-14 8-22 34-20 14-22 40-6 20-18 40 6M18 446L6 424M56 428l-7-26","#9d8148",1.3,0.3)
+     +'<path d="M452 562V300h20v262ZM652 562V262h22v300ZM444 314h240v18H444Z" fill="#040403"/>'
+     +'<path d="M498 562V332h11v230ZM542 562V332h11v230ZM586 562V332h11v230ZM630 562V332h11v230Z" fill="#040403"/>'
+     +'<path d="M452 388q112-40 222 0v20q-110-38-222 0Z" fill="#040403"/>'
+     +'<path d="M652 262l11-18 11 18-11 11Z" fill="#040403"/>'
+     +eLine("M453 302V556M653 264V556M445 315h238M452 388q112-40 220 0","#a4854a",1.5,0.36)
+     +'<path d="M0 512q340-16 680 0v50H0Z" fill="#050403" opacity=".84"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s5-traitor",season:5,no:"28",year:"1929",titleZh:"内鬼与夺权",titleEn:"The traitor within",
   taleZh:"迈克尔与美籍妻子吉娜暗中谋夺家族大权;这一季,内鬼是谁始终是个悬案。",
   taleEn:"Michael and his American wife Gina move to seize the family — and through this season, the identity of the traitor stays a mystery.",
-  cast:["michael","gina"],threads:[],art:svgScene(bg([['#161218',360],['#0a070c',200]])+ground(360,'#0e0a10')+'<rect x="200" y="140" width="280" height="220" fill="#120d14"/>'+windowsRow(170,90,[230,400],50,'#241a2a')+figS(300,470,'cap',2.3,'#0a0807')+figS(382,470,'woman',2.3,'#0a0807'))},
+  cast:["michael","gina"],threads:[],hotspots:[{kind:"advance",x:340,y:168,prop:"phone"},{kind:"intel",x:430,y:250}],
+  art:(function(){eReset();
+   var STR="M268 96L690 186v26L268 122ZM268 158L690 248v26L268 184ZM268 220L690 310v26L268 246ZM268 282L690 372v26L268 308ZM268 344L690 434v26L268 370ZM268 406L690 496v26L268 432Z";
+   return svgScene(
+    eDefs(ePats("kea","#050308",0.6,1,2,"fmx")+ePats("keb","#e6dcc6",0.3,1,-58,"fm")
+     +'<linearGradient id="keW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9bcae"/><stop offset="1" stop-color="#6a6d62"/></linearGradient>')
+    /* 暗室:一扇百叶窗在左,条纹光横切整面墙 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#151119"/><path d="M0 0h680v560H0Z" fill="url(#keax)" opacity=".66"/>'
+     +'<path d="M44 48h224v252H44Z" fill="#191a1a"/>'
+     +'<path d="M48 56h216v10H48ZM48 78h216v10H48ZM48 100h216v10H48ZM48 122h216v10H48ZM48 144h216v10H48ZM48 166h216v10H48ZM48 188h216v10H48ZM48 210h216v10H48ZM48 232h216v10H48ZM48 254h216v10H48ZM48 276h216v10H48Z" fill="url(#keW)"/>'
+     +'<path d="M44 48h224v252H44Z" fill="none" stroke="#08060b" stroke-width="8"/>'
+     +'<path d="M256 40v268" stroke="#08060b" stroke-width="7" fill="none"/>'
+     +eLine("M49 57h214M49 101h214M49 167h214","#dfe2d4",1.4,0.4)
+     +'<path d="'+STR+'" fill="#dcddc6" opacity=".21"/>'
+     /* 墙上的电话:听筒离座,吊在线上晃着(advance 锚) */
+     +'<path d="M314 134h52v82h-52z" fill="#100c0e"/><path d="M314 134h52v82h-52z" fill="url(#kebf)" opacity=".2"/>'
+     +'<path d="M310 130h60v10h-60z" fill="#0a080c"/>'
+     +'<circle cx="326" cy="126" r="9" fill="#0d0a0e"/><circle cx="354" cy="126" r="9" fill="#0d0a0e"/>'
+     +'<path d="M336 216h8v20h-8zM326 236h28v10h-28z" fill="#0d0a0e"/>'
+     +'<path d="M366 152h16v10h-16zM380 150l14-6v22l-14-6Z" fill="#0d0a0e"/>'
+     +'<path d="M368 190q22 14 18 38-4 20-2 30" fill="none" stroke="#0d0a0e" stroke-width="3"/>'
+     +'<path d="M370 258h32v12h-32zM382 268h8v22h-8zM374 288h24v10h-24z" fill="#100c0e"/>'
+     +eLine("M315 135h50M315 135v80M371 259h30M383 269v20","#c8bfa4",1.3,0.45)
+     /* 吉娜投在条纹墙上的影子(intel 锚) */
+     +'<path d="M428 250q12-22 36-18 24 4 26 28 2 20-8 40 46 14 74 62l-160 10q14-52 44-70-14-20-12-52Z" fill="#0a0810" opacity=".3"/>')
+    /* 中景:背对的迈克尔 + 俯身耳语的吉娜 */
+    +ly("mid",eFig("turn-back",300,520,3,{col:"#050308",hat:"cap",pid:"kebf",pid2:"keam",rim:"#cdc4aa",ro:0.45,rw:1.6,so:0.22})
+     +'<g transform="rotate(-13 406 524)">'+eFig("woman-dress",406,524,2.86,{col:"#0d0a14",hat:"bob",pid:"kebf",pid2:"keam",rim:"#e6dec2",ro:0.34,rw:1.3,so:0.5,flip:true})+'</g>'
+     /* 搭在迈克尔肩上的那只手 */
+     +'<path d="M392 296q-26-4-50 4l6 20q20-8 42-6Z" fill="#0a080d"/>'
+     +'<path d="M348 300q-12 2-14 12 2 10 14 10 12-2 14-12Z" fill="#0a080d"/>'
+     +eLine("M394 297q-28-4-52 4M336 310q2-10 14-12","#ddd4b8",1.5,0.5)
+     +'<path d="'+STR+'" fill="#e2e2cc" opacity=".07"/>')
+    /* 前景:下缘桌沿 + 左侧椅背,烟灰缸一缕烟 */
+    +ly("fg",'<path d="M-30 466q90 24 200 28l360-6q90-2 180-28v102H-30Z" fill="#030204"/>'
+     +eLine("M-30 466q90 24 200 28l360-6q90-2 180-26","#cfc3a0",2.2,0.5)
+     +eMass("M-30 562V386q54-18 96-6 12 4 12 18v164ZM-30 386h108v-16H-30Z",[["#030205"],["url(#keax)",0.4]])
+     +'<path d="M14 402v128h10V402ZM48 406v124h10V406Z" fill="#0a080c"/>'
+     +eLine("M-30 372h106M78 372v186","#a09678",1.4,0.34)
+     +'<path d="M508 470h56v14h-56zM528 456h12v14h-12z" fill="#0a080c"/>'
+     +'<path d="M534 452q10-24-2-42 20 14 14 40 8-14 4-28 14 20-2 34" fill="none" stroke="#cfc6a8" stroke-width="2" opacity=".3" stroke-linecap="round"/>'
+     +'<path d="M0 512q340-14 680 0v50H0Z" fill="#040306" opacity=".8"/>')
+   ,{tone:0.115,vig:0});})()},
  {id:"s5-fog",season:5,no:"29",year:"1929",titleZh:"雾中枪口",titleEn:"Gun in the fog",
   taleZh:"行刺崩盘:Barney 被狙杀、阿贝拉马被刺死;汤米独立雾中田野,幻见亡妻 Grace,枪口抵住自己的太阳穴。",
   taleEn:"The plot collapses — Barney shot, Aberama stabbed; alone in a foggy field Tommy sees his dead wife Grace and lifts the pistol to his own temple.",
