@@ -15,7 +15,10 @@ function __selftest(){
   if(_bk===null) localStorage.removeItem("pbd"); else localStorage.setItem("pbd",_bk);
   ok(typeof portraitSvg("tommy")==="string"&&portraitSvg("tommy").length>0,"portraitSvg 可执行");
   ok(t("start")!=="start"&&t("start").length>0,"t(start) 应返回译文");
+  ok(L({nameZh:"波莉",nameEn:"Polly"},"name").length>0,"L() 可执行");
+  ok(nextRoute({screen:"title"},{screen:"board"}).screen==="board","nextRoute 合并");
+  ok(nextRoute({screen:"board",caseId:"x"},{caseId:null}).caseId===undefined,"nextRoute null 删键");
   return fails.length? ("FAIL("+fails.length+"): "+fails.join(" | ")) : "PASS";
 }
-function boot(){ load(); injectGDefs(); console.assert(__selftest()==="PASS","selftest"); renderTitle(); }
+function boot(){ load(); injectGDefs(); console.assert(__selftest()==="PASS","selftest"); go({screen:"title"}); }
 boot();
