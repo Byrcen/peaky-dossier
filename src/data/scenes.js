@@ -160,19 +160,242 @@ var SCENES=[
  {id:"s3-wedding",season:3,no:"13",year:"1924",titleZh:"庄园婚礼",titleEn:"The Arrow House wedding",
   taleZh:"汤米娶了 Grace,入住庄园 Arrow House;婚礼上一名俄国奸细对错了暗号,被当场处决——血溅婚日。",
   taleEn:"Tommy marries Grace and moves into Arrow House; at the wedding a Russian agent gives the wrong code word and is executed on the spot — blood on the wedding day.",
-  cast:["tommy","grace","arthur"],threads:[],art:svgScene(bg([['#2a2018',360],['#160f0a',200]])+windowsRow(80,190,[70,250,440],90,'#3a2c1a')+ground(360,'#1c140d')+ly('mid','<g opacity="0.5">'+caravan(112,250,0.34,'#241a10','#3a2c1c')+'</g>'+orn('horseshoe',395,124,0.72,'#8a6a2a',0.5))+'<g fill="#caa64a" opacity="0.4"><circle cx="200" cy="80" r="6"/><circle cx="480" cy="80" r="6"/></g>'+figS(300,452,'cap',2.5,'#0a0807')+figS(372,452,'woman',2.4,'#e9ddc4')+'<rect x="190" y="432" width="40" height="11" fill="#5a1712"/>')},
+  cast:["tommy","grace","arthur"],threads:[],hotspots:[{kind:"advance",x:258,y:352,prop:"glass"},{kind:"intel",x:430,y:300}],
+  art:(function(){eReset();
+   var F=function(h,ro,so){return{col:"#060402",hat:h,pid:"w3bf",pid2:"w3bm",rim:"#e2ad60",ro:ro,rw:1.15,so:so};};
+   /* 窗内宾客:只有 40px 高,任何排线都会糊 —— 一道肩线、一个头,足够读成"人还在里面" */
+   var G=function(x,s){return '<path d="M'+(x-7*s)+' 242q0-21 '+(7*s)+'-21t'+(7*s)+' 21Z"/><circle cx="'+x+'" cy="'+(242-25*s)+'" r="'+(4.2*s)+'"/>';};
+   var W=function(x){return 'M'+x+' 242V144Q'+x+' 112 '+(x+28)+' 112Q'+(x+56)+' 112 '+(x+56)+' 144V242Z';};
+   return svgScene(
+    eDefs('<linearGradient id="w3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161b25"/><stop offset="1" stop-color="#3b2d1a"/></linearGradient>'
+     +'<linearGradient id="w3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc99"/><stop offset="0.66" stop-color="#d78d2e"/><stop offset="1" stop-color="#8b4e16"/></linearGradient>'
+     +ePats("w3a","#0c0803",0.6,1,-26,"f")+ePats("w3b","#ecd49c",0.32,1,-60,"fm")
+     +eGlowDef("w3g","#f4c274",0.52)+eSmokeF("w3m",4.6))
+    /* 天与立面:整幢房子只有右边三扇高窗是亮的 —— 婚礼没有停 */
+    +ly("sky",'<path d="M0 0h680v322H0Z" fill="url(#w3s)"/>'
+     +'<g fill="#cdbf98" opacity=".42"><circle cx="74" cy="46" r="1.5"/><circle cx="158" cy="26" r="1.1"/><circle cx="248" cy="58" r="1.3"/></g>'
+     +'<path d="M150 324V104L250 66L318 84V50L400 34L560 48L712 66V324Z" fill="#110d07"/>'
+     +'<path d="M0 0h680v324H0Z" fill="url(#w3af)" opacity=".54"/>'
+     +'<path d="M340 40h20V16h-20zM492 48h17V24h-17z" fill="#0b0804"/>'
+     +'<path d="'+W(296)+W(398)+W(500)+'" fill="url(#w3w)"/>'
+     /* 窗内还在举杯的宾客;中间那扇是并立的托米与格蕾丝 */
+     +'<g fill="#2d1607">'+G(314,1)+G(336,0.86)+G(414,1.06)+G(437,1)+G(524,0.94)
+     +'<path d="M340 226l7-9 3 2-7 9Z"/><path d="M433 220q9 4 12-2v22h-12Z"/></g>'
+     +'<path d="M296 186h56M398 186h56M500 186h56M322 112v130M424 112v130M526 112v130" stroke="#3d2409" stroke-width="2.6" fill="none"/>'
+          +'<path d="M292 240h64v6h-64zM394 240h64v6h-64zM496 240h64v6h-64z" fill="#0b0804"/>'
+     /* 正门:门楣石 + 虚掩的门缝漏出一线宴会的光 */
+     +'<path d="M388 244h84v10h-84z" fill="#0d0a05"/>'
+     +'<path d="M396 254h68v70h-68z" fill="#070502"/><path d="M436 256h12v68h-12z" fill="url(#w3w)" opacity=".8"/>'
+     +eLine("M389 245h82M436 256v66","#e8b665",1.4,0.55)
+     /* 门楣上钉着的那只小马蹄铁 —— 这一家的护符没护住谁 */
+     +'<path d="M429 254v12" stroke="#4a3518" stroke-width="1.7" fill="none"/>'
+     +orn("horseshoe",430,282,0.78,"#b28c40",0.9))
+    /* 中景:草坪 + 三道窗光 + 行刑的半秒 */
+    +ly("mid",'<path d="M-30 320H710V562H-30Z" fill="#191408"/><path d="M-30 320H710V562H-30Z" fill="url(#w3af)" opacity=".4"/>'
+     +'<path d="M296 322h56L216 562H72ZM398 322h56L364 562H228ZM500 322h56L516 562H382Z" fill="#a67f31" opacity=".26"/>'
+     +'<path d="M-30 320H710V326H-30Z" fill="#8d6c2c" opacity=".5"/>'
+     /* 小圆桌与被撞倒的宴会椅(advance 锚) */
+     +'<path d="M230 357h56v6h-56zM255 363h6v33h-6zM244 396h28v4h-28z" fill="#241a0c"/>'
+     +eLine("M231 358h54","#f2c87e",2,0.82)
+     +'<g transform="rotate(96 344 430)" fill="#0a0704"><path d="M326 424h40v8h-40zM328 388h36v34h-36zM327 432h6v20h-6zM359 432h6v20h-6z"/></g>'
+     +eLine("M327 425h38","#a8853e",1.1,0.3)
+     +'<ellipse cx="258" cy="345" rx="4.6" ry="7" fill="#f6dc9c"/><path d="M256.2 352h3.6v5h-3.6zM253 357h10v2h-10z" fill="#d0a860"/>'
+     +eProp("glass",258,352,{g:"w3g",r:13,star:0.26})
+     /* 行刑者:面朝右,枪臂伸向奸细;受光的是他的右半身,脸留在黑里 */
+     +eFig("stand-gun-raised",182,532,2,F("cap",0.55,0.92))
+     /* 奸细:对错了暗号的那半秒 —— 前脚已经离地,只剩后跟撑着 */
+     +eFig("fall-back",410,478,1.7,{col:"#060402",hat:"none",pid:"w3bf",pid2:"w3bm",rim:"#f2c47c",ro:0.66,rw:1.25,so:0.85,flip:true})
+     /* 打飞出去的礼帽,滚进了窗光里 */
+     +'<g transform="translate(300,488) rotate(96) scale(1.25)">'+eHat("fedora","#0a0705")+'</g>'
+     /* 溅出去的血点 */
+     +'<g fill="#5a160d"><circle cx="466" cy="352" r="2.6"/><circle cx="490" cy="366" r="1.9"/><circle cx="508" cy="344" r="1.4"/><circle cx="478" cy="390" r="1.6"/></g>'
+     /* 枪口那一缕烟 */
+     +'<g filter="url(#w3m)" fill="#c8b48e" opacity=".34"><ellipse cx="312" cy="380" rx="32" ry="15"/></g>'
+     +'<path d="M282 392L322 385" stroke="#fbe4ac" stroke-width="2.2" opacity=".6" fill="none"/>'
+     +'<path d="M56 452h96M300 470h110M508 440h96M140 512h136" stroke="#7d6229" stroke-width="1.4" fill="none" opacity=".18"/>')
+    /* 前景:左侧门廊石柱与门楣梁,把左半幅压死;右下一丛修剪过的树篱 */
+    +ly("fg",'<path d="M6 562V190h86v372ZM-6 152h110v42H-6Z" fill="#040301"/><path d="M6 562V190h86v372ZM-6 152h110v42H-6Z" fill="url(#w3bf)" opacity=".22"/>'
+     +'<path d="M-10 178L272 196L272 224L-10 208Z" fill="#040301"/>'
+     +'<path d="M112 212h11v15h-11zM154 215h11v15h-11zM196 217h11v15h-11zM238 220h11v15h-11z" fill="#040301"/>'
+     +eLine("M-4 154h106M12 194V550M-8 180L272 198","#c9a05a",1.4,0.4)
+     /* 右下修剪过的树篱 */
+     +'<path d="M462 562V500q24-24 48-4 22-26 46-6 26-22 48 2 24-20 46 0 22-14 42 4v70Z" fill="#050402"/>'
+     +eLine("M464 502q24-24 48-4 22-26 46-6 26-22 48 2","#8f7439",1.2,0.26)
+     +'<path d="M0 524Q340 508 680 524L680 562L0 562Z" fill="#050301" opacity=".82"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s3-russia",season:3,no:"14",year:"1924",titleZh:"白俄阴谋",titleEn:"The White Russian conspiracy",
   taleZh:"汤米卷入流亡白俄 Petrovna 一家(大公爵夫人 Izabella 主谋、公主 Tatiana 接头)与经济联盟神父 John Hughes 的阴谋。",
   taleEn:"Tommy is drawn into the plot of the exiled Petrovnas — Grand Duchess Izabella and Princess Tatiana — and the Economic League's Father John Hughes.",
-  cast:["tommy","tatiana","izabella","hughes"],threads:[],art:svgScene(bg([['#1a1620',360],['#0e0a10',200]])+windowsRow(90,180,[80,470],80,'#241c2a')+ground(360,'#120e16')+'<g fill="#caa64a" opacity="0.35"><circle cx="340" cy="60" r="8"/></g>'+'<ellipse cx="340" cy="300" rx="14" ry="20" fill="#caa64a" opacity="0.4"/>'+figS(290,452,'woman',2.4,'#0a0807')+figS(400,452,'fedora',2.5,'#0a0807'))},
+  cast:["tommy","tatiana","izabella","hughes"],threads:[],hotspots:[{kind:"advance",x:452,y:220,prop:"cross"},{kind:"intel",x:302,y:338}],
+  art:(function(){eReset();
+   return svgScene(
+    eDefs('<radialGradient id="r3g"><stop offset="0" stop-color="#ffd189" stop-opacity="0.8"/><stop offset="0.4" stop-color="#e08d2c" stop-opacity="0.26"/><stop offset="1" stop-color="#e08d2c" stop-opacity="0"/></radialGradient>'
+     +ePats("r3a","#0a0710",0.62,1,-30,"f")+ePats("r3b","#e8d0a0",0.32,1,-62,"fm")+eSmokeF("r3m",5))
+    /* 墙:一整幅密影线,只有窄窗一线冷蓝和挂毯上那只模糊的双头鹰浮出来 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#141120"/><path d="M0 0h680v560H0Z" fill="url(#r3af)" opacity=".6"/>'
+     +'<path d="M92 46h40v94q0 20-20 20t-20-20Z" fill="#2f4160"/><path d="M100 54h24v86q0 12-12 12t-12-12Z" fill="#4a628a" opacity=".55"/>'
+     +'<path d="M92 96h40M111 46v116" stroke="#0c0a12" stroke-width="3" fill="none"/>'
+     +'<path d="M232 58h226v10h-226zM238 68h214v230h-214z" fill="#1b1626"/><path d="M238 68h214v230h-214z" fill="url(#r3af)" opacity=".45"/>'
+     +'<g fill="#2a2236" opacity=".72"><circle cx="316" cy="138" r="9"/><circle cx="370" cy="138" r="9"/>'
+     +'<path d="M307 138l-13 5 13 6ZM379 138l13 5-13 6ZM319 146l11 20-16 4ZM367 146l-11 20 16 4Z"/>'
+     +'<path d="M343 158q17 0 19 21t-5 31h-28q-7-10-5-31t19-21Z"/>'
+     +'<path d="M331 168q-31-15-53 3-20 17-22 41 16-14 32-12l-10 13 20-8-8 14 23-14-4 14 18-15ZM355 168q31-15 53 3 20 17 22 41-16-14-32-12l10 13-20-8 8 14-23-14 4 14-18-15Z"/>'
+     +'<path d="M331 210l-11 36h46l-11-36Z"/></g>'
+     +eLine("M239 69h212M239 69v228","#6a5a44",1.1,0.3)
+     /* 挂毯边缘垂链上的十字架(advance 锚)—— 休斯神父不入画,由它代言 */
+     +'<path d="M452 66v134" stroke="#4a3d24" stroke-width="1.5" fill="none"/>'
+     +'<path d="M448 200h9v44h-9zM438 214h29v9h-29z" fill="#c29c62"/>'
+     +eLine("M448.6 201v42M439 214.6h27","#f6e0ac",1.2,0.72)
+     +eProp("cross",452,220,{g:"r3g",r:11,star:0.3}))
+    /* 桌面:烛火自下而上,把两张对峙的侧脸从密影里抠出来 */
+    +ly("mid",'<path d="M-30 322H710V562H-30Z" fill="#1a1420"/><path d="M-30 322H710V562H-30Z" fill="url(#r3af)" opacity=".5"/>'
+     +'<ellipse cx="336" cy="348" rx="222" ry="96" fill="url(#r3g)"/><ellipse cx="336" cy="330" rx="96" ry="58" fill="url(#r3g)" opacity=".7"/>'
+     /* 汤米:纹丝不动,只有朝烛火那半边脸有光 */
+     +eFig("sit",196,460,2.35,{col:"#050308",hat:"cap",pid:"r3bf",pid2:"r3bm",rim:"#f0b96a",ro:0.66,rw:1.35,so:0.85})
+     /* 塔蒂阿娜:隔着烛火俯身把信物推过来 */
+     +eFig("lean-in",470,442,1.86,{col:"#050308",hat:"bob",pid:"r3bf",pid2:"r3bm",rim:"#f6c87e",ro:0.7,rw:1.35,so:0.8,flip:true})
+     /* 烛台 */
+     +'<path d="M314 384h44v9h-44zM322 374h28v10h-28zM332 348h8v26h-8zM327 356h18v7h-18zM325 336h22v12h-22z" fill="#0b0810"/>'
+     +'<path d="M330 312h12v24h-12z" fill="#e6d8b6"/>'
+     +'<path d="M336 284q9 12 7 20-2 8-7 10-5-2-7-10-2-8 7-20Z" fill="#ffe6b0"/>'
+     +'<path d="M336 298q3 5 2 9-1 4-2 5-1-1-2-5-1-4 2-9Z" fill="#fffceb"/>'
+     +eLine("M331 313v22M326 337h20M315 385h42","#f7dfa8",1.3,0.62)
+     +'<path d="M330 394h12l9 30h-30Z" fill="#e8b45e" opacity=".22"/>'
+     +'<g filter="url(#r3m)" fill="#b0a488" opacity=".2"><ellipse cx="341" cy="258" rx="9" ry="17"/><ellipse cx="350" cy="226" rx="7" ry="13"/></g>'
+     /* 桌上那件信物(intel 锚):一小卷纸压着一枚戒指 */
+     +'<path d="M288 336l24-5 3 8-24 5Z" fill="#2a2418"/><circle cx="308" cy="342" r="3.4" fill="#c9a45e"/>'
+     +eLine("M289 336l23-4","#e8cd8e",1.2,0.6)
+     /* 桌面反光,再往下就是桌沿的黑 */
+     +'<path d="M-30 392H710V562H-30Z" fill="#0d0912"/><path d="M-30 392H710V562H-30Z" fill="url(#r3af)" opacity=".55"/>'
+     +eLine("M-28 392.6H708","#d9a95e",2,0.46)
+     +'<path d="M-30 424H710V430H-30Z" fill="#07050b"/>'
+     +eLine("M60 424.8h560","#9c7c44",1.2,0.24))
+    /* 前景:右侧厚重丝绒帷幔 + 左下的桌角,把观众按在这张桌子跟前 */
+    +ly("fg",'<path d="M540-20q-18 150 6 292 22 134-12 290h196V-20Z" fill="#040308"/>'
+     +'<path d="M540-20q-18 150 6 292 22 134-12 290h196V-20Z" fill="url(#r3bf)" opacity=".13"/>'
+     +eLine("M541-16q-17 150 6 292 21 134-11 288","#d0a25e",1.7,0.3)
+     +eLine("M596-16q-10 160 4 302 12 130-6 276M648-18q-6 158 2 300 8 132-2 280","#6e5c3c",1.5,0.3)
+     +'<path d="M-30 438L196 562H-30Z" fill="#07050b"/>'
+     +eLine("M-28 440L194 560","#8a7146",1.5,0.3)
+     +'<path d="M0 528Q340 512 680 528L680 562L0 562Z" fill="#06040a" opacity=".8"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s3-grace",season:3,no:"15",year:"1924",titleZh:"慈善晚宴的子弹",titleEn:"The bullet at the gala",
   taleZh:"『For Angel!』枪声响起。射向汤米的子弹,击中了格蕾丝。她正戴着那条被诅咒的蓝宝石。",
   taleEn:"'For Angel!' — a single shot. The bullet meant for Tommy finds Grace instead. She is wearing the cursed sapphire.",
-  cast:["tommy","grace"],threads:["sapphire"],art:SVG_GRACE()},
+  cast:["tommy","grace"],threads:["sapphire"],hotspots:[{kind:"advance",x:322,y:318,prop:"gem"},{kind:"intel",x:452,y:368}],
+  art:(function(){eReset();
+   /* 退散的宾客只有 90px 高,给排线只会糊成脏块 —— 一道肩线加一个头就够 */
+   var P=function(x,y,s){return '<path d="M'+(x-8*s)+' '+y+'q0-31 '+(8*s)+'-31t'+(8*s)+' 31Z"/><circle cx="'+x+'" cy="'+(y-37*s)+'" r="'+(5.2*s)+'"/>';};
+   var W=function(x){return 'M'+x+' 306V170Q'+x+' 132 '+(x+34)+' 132Q'+(x+68)+' 132 '+(x+68)+' 170V306Z';};
+   return svgScene(
+    eDefs(ePats("g3a","#0a0603",0.6,1,-28,"fm")+ePats("g3b","#ecd9a8",0.32,1,-60,"fm")
+     +eGlowDef("g3h","#ffe4ab",0.62)+eSmokeF("g3m",8))
+    /* 舞厅纵深:拱窗两扇,宾客正向两侧退开,中央让出一块空场 */
+    +ly("sky",'<path d="M0 0h680v420H0Z" fill="#241b11"/><path d="M0 0h680v420H0Z" fill="url(#g3af)" opacity=".58"/>'
+     +'<path d="M0 104h680v20H0Z" fill="#0e0a05"/>'+eLine("M0 105h680","#c9a05c",1.4,0.36)
+     +'<path d="'+W(60)+W(544)+'" fill="#1d2432"/>'
+     +'<path d="M60 232h68M544 232h68M94 132v174M578 132v174" stroke="#0c0904" stroke-width="3" fill="none"/>'
+          +'<path d="M182 128h20v182h-20zM466 128h20v182h-20z" fill="#100b06"/>'
+          +'<g fill="#0b0805">'+P(158,364,2.35)+P(572,362,2.25)+'</g>')
+    /* 中景:光锥直落中央 —— 格蕾丝后倒、汤米单膝跪接,右边刺客已被扑压 */
+    +ly("mid",'<path d="M-30 356H710V562H-30Z" fill="#180f07"/><path d="M-30 356H710V562H-30Z" fill="url(#g3af)" opacity=".46"/>'
+     +'<path d="M-30 356H710V361H-30Z" fill="#9c7c3e" opacity=".22"/>'
+     +'<path d="M288 90L168 540L474 540L370 90Z" fill="#f0dcac" opacity=".13"/>'
+     +'<ellipse cx="330" cy="470" rx="176" ry="62" fill="url(#g3h)" opacity=".5"/>'
+     /* 刺客:枪已脱手,身体被扑得向外倒 */
+     +'<g transform="rotate(34 434 398)">'+eFig("stand-gun-raised",434,398,1.42,{col:"#060402",hat:"fedora",pid:"",pid2:"",rim:"#b89a52",ro:0.3,rw:1,flip:true})+'</g>'
+     +'<g fill="#0a0705">'+P(482,406,2.4)+'</g>'
+     /* 掉在他脚边的手枪(intel 锚) */
+     +'<g transform="rotate(-26 452 368)" fill="#100b06"><path d="M440 364h24v7h-24zM459 369h7v11h-7zM436 362h5v5h-5z"/></g>'
+     +eLine("M441 364.6h22M460 370v9","#e6c877",1.4,0.66)
+     /* 汤米:半身入光半身在影,双臂已经伸出去了 */
+     +eFig("kneel",256,496,1.9,{col:"#080503",hat:"cap",pid:"g3bf",pid2:"g3bm",rim:"#ecd8a4",ro:0.5,rw:1.3,so:0.85})
+     +'<g fill="#080503"><path d="M268 386q28-22 60-34l7 14q-30 12-56 33Z"/><circle cx="333" cy="350" r="6.4"/><circle cx="344" cy="386" r="6"/></g>'
+     +eLine("M269 387q28-22 58-33","#e8d19c",1.3,0.44)
+     /* 格蕾丝:全画最亮的那个人,长裙已经落到地板上 */
+     +eFig("fall-back",350,456,1.9,{col:"#e2d6b2",hat:"bob",pid:"g3af",pid2:"g3am",rim:"#fffbe8",ro:0.62,rw:1.3,so:0.5})
+     +'<path d="M326 382q34-12 56 6l22 62q-42 20-88 12-36-6-56-20l34-32q12-14 32-28Z" fill="#ded1ad"/>'
+     +'<path d="M326 382q34-12 56 6l22 62q-42 20-88 12-36-6-56-20l34-32q12-14 32-28Z" fill="url(#g3af)" opacity=".42"/>'
+     +eLine("M327 383q34-12 55 6l21 60M272 440q-8 12-20 20","#fffbe8",1.4,0.55)
+     /* 颈间的蓝宝石(advance 锚):全画唯一的冷色 */
+     +'<ellipse cx="322" cy="318" rx="19" ry="16" fill="#7cc6ee" opacity=".3"/>'
+     +'<path d="M322 309l8 9-8 11-8-11Z" fill="#5aa8dc"/><path d="M322 312l4 6-4 6-4-6Z" fill="#e6f4ff"/>'
+     +eProp("gem",322,318,{r:0,star:0,cr:2.2,co:0.9,core:"#f2fbff"}))
+    /* 前景:上缘切入的枝形吊灯 + 左侧大理石栏杆 */
+    +ly("fg",'<g filter="url(#g3m)"><ellipse cx="330" cy="74" rx="126" ry="54" fill="#ffe0a0" opacity=".5"/></g>'
+     +'<path d="M324-20h12v64h-12z" fill="#080503"/>'
+     +'<path d="M240 44q90-26 180 0l-16 18q-74-20-148 0Z" fill="#080503"/>'
+     +'<path d="M268 76q62-18 124 0l-12 16q-50-14-100 0Z" fill="#080503"/>'
+     +'<path d="M252 62h7v16h-7zM296 54h7v16h-7zM356 54h7v16h-7zM400 62h7v16h-7z" fill="#080503"/>'
+     +'<g fill="#ffeec2"><circle cx="255" cy="60" r="3.6"/><circle cx="299" cy="52" r="3.6"/><circle cx="359" cy="52" r="3.6"/><circle cx="403" cy="60" r="3.6"/></g>'
+     +eLine("M241 45q90-26 178 0M269 77q61-18 122 0M330 100v18","#d9b164",1.3,0.42)
+     /* 左侧大理石栏杆:压住画左,把观众推到人群里 */
+     +'<path d="M-30 322H136V340H-30ZM-30 520H136V546H-30Z" fill="#07050a"/>'
+     +'<path d="M2 340h30v182H2ZM76 340h30v182H76Z" fill="#07050a"/><g fill="#07050a"><ellipse cx="17" cy="392" rx="22" ry="16"/><ellipse cx="91" cy="392" rx="22" ry="16"/></g>'
+     +eLine("M-28 323h162M-28 521h162","#a08a5c",1.4,0.32)
+     +'<path d="M0 528Q340 512 680 528L680 562L0 562Z" fill="#06040a" opacity=".8"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s3-tunnel",season:3,no:"16",year:"1924",titleZh:"隧道劫宝",titleEn:"The tunnel heist",
   taleZh:"汤米掘穿河底隧道盗走 Petrovna 家的珍宝(法贝热彩蛋),又搅黄了俄国装甲列车的军火交易——列车在终幕爆炸。",
   taleEn:"Tommy tunnels under the river to rob the Petrovnas' treasures (a Fabergé egg) and wrecks the Russian armoured-train arms deal — the train explodes.",
-  cast:["tommy","arthur","tatiana"],threads:[],art:svgScene(bg([['#14110e',240],['#2a1810',120],['#0a0806',200]])+'<rect y="300" width="680" height="40" fill="#1a1610"/>'+'<g fill="#0a0807"><rect x="120" y="240" width="440" height="60" rx="8"/><rect x="150" y="220" width="60" height="24"/></g>'+fire(280,300,2.4)+fire(400,300,2)+smoke(340,140,2)+'<g fill="#f2b134"><rect x="250" y="160" width="5" height="5"/><rect x="420" y="130" width="5" height="5"/></g>')},
+  cast:["tommy","arthur","tatiana"],threads:[],hotspots:[{kind:"advance",x:330,y:262,prop:"gem"},{kind:"intel",x:392,y:352}],
+  art:(function(){eReset();
+   return svgScene(
+    eDefs(ePats("t3a","#090604",0.62,1,-24,"fm")+ePats("t3b","#f0d9a4",0.32,1,-58,"fm")
+     +eGlowDef("t3g","#ffcf7e",0.72)+eGlowDef("t3f","#ff8c2c",0.8)+eFogF("t3d",13))
+    /* 坑道:四重木支架一层层收束到洞口那一小块爆光 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#0e0b07"/><path d="M0 0h680v560H0Z" fill="url(#t3af)" opacity=".55"/>'
+     +'<path d="M154 474V108h432v366Z" fill="#141009"/><path d="M232 436V160h256v276Z" fill="#181209"/>'
+     +'<path d="M296 400V204h156v196Z" fill="#1e1609"/><path d="M336 336V192h80v144Z" fill="#301a08"/>'
+     +'<ellipse cx="392" cy="236" rx="64" ry="58" fill="url(#t3f)"/>'
+     +'<path d="M362 274l-6-26 10-18-4-16 16-12 12 8 14-6 6 16 12 14-6 18 6 22Z" fill="#ffbd60"/>'
+     +'<path d="M380 262q-6-20 3-33 6-9 12-4 2 9 7 5 5-4 8 4 5 12-2 28Z" fill="#ffeec4"/>'
+     +'<g fill="#0d0904"><path d="M372 218l10-9 4 9-8 7ZM412 208l9 3-2 9-9-4ZM358 244l-9-4 3-8 8 5ZM428 250l10 2-1 8-9-3Z"/></g><path d="M392 236L346 176M392 236L444 180M392 236L318 214M392 236L462 220" stroke="#ffbe6c" stroke-width="1.6" opacity=".24" fill="none"/>'
+     /* 木支架:近的粗、远的细,顶梁下缘朝提灯那一面吃光 */
+     +'<path d="M296 400V204h13v196ZM439 400V204h13v196ZM292 198h160v14H292Z" fill="#0b0805"/>'
+     +'<path d="M232 436V160h18v276ZM470 436V160h18v276ZM226 152h268v16H226Z" fill="#0c0906"/>'
+     +'<path d="M154 474V108h26v366ZM560 474V108h26v366ZM146 96h448v22H146Z" fill="#0d0a06"/>'
+     +eLine("M180 118h380M250 168h220M309 212h130M156 120V466M562 120V466","#a37f3c",1.3,0.34)
+     +eLine("M186 214q34 12 42 34M188 300q30 6 40 24M190 384q28 10 38 26M520 236q-30 10-38 30M524 330q-28 8-36 26","#8a6c34",1.2,0.2))
+    /* 中景:提灯是唯一主光 —— 彩蛋、仰起的下颌、箱口,三处同时被它点亮 */
+    +ly("mid",'<path d="M-30 400H710V562H-30Z" fill="#120d08"/><path d="M-30 400H710V562H-30Z" fill="url(#t3af)" opacity=".5"/>'
+     +'<ellipse cx="278" cy="352" rx="214" ry="176" fill="url(#t3g)"/>'
+     /* 亚瑟:弯腰扶住撬开的箱子 */
+     +eFig("lean-in",504,432,1.72,{col:"#070503",hat:"cap",pid:"t3bf",pid2:"t3bm",rim:"#f2c67a",ro:0.7,rw:1.4,so:0.85,flip:true})
+     /* 铁箱:盖子被撬开向后翻,箱口一线暖光 */
+     +'<path d="M340 332L330 290h72l54 42Z" fill="#120d07"/>'+eLine("M341 332L331 291h70l53 41","#c99a4a",1.3,0.46)
+     +'<path d="M338 330h116v14H338ZM338 344h116v60H338Z" fill="#161009"/>'
+     +'<path d="M342 332h108v10H342Z" fill="#d9973e" opacity=".6"/>'
+     +'<path d="M356 344h10v60h-10zM424 344h10v60h-10z" fill="#0c0806"/>'
+     +'<path d="M382 348h20v18h-20z" fill="#0a0705"/><circle cx="392" cy="356" r="3.4" fill="#f0c47a"/>'
+     +eLine("M339 331h114M383 348.6h18M340 404h112","#e8bb6c",1.4,0.55)
+     /* 汤米:单膝跪在箱前,一手提灯一手把彩蛋举到灯前 */
+     +eFig("kneel",282,474,1.95,{col:"#070503",hat:"cap",pid:"t3bf",pid2:"t3bm",rim:"#f2c87e",ro:0.6,rw:1.35,so:0.85})
+     +'<g fill="#070503"><path d="M288 368q10-46 34-86l14 9q-22 38-32 83Z"/><circle cx="331" cy="277" r="7"/>'
+     +'<path d="M278 366q-14-10-28-14l-5 13q13 4 25 12Z"/></g>'
+     +eLine("M289 369q10-45 33-84","#f2c87e",1.3,0.5)
+     /* 提灯 */
+     +'<path d="M238 336h24v7h-24zM240 343h20v26h-20zM236 369h28v7h-28z" fill="#0a0705"/>'
+     +'<path d="M244 345h12v22h-12z" fill="#ffdc96"/>'
+     +'<path d="M242 336q8-14 16 0" fill="none" stroke="#0a0705" stroke-width="2"/>'
+     +eLine("M239 337h22M237 370h26","#ffe9b8",1.4,0.7)
+     /* 法贝热彩蛋(advance 锚) */
+     +'<ellipse cx="330" cy="262" rx="10.5" ry="14" fill="#e0bd6c"/><ellipse cx="330" cy="262" rx="10.5" ry="14" fill="url(#t3af)" opacity=".4"/>'
+     +'<path d="M330 249v27M323 254q7 16 14 0" stroke="#b8873c" stroke-width="1.2" fill="none"/><path d="M327 245h6v5h-6z" fill="#e2c078"/>'
+     +'<path d="M323 257q5-7 10-2-4 6-10 2Z" fill="#fffaea"/>'
+     +eProp("gem",330,262,{r:11,star:0.32,cr:1.8,co:0.55})
+     /* 坑道浮尘 */
+     +'<g filter="url(#t3d)" fill="#c8b48e" opacity=".13"><ellipse cx="300" cy="308" rx="176" ry="66"/><ellipse cx="456" cy="392" rx="126" ry="52"/></g>')
+    /* 前景:最近一道支架 + 右下散落的撬棍和碎砖 */
+    +ly("fg",'<path d="M18 562V40h60v522ZM610 562V40h60v522ZM4 22h680v44H4Z" fill="#080604"/>'
+     +'<path d="M18 562V40h60v522ZM610 562V40h60v522ZM4 22h680v44H4Z" fill="url(#t3bf)" opacity=".2"/>'
+     +'<path d="M78 66L164 84L160 100L78 84Z" fill="#080604"/>'
+     +eLine("M20 44V554M612 44V554M6 64h676M79 68L163 86","#a8853e",1.4,0.36)
+     +'<g transform="rotate(-14 540 504)" fill="#0a0705"><path d="M470 500h124v11H470ZM594 496l18-4 4 12-20 6Z"/></g>'
+     +eLine("M472 500.6h120","#c9a15a",1.2,0.34)
+     +'<path d="M486 534l52-14 22 12-52 15Z M556 522l44-12 20 11-44 14Z M430 546l44-12 20 11-44 14Z" fill="#0a0705"/>'
+     +'<path d="M0 524Q340 508 680 524L680 562L0 562Z" fill="#07050a" opacity=".82"/>')
+   ,{tone:0.13,vig:0});})()},
  {id:"s3-hughes",season:3,no:"17",year:"1924",titleZh:"神父的下场",titleEn:"The priest's reckoning",
   taleZh:"为童年被侵犯复仇,迈克尔割喉处决了休斯神父(汤米授意),救回被绑架的幼子查理。",
   taleEn:"Avenging his abuse as a boy, Michael cuts Father Hughes's throat with Tommy's blessing — and they recover the kidnapped infant Charlie.",
