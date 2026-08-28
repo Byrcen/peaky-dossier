@@ -3,15 +3,14 @@
    (boardMode / activeCase / sceneCtx / view / curBeat …)。
 
    route 形状(所有键可选,除 screen):
-     screen    "title" | "track" | "hall" | "board" | "scene" | "casebook"
-               | "ledger" | "ending" | "archive"
+     screen    "title" | "track" | "hall" | "board" | "scene" | "ledger" | "ending"
      seat      "clerk" | "inspector" | "seer"        —— Task 9/11 席位
-     caseId    有值 = 案件板(旧 boardMode==="case");无值 = 自由板
+     caseId    有值 = 开盘夜盘口板;无值 = 自由板
      marketId  Task 9 盘口
      sceneId   当前幕 id(旧 curBeat)
      sceneMode "browse"  自由/透镜播放(旧 sceneCtx===null)
-               "scout"   案件里查阅证物(旧 sceneCtx.mode==="evidence")
-               "reveal"  结案真相回放(旧 sceneCtx.mode==="reveal")
+               "scout"   开盘夜里查证一幕(旧 sceneCtx.mode==="evidence")
+               "reveal"  封盘后真相回放(旧 sceneCtx.mode==="reveal")
 
    Task 9b 接线后:
      track   开局选轨(明盘/暗盘),全局一次
@@ -19,9 +18,11 @@
      board   有 caseId = 开盘夜盘口板;无 caseId = 警方档案室(自由板,原样保留)
      ledger  账页(固定层浮在 board/hall 之上)
      ending  账房结局信(固定层浮在席位厅之上)
-     casebook / archive 仍占位:旧推理案件流程已下线,没有 UI 入口通到它。 */
+   旧推理流程的 "casebook" / "archive" 两个 screen 已随该流程一并删除(清理波)。
+   注意 ROUTE_SECTIONS 里的 "casebook" 是 **DOM 容器 id**,不是 screen —— 它现在
+   是选轨/席位厅/结局信这几个整页屏的通用宿主(见 screenHost)。 */
 
-var ROUTE_SCREENS=["title","track","hall","board","scene","casebook","ledger","ending","archive"];
+var ROUTE_SCREENS=["title","track","hall","board","scene","ledger","ending"];
 var route={screen:"title"};
 
 /* 纯函数:把 patch 合并进 cur,返回新对象。patch 中值为 null 的键表示删除该键。
@@ -48,18 +49,12 @@ function showSection(id){
   else { e.classList.add("hidden"); if(x==="scene") e.classList.remove("in"); }
  }
 }
-/* 席位级整页屏(选轨/席位厅)借 #casebook 当宿主 —— 旧案卷夹流程已下线,
+/* 席位级整页屏(选轨/席位厅/结局信)借 #casebook 容器当宿主 —— 旧案卷夹流程已删除,
    这个容器现在是"整页屏"的通用宿主。行内量补掉它自带的档案木纹底与内边距。 */
 function screenHost(){
  var el=document.getElementById("casebook");
  if(!el) return null;
  el.innerHTML=""; el.style.padding="0"; el.style.background="var(--soot)";
- return el;
-}
-/* 旧案卷夹/终裁屏还原宿主样式(目前没有入口通到它们,留作兜底) */
-function screenHostReset(){
- var el=document.getElementById("casebook");
- if(el){ el.style.padding=""; el.style.background=""; }
  return el;
 }
 
@@ -90,9 +85,6 @@ function render(r){
   case "scene":    showSection("scene");    renderScene(r);        break;
   case "ledger":                            renderLedgerScreen(r); break;
   case "ending":   showSection("casebook"); renderEnding(r);       break;
-  /* 旧推理流程的两屏:保留分发分支,但已无 UI 入口可达(见 Task 9b 报告) */
-  case "casebook": showSection("casebook"); renderCasebook(r);     break;
-  case "archive":  showSection("board");    renderBoard(nextRoute(r,{caseId:null})); break;
   case "title":
   default:         showSection("title");    renderTitle(r);        break;
  }

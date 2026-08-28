@@ -17,9 +17,8 @@ function pinRefScene(p){
 function renderBoard(r){
  r=r||route;
  var el=document.getElementById("board");
- /* 有 caseId = 开盘夜盘口板。activeCaseData 只有旧推理流程会填,现在恒为 null
-    (旧流程已无入口),这条分支留作兜底,不是活路径。 */
- if(r.caseId){ if(activeCaseData) renderCaseBoard(el,r); else renderNightBoard(el,r); return; }
+ /* 有 caseId = 开盘夜盘口板;无 caseId = 警方档案室(自由板)。 */
+ if(r.caseId){ renderNightBoard(el,r); return; }
  var thbtns='<button class="thb" data-th="all">'+t("allThreads")+'</button>'+THREADS.map(function(th){
   var done=th.beatIds.every(function(x){return state.visited[x];});
   return '<button class="thb" data-th="'+th.id+'"><span class="dot" style="background:'+th.color+'"></span>'+L(th,"name")+(done?' <span class="seen">✓</span>':'')+'</button>';
@@ -77,10 +76,10 @@ function renderStrings(thId){
 var _resizeWired=false;
 /* Task 4 遗留:改窗口大小时要重画的是「当前正在生效的筛选」。原来无条件走
    renderStrings(state.lastThread||"all") —— 季筛选生效时 lastThread 已被 filterSeason
-   清成 null,于是一 resize 就把 filterSeason 刚清空的毛线又按 "all" 全画了回来。 */
+   清成 null,于是一 resize 就把 filterSeason 刚清空的毛线又按 "all" 全画了回来。
+   #bwrap 只有自由板会建(盘口板/幕屏都没有),那道守卫就是"只有自由板才重画"。 */
 function wireResize(){ if(_resizeWired)return; _resizeWired=true; window.addEventListener("resize",function(){
  if(!document.getElementById("bwrap"))return;
- if(route.caseId){ paintCaseStrings(); return; }
  if(seasonFilterOn()) renderStrings("none"); else renderStrings(state.lastThread||"all");
 }); }
 /* 季筛选是否生效 —— null / 老存档里的字符串都不算(Task 4 要求的 typeof 守卫) */
@@ -146,64 +145,6 @@ function openDossier(sceneId){
  d.querySelector(".dz-go").onclick=function(){closeDossier();playLens([sceneId],L(s,"title"));};
 }
 function closeDossier(){document.getElementById("dossier").classList.add("hidden");}
-function renderCaseBoard(el,r){
-  var c=activeCaseData, st=c.steps[state.cases.step]||c.steps[c.steps.length-1];
-  var evChips=c.evidence.map(function(e){
-    var seen=state.cases.examined[e.scene]?" seen":"";
-    return '<button class="evchip'+seen+'" data-ev="'+e.scene+'">'+(state.cases.examined[e.scene]?"✓ ":"")+sceneById(e.scene).no+'</button>';
-  }).join("");
-  var stepHint = st.kind==="accuse"? t("accuseHint") : st.kind==="connect"? t("connectHintT") : t("callIt");
-  el.innerHTML='<div class="cb"><button class="case-back">&#9664; '+t("casebook")+'</button>'+toolbar({})+'</div>'
-   +'<div class="casehead"><div class="case-title">'+c.no+' · '+L(c,"title")+'</div>'
-   +'<div class="case-brief">'+L(c,"brief")+'</div>'
-   +'<div class="case-ev"><span class="lab">'+t("evidenceLab")+'</span>'+evChips+'</div>'
-   +'<div class="case-prompt">'+L(st,"prompt")+'</div><div class="case-stephint">'+stepHint+'</div>'
-   +'<button class="case-hunch">'+t("hunch")+' ✦</button></div>'
-   +'<div class="bwrap" id="bwrap"><div class="bframe"></div>'+boardDecor()+'<svg class="strings" id="strings"></svg><div id="pinlayer"></div></div>';
-  paintCasePins(c,st); paintCaseStrings();
-  el.querySelector(".case-back").onclick=function(){ exitToCasebook(); };
-  el.querySelectorAll(".evchip").forEach(function(b){ b.onclick=function(){ examineEvidence(b.dataset.ev); }; });
-  el.querySelector(".case-hunch").onclick=function(){ useHunch(); };
-  wireToolbar(el);
-  wireResize();
-}
-function paintCasePins(c,st){
-  var pl=document.getElementById("pinlayer"); if(!pl)return; pl.innerHTML="";
-  var active={};
-  if(st.kind==="accuse") st.suspects.forEach(function(p){active[p]=1;});
-  else if(st.kind==="connect") st.links.forEach(function(Ln){active[Ln[0]]=1;active[Ln[1]]=1;});
-  BOARD_PINS.forEach(function(p){
-    pl.appendChild(pinEl(p,{
-      cls: active[p.id]?"suspect":"dim",
-      onTap: active[p.id]? function(){ onCasePinTap(p.id); } : null,
-      keyboard: !!active[p.id]
-    }));
-  });
-}
-function paintCaseStrings(){
-  var w=document.getElementById("bwrap"),svg=document.getElementById("strings");
-  if(!w||!svg)return;
-  if(w.clientWidth===0){ requestAnimationFrame(paintCaseStrings); return; }
-  var lines=[];
-  litThreads().forEach(function(thId){
-    var th=THREADS.filter(function(x){return x.id===thId;})[0];
-    for(var i=0;i<th.pinIds.length-1;i++) lines.push({a:th.pinIds[i],b:th.pinIds[i+1],color:th.color,sw:2.4,cls:"caseline"});
-  });
-  caseLinks.forEach(function(Ln){ lines.push({a:Ln[0],b:Ln[1],color:"#c0352a",sw:2.6,cls:"caseline"}); });
-  paintStrings(lines,svg,w);
-}
-function onCasePinTap(pinId){
-  var st=activeCaseData.steps[state.cases.step];
-  if(!evidenceGateOK()){ caseToast(t("evGate",{n:evidenceNeed()-evidenceSeen()})); return; }
-  if(st.kind==="accuse") doAccuse(pinId);
-  else if(st.kind==="connect") doConnectTap(pinId);
-}
-function flashWrongPin(pinId){ var d=document.querySelector('.pin[data-pin="'+pinId+'"]'); if(d){d.classList.add("wrong");setTimeout(function(){d.classList.remove("wrong");},420);} }
-function markPinSelected(pinId,on){ var d=document.querySelector('.pin[data-pin="'+pinId+'"]'); if(d)d.classList.toggle("selected",on); }
-function caseToast(msg,ms){ var b=document.getElementById("board"); if(!b)return; var ex=b.querySelector(".case-toast"); if(ex&&ex.parentNode)ex.parentNode.removeChild(ex); var d=document.createElement("div"); d.className="case-toast"; d.textContent=msg; b.appendChild(d); setTimeout(function(){ if(d.parentNode)d.parentNode.removeChild(d); }, ms||2600); }
-function clearPending(){ var p=document.getElementById("pendline"); if(p&&p.parentNode)p.parentNode.removeChild(p); var bw=document.getElementById("bwrap"); if(bw&&connMoveHandler)bw.removeEventListener("mousemove",connMoveHandler); connMoveHandler=null; }
-function startPending(fromPin){ var bw=document.getElementById("bwrap"); if(!bw)return; connMoveHandler=function(ev){ drawPendingLine(fromPin,ev); }; bw.addEventListener("mousemove",connMoveHandler); }
-function drawPendingLine(fromPin,ev){ var bw=document.getElementById("bwrap"),svg=document.getElementById("strings"); if(!bw||!svg)return; var A=pinById(fromPin); if(!A)return; var ax=A.x/100*bw.clientWidth,ay=A.y/100*bw.clientHeight; var r=bw.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top; var p=document.getElementById("pendline"); if(!p){ p=document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("id","pendline"); p.setAttribute("stroke","#c0352a"); p.setAttribute("stroke-width","2"); p.setAttribute("stroke-dasharray","5 5"); p.setAttribute("fill","none"); p.setAttribute("opacity","0.75"); svg.appendChild(p); } p.setAttribute("d","M"+ax+" "+ay+" L"+mx+" "+my); }
 function renderFamilyNode(node){
  var c=charById(node.c); var nm=c?L(c,"name"):node.c;
  var rel=node.rel?(' <span class="rel">'+(node.rel[lang]||node.rel.zh)+'</span>'):'';

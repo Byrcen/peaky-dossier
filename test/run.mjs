@@ -110,22 +110,20 @@ function runSuite(){
     });
   });
 
-  /* --- 推理引擎 (Task B) --- */
+  /* --- 数据回查(engine/rules.js)---
+     旧推理判定层(caseStatus/accuseCorrect/connectMatches/linkExpectedAt/
+     ratingFromCost/threadLit)随该玩法一并删除,对应断言同批删除;剩下的五个
+     回查函数按"id → 数据"这一条契约验。 */
   ok(typeof G.caseById === 'function' && G.caseById('c5-leak').titleEn === 'The informant', 'caseById 应能查到案');
-  ok(G.caseStatus('c1-mole') === 'current' || G.caseStatus('c1-mole') === 'solved', '首案应为 current(或已解)');
-  ok(G.caseStatus('c7-fog') === 'locked' || G.state.cases.solved['c6-curse'], '末案在前案未解时应 locked');
-  const _c1s0 = G.caseById('c1-mole').steps[0];
-  ok(G.accuseCorrect(_c1s0, 'pin-grace') === true, 'accuseCorrect 应判对正确嫌疑人');
-  ok(G.accuseCorrect(_c1s0, 'pin-ada') === false, 'accuseCorrect 应判错错误嫌疑人');
-  const _c4 = G.caseById('c4-vendetta').steps[0];
-  ok(G.connectMatches(_c4, [['pin-vicente', 'pin-grace'], ['pin-arthur', 'pin-vicente'], ['pin-luca', 'pin-john'], ['pin-arthur', 'pin-luca']]), '正确链应判对');
-  ok(!G.connectMatches(_c4, [['pin-arthur', 'pin-vicente'], ['pin-vicente', 'pin-grace']]), '乱序应判错');
-  ok(G.linkExpectedAt(_c4, 0, 'pin-vicente', 'pin-grace'), '第0跳应接受 vicente→grace');
-  ok(!G.linkExpectedAt(_c4, 0, 'pin-arthur', 'pin-vicente'), '第0跳不应接受 arthur→vicente');
-  ok(G.ratingFromCost(0, 0) === 3 && G.ratingFromCost(1, 0) === 2 && G.ratingFromCost(0, 2) === 1, '成色:0错0提示=3,1错=2,2提示=1');
-  G.state.cases.solved = { 'c1-mole': { rating: 3 }, 'c2-bullet': { rating: 3 } };
-  ok(G.threadLit('bullet') === true, '子弹线两案皆结应点亮');
-  ok(G.threadLit('sapphire') === false, '蓝宝石线未结不应点亮');
+  ok(G.caseById('nope-such-case') === undefined, 'caseById 未知 id 返回 undefined,不抛');
+  ok(G.caseIndex('c1-mole') === 0 && G.caseIndex('c7-fog') === G.CASES.length - 1, 'caseIndex 给出案序');
+  ok(G.caseIndex('nope-such-case') === -1, 'caseIndex 未知 id 返回 -1');
+  ok(G.charById('tommy').nameEn === 'Tommy Shelby', 'charById 应能查到人');
+  ok(G.sceneById('prologue').id === 'prologue', 'sceneById 应能查到幕');
+  ok(G.pinById('pin-tommy').kind === 'photo', 'pinById 应能查到图钉');
+  ['charById', 'sceneById', 'pinById'].forEach(function(fn){
+    ok(G[fn]('nope-such-id') === undefined, fn + ' 未知 id 返回 undefined,不抛');
+  });
 
   return { G, checks, fails };
 }

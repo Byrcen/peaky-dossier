@@ -1,150 +1,18 @@
-/* === 旧推理玩法:案件流程 (Task C/D) === 【v4 Task 9b 起已下线】
-   v4 的主循环是账房席的「开盘夜」(本文件下半段),这一整段旧流程
-   (openCase/enterStep/doAccuse/doConnectTap/doPredict/solveCase/useHunch/
-    renderCasebook/renderFinalVerdict + renderCaseBoard/paintCasePins/…)
-   **已经没有任何 UI 入口通到它**:标题页的主按钮改成「入席」,案卷夹按钮撤掉。
-   代码暂留是因为它与自由板共用 pinEl/paintStrings/dossier 弹层,拆除是独立的
-   清理任务(见 Task 9b 报告"遗留代码"一节)。activeCaseData 恒为 null,
-   renderBoard 因此永远走新的盘口板分支。 */
-var activeCaseData=null;
-var connTap=null, caseLinks=[], stepProgress=0, caseCost={wrong:0,hints:0}, connMoveHandler=null;
-function resetCaseScratch(){ connTap=null; caseLinks=[]; stepProgress=0; caseCost={wrong:0,hints:0}; connMoveHandler=null; }
-function openCase(id){
-  if(caseStatus(id)==="locked")return;
-  activeCaseData=JSON.parse(JSON.stringify(caseById(id)));
-  state.cases.current=id; state.cases.step=0;
-  resetCaseScratch(); save();
-  enterStep();
-  if(!state.cases.onboarded){ state.cases.onboarded=1; save(); caseToast(t("caseOnboard"), 5200); }
-}
-function exitToCasebook(){ stopAmbient(); activeCaseData=null; resetCaseScratch(); lens={order:[],label:""};
-  go({screen:"casebook", caseId:null, sceneId:null, sceneMode:null}); }
-function enterStep(){
-  var c=activeCaseData; if(!c)return;
-  if(state.cases.step>=c.steps.length){ solveCase(); return; }
-  var st=c.steps[state.cases.step]; connTap=null; connMoveHandler=null; stepProgress=0;
-  go({screen:"board", caseId:c.id, sceneId:null, sceneMode:null});
-  if(st.kind==="predict"){ doPredict(st); }
-}
-function advanceStep(){ state.cases.step++; save(); enterStep(); }
-function caseLabel(pinId){ var p=pinById(pinId); if(!p)return""; if(p.kind==="photo"){ var c=charById(p.ref); return c?L(c,"name"):""; } var s=sceneById(p.ref); return s?L(s,"title"):""; }
-function evidenceNeed(){ return Math.ceil(activeCaseData.evidence.length/2); }
-function evidenceSeen(){ return activeCaseData.evidence.filter(function(e){return state.cases.examined[e.scene];}).length; }
-function evidenceGateOK(){ return !!state.cases.solved[activeCaseData.id] || evidenceSeen()>=evidenceNeed(); }
-function registerWrong(){ caseCost.wrong++; sfx("buzz");
-  if(caseCost.wrong>=3){ verdictOverlay(false,t("notEnough"),true,null); return true; }
-  return false;
-}
-function doAccuse(pinId){
-  var st=activeCaseData.steps[state.cases.step];
-  if(accuseCorrect(st,pinId)){ sfx("stamp"); verdictOverlay(true,L(st,"because"),false,advanceStep); }
-  else { flashWrongPin(pinId); if(!registerWrong()) caseToast(t("wrongAccuse")); }
-}
-function doConnectTap(pinId){
-  var st=activeCaseData.steps[state.cases.step];
-  if(connTap===null){ connTap=pinId; markPinSelected(pinId,true); startPending(pinId); caseToast(t("pickedPin",{n:caseLabel(pinId)})); return; }
-  if(connTap===pinId){ markPinSelected(pinId,false); connTap=null; clearPending(); return; }
-  var from=connTap,to=pinId; markPinSelected(from,false); connTap=null; clearPending();
-  if(linkExpectedAt(st,stepProgress,from,to)){
-    caseLinks.push([from,to]); stepProgress++; sfx("pluck"); paintCaseStrings();
-    if(stepProgress>=st.links.length){ verdictOverlay(true,L(st,"because"),false,advanceStep); }
-  } else { flashWrongPin(from); flashWrongPin(to); if(!registerWrong()) caseToast(t("wrongOrder")); }
-}
-function doPredict(st){
-  var d=document.getElementById("dossier");
-  var opts=st.options.map(function(o,i){return '<button class="predopt" data-i="'+i+'">'+L(o,"label")+'</button>';}).join("");
-  d.innerHTML='<div class="predict"><div class="predq">'+L(st,"prompt")+'</div><div class="predopts">'+opts+'</div><div class="predtag">'+t("callIt")+'</div></div>';
-  d.onclick=null; d.classList.remove("hidden");
-  d.querySelectorAll(".predopt").forEach(function(b){ b.onclick=function(){
-    var i=+b.dataset.i, okFlag=(i===st.answer); recordInstinct(okFlag); b.classList.add(okFlag?"good":"bad");
-    d.querySelectorAll(".predopt").forEach(function(x){x.onclick=null;});
-    setTimeout(function(){ d.classList.add("hidden"); advanceStep(); },700);
-  };});
-}
-function verdictOverlay(ok,because,autoReveal,onContinue){
-  var d=document.getElementById("dossier");
-  var stamp=ok?t("caseClosed"):t("coldCase"), btn=ok?"&#9656;":t("revealNow");
-  d.innerHTML='<div class="verdict '+(ok?"ok":"cold")+'"><div class="vpaper"><div class="stamp">'+stamp+'</div>'
-   +(because?'<p class="vbecause"><b>'+t("becauseLab")+':</b> '+because+'</p>':'')
-   +'<button class="vbtn">'+btn+'</button></div></div>';
-  d.onclick=null; d.classList.remove("hidden");
-  d.querySelector(".vbtn").onclick=function(){ d.classList.add("hidden");
-    if(ok){ if(onContinue) onContinue(); }
-    else if(autoReveal){ softSolveAndReveal(); }
-  };
-}
-function solveCase(){
-  var c=activeCaseData, id=c.id, prev=state.cases.solved[id];
-  var rating=ratingFromCost(caseCost.wrong,caseCost.hints); if(prev&&prev.rating>rating)rating=prev.rating;
-  state.cases.solved[id]={rating:rating,wrong:caseCost.wrong,hints:caseCost.hints};
-  state.cases.current=null; state.cases.justSolved=id; save();
-  playReveal((c.revealSeq||[]).slice(), function(){ if(id==="c7-fog") go({screen:"ending",caseId:null,sceneId:null,sceneMode:null}); else exitToCasebook(); });
-}
-function softSolveAndReveal(){
-  var c=activeCaseData, id=c.id, prev=state.cases.solved[id];
-  var rating=prev?Math.max(prev.rating,1):1;
-  state.cases.solved[id]={rating:rating,wrong:caseCost.wrong,hints:caseCost.hints};
-  state.cases.current=null; save();
-  playReveal((c.revealSeq||[]).slice(), function(){ if(id==="c7-fog") go({screen:"ending",caseId:null,sceneId:null,sceneMode:null}); else exitToCasebook(); });
-}
+/* === 屏幕层:标题页 + 账房席全流程 ===
+   v2/v3 的旧推理案件流程(案卷夹/指认/连线/直觉准星/判决成色)已在 v4 整体下线,
+   连同它在 board/render/rules/i18n/styles 里的分支一并删除。开盘夜复用了其中两个
+   函数,所以它们留在这里的最前面:查证一幕(scout)与从幕里退回盘口板。 */
+
+/* 查证一幕:标记已查证(赔率梯度与落注窗口都吃这个计数),进 scout 模式播这一幕。 */
 function examineEvidence(sceneId){
   state.cases.examined[sceneId]=1; save();
   var sc=sceneById(sceneId); startAmbient(sc?sc.season:0); sfx("enter");
   go({screen:"scene", sceneId:sceneId, sceneMode:"scout"});
 }
+/* scout 幕里那颗"回案子"的按钮:route.caseId 没动过,回去还是同一夜的盘口板。 */
 function backToCaseBoard(){ stopAmbient(); go({screen:"board", sceneId:null, sceneMode:null}); }
-function useHunch(){
-  var c=activeCaseData, st=c.steps[state.cases.step]; if(!st)return; caseCost.hints++;
-  if(st.kind==="accuse"){
-    var wrong=st.suspects.filter(function(p){return p!==st.answer;});
-    if(wrong.length){ var victim=wrong[0]; st.suspects=st.suspects.filter(function(p){return p!==victim;});
-      var dd=document.querySelector('.pin[data-pin="'+victim+'"]');
-      /* Task 4 遗留:原来这里写 dd.onclick=null / dd.onkeydown=null —— 图钉的监听是
-         pinEl() 用 addEventListener 挂的,置 on* 属性一个都摘不掉,排除掉的嫌疑人照样可点。
-         改成克隆替换:复制出的节点不带任何监听,这才真的把它按灭。 */
-      if(dd&&dd.parentNode){
-        dd.className="pin "+pinById(victim).kind+" dim";
-        dd.removeAttribute("tabindex"); dd.removeAttribute("role");
-        dd.parentNode.replaceChild(dd.cloneNode(true),dd);
-      } }
-  } else if(st.kind==="connect"){ var next=st.links[stepProgress]; if(next) markPinSelected(next[0],true); }
-  sfx("tick");
-}
-function renderCasebook(r){
-  screenHostReset();
-  var inst=state.instinct.total?(t("instinctLab")+" "+state.instinct.correct+"/"+state.instinct.total):"";
-  var cards=CASES.map(function(c){
-    var stt=caseStatus(c.id), sv=state.cases.solved[c.id];
-    var stars=sv?("★★★".slice(0,sv.rating)+"☆☆☆".slice(0,3-sv.rating)):"";
-    var fresh=(state.cases.justSolved===c.id)?" justsolved":"";
-    var inner='<span class="fo-tab">'+c.no+'</span><span class="fo-ttl">'+L(c,"title")+'</span>';
-    if(stt==="locked") inner+='<span class="fo-rope"></span><span class="fo-seal">SEALED</span>';
-    else if(stt==="solved") inner+='<span class="fo-stamp">CASE CLOSED</span><span class="fo-stars">'+stars+(sv.wrong?'<i>✕'+sv.wrong+'</i>':'')+'</span>';
-    else inner+='<span class="fo-open"></span><span class="fo-hint">'+t("openFile")+'</span>';
-    return '<button class="ccard fo '+stt+fresh+'" data-c="'+c.id+'"'+(stt==="locked"?" disabled":"")+'>'+inner+'</button>';
-  }).join("");
-  var el=document.getElementById("casebook");
-  el.innerHTML='<div class="cb-head"><button class="cb-back">&#9664; '+t("freeBrowse")+'</button><h2>'+t("casebook")+'</h2><div class="cb-inst">'+inst+'</div></div>'
-   +'<div class="cb-grid">'+cards+'</div>';
-  if(state.cases.justSolved){ state.cases.justSolved=null; save(); }
-  el.querySelectorAll(".ccard:not(.locked)").forEach(function(b){ b.onclick=function(){ openCase(b.dataset.c); }; });
-  /* Task 4 遗留:跳回自由板时要把案件运行时草稿与真相回放队列一起清掉,
-     否则下一次 renderBoard 会误认为"还在案子里",回放队列也会串到别的流程上。 */
-  el.querySelector(".cb-back").onclick=function(){
-    activeCaseData=null; resetCaseScratch(); clearReveal(); stopAmbient();
-    go({screen:"board", caseId:null, sceneId:null, sceneMode:null});
-  };
-}
-function renderFinalVerdict(r){
-  screenHostReset();
-  var el=document.getElementById("casebook");
-  var solved=Object.keys(state.cases.solved).length;
-  var totRating=CASES.reduce(function(a,c){var s=state.cases.solved[c.id];return a+(s?s.rating:0);},0);
-  el.innerHTML='<div class="final"><h2>'+t("finalVerdict")+'</h2>'
-   +'<div class="final-stats">'+solved+'/7 · ★ '+totRating+'/21 · '+t("instinctLab")+' '+state.instinct.correct+'/'+state.instinct.total+'</div>'
-   +'<p class="final-line">'+t("finalLine")+'</p><button class="vbtn" id="final-done">'+t("casebook")+'</button></div>';
-  el.querySelector("#final-done").onclick=function(){ go({screen:"casebook"}); };
-}
+
+/* ---------- 标题页 ---------- */
 function renderTitle(r){
  var el=document.getElementById("title");
  /* 三入口:入席(选轨→席位厅) / 警方档案室(自由板,原样保留) / 继续 */

@@ -56,8 +56,15 @@ ok(Object.keys(G.nextRoute({},{})).length===0, 'nextRoute of empties is empty');
 
 // === route defaults + reserved screen ids ===
 ok(G.route && G.route.screen==="title", 'initial route is the title screen');
-["title","track","hall","board","scene","casebook","ledger","ending","archive"]
+["title","track","hall","board","scene","ledger","ending"]
   .forEach(s => ok(G.ROUTE_SCREENS.indexOf(s)>-1, 'ROUTE_SCREENS reserves "'+s+'"'));
+// the retired deduction flow's two screens are GONE, not merely unreachable — if a
+// stray go({screen:"casebook"}) ever comes back, this catches it at build time.
+["casebook","archive"]
+  .forEach(s => ok(G.ROUTE_SCREENS.indexOf(s)===-1, 'ROUTE_SCREENS no longer carries the retired "'+s+'" screen'));
+ok(G.ROUTE_SCREENS.length===7, 'ROUTE_SCREENS is exactly the 7 live screens');
+// #casebook stays in ROUTE_SECTIONS: it is a DOM container id (the host for the
+// track / hall / ending full-page screens), not a route screen.
 ok(G.ROUTE_SECTIONS.join(",")==="title,board,scene,casebook", 'ROUTE_SECTIONS matches shell.html sections');
 
 // === L() / LAlt() ===
@@ -130,7 +137,7 @@ ok(G.ROUTE_SECTIONS.join(",")==="title,board,scene,casebook", 'ROUTE_SECTIONS ma
   ok(G.t("followThread").indexOf("{n}")>-1, 't() with no vars leaves placeholders verbatim');
   ok(G.t("followThread",{})==="追这条线 · {n} 幕", 't() with empty vars leaves placeholders verbatim');
   ok(G.t("followThread",{other:1})==="追这条线 · {n} 幕", 't() leaves unknown placeholders alone');
-  ok(G.t("evGate",{n:0})==="先查阅证物再下结论 · 还差 0 条", 't() interpolates 0 (not treated as missing)');
+  ok(G.t("charScenes",{n:9,seen:0})==="出现在 9 幕 · 已读 0/9", 't() interpolates 0 (not treated as missing)');
 }
 
 // === every T key is bilingual and non-empty (the run.mjs *Zh/*En scan does not cover T) ===
@@ -153,9 +160,17 @@ ok(G.ROUTE_SECTIONS.join(",")==="title,board,scene,casebook", 'ROUTE_SECTIONS ma
 // === keys added by Task 4 are actually present (guards against a half-applied sweep) ===
 [
   "relMap","bySeries","familyTree","shelbys","factionsLab","followThread","watchSeries",
-  "charScenes","followChar","openFile","caseOnboard","evGate","notEnough","wrongAccuse",
-  "wrongOrder","pickedPin","backToCase","propDone","goOn","fileCase","finalLine"
+  "charScenes","followChar","backToCase","propDone","goOn","fileCase"
 ].forEach(k => ok(typeof G.T[k]==="object", 'Task 4 T key present: '+k));
+
+// === the retired deduction flow's词条 are gone, not just unused ===
+// (they cost bytes in every build and read as live copy to anyone grepping T)
+[
+  "board","prev","next","investigate","casebook","accuseHint","connectHintT","callIt",
+  "caseClosed","coldCase","becauseLab","revealNow","hunch","instinctLab","solvedLab",
+  "lockedLab","finalVerdict","openFile","caseOnboard","evGate","notEnough","wrongAccuse",
+  "wrongOrder","pickedPin","finalLine"
+].forEach(k => ok(G.T[k]===undefined, 'retired T key removed: '+k));
 
 console.log(`route.test: ${checks} checks, ${fails} failures`);
 process.exit(fails ? 1 : 0);
