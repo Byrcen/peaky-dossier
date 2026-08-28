@@ -301,11 +301,13 @@ var SCENES=[
   art:(function(){eReset();
    var S={col:"#14120c",hat:"cap",pid:"",pid2:"",rim:"",so:0};
    return svgScene(
-    eDefs('<linearGradient id="k1s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f7460"/><stop offset="0.62" stop-color="#b3ab80"/><stop offset="1" stop-color="#f0dfae"/></linearGradient>'
+    eDefs('<linearGradient id="k1s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#33362c"/><stop offset="0.46" stop-color="#6e6a51"/><stop offset="0.7" stop-color="#b0a37c"/><stop offset="1" stop-color="#585440"/></linearGradient>'
      +ePats("k1a","#22200f",0.5,1,6,"fm")+ePats("k1b","#f2e5bc",0.3,1,-58,"f")
      +eSmokeF("k1m",9))
     /* 天:午后低斜日从画右横扫;看台层叠剪影 + 旗绳(intel 锚) */
     +ly("sky",'<path d="M0 0h680v240H0Z" fill="url(#k1s)"/><path d="M0 0h680v240H0Z" fill="url(#k1af)" opacity=".3"/>'
+     /* 天顶压一层烟霾(借 k1m 揉软边):亮的只留在日轮那一段,画幅上缘不许发白 */
+     +'<g filter="url(#k1m)"><path d="M-30 -40H710V92Q340 124-30 92Z" fill="#211e16" opacity=".66"/></g>'
      +'<path d="M-30 104L58 96L62 118L148 110L152 134L244 126L248 152L306 148L306 240L-30 240Z" fill="#221f14"/>'
      +'<path d="M-30 104L58 96L62 118L148 110L152 134L244 126L248 152L306 148L306 240L-30 240Z" fill="url(#k1bf)" opacity=".1"/>'
      +'<path d="M-30 86L60 78L64 96L-30 104Z" fill="#151309"/>'
@@ -315,12 +317,12 @@ var SCENES=[
      +'<path d="M158 82l14 2-11 12ZM202 100l14 2-11 12ZM290 100l13-3-6 15ZM334 88l13-3-6 15Z" fill="#2a2718"/>'
      +'<circle cx="250" cy="119" r="4" fill="#3a3520"/>'
      /* 远处赛道弯线 + 两三点奔马 + 一层扬尘 */
-     +'<path d="M306 226Q470 214 710 222L710 236L306 240Z" fill="#8d8a62"/>'
+     +'<path d="M306 226Q470 214 710 222L710 236L306 240Z" fill="#69674a"/>'
      +'<path d="M418 224l7-4 4 4-3 4-7 1ZM450 221l7-4 4 4-3 4-7 1ZM484 223l7-4 4 4-3 4-7 1Z" fill="#231f12"/>'
-     +'<g filter="url(#k1m)" fill="#e6dab0" opacity=".3"><ellipse cx="500" cy="228" rx="200" ry="14"/><ellipse cx="230" cy="244" rx="180" ry="12"/></g>')
+     +'<g filter="url(#k1m)" fill="#ada47f" opacity=".28"><ellipse cx="500" cy="228" rx="200" ry="14"/><ellipse cx="230" cy="244" rx="180" ry="12"/></g>')
     /* 中景:草皮 → 盘口摊位 + 赔率黑板 → 隔板对峙的两人 */
-    +ly("mid",'<path d="M-30 236H710V562H-30Z" fill="#3c422a"/><path d="M-30 236H710V562H-30Z" fill="url(#k1af)" opacity=".42"/>'
-     +'<path d="M-30 236H710V246H-30Z" fill="#b4ab7c" opacity=".5"/>'
+    +ly("mid",'<path d="M-30 236H710V562H-30Z" fill="#2c3120"/><path d="M-30 236H710V562H-30Z" fill="url(#k1af)" opacity=".5"/>'
+     +'<path d="M-30 236H710V246H-30Z" fill="#877f5d" opacity=".5"/>'
      /* 围观的四顶帽子:远景只要轮廓,不必上骨架 */
      +'<path d="M83 296v-20h7v20ZM95 296v-20h7v20ZM81 278v-28q-1-11 11-12 12 1 11 12v28ZM86 236q0-8 6-8t6 8v4h-12ZM84 239q8-4 16 0v3q-8-3-16 0ZM121 292v-18h6v18ZM132 292v-18h6v18ZM119 276v-26q-1-10 10-11 11 1 10 11v26ZM124 236q0-7 5-7t5 7v4h-10ZM122 239q7-3 14 0v3q-7-3-14 0ZM551 300v-20h7v20ZM563 300v-20h7v20ZM549 282v-30q-1-11 11-12 12 1 11 12v30ZM554 238q0-8 6-8t6 8v4h-12ZM546 242q14-6 28 0v4q-14-5-28 0ZM597 296v-18h6v18ZM608 296v-18h6v18ZM595 280v-28q-1-10 11-11 12 1 11 11v28ZM600 240q0-7 5-7t5 7v4h-10ZM598 243q7-3 14 0v3q-7-3-14 0Z" fill="#14120c"/>'
      +eLine("M85 239q8-4 16 0M123 239q7-3 14 0M547 242q13-5 26 0M599 243q7-3 14 0","#c9c0a0",1.3,0.45)
@@ -337,20 +339,24 @@ var SCENES=[
      /* 长影一律拖向画左 */
      +'<g fill="#1b1e12" opacity=".55"><path d="M262 432L120 468L164 480L292 446ZM414 432L268 470L312 482L440 446Z"/></g>'
      /* 汤米:手插大衣袋,纹丝不动 */
-     +eFig("stand",268,432,2.2,{col:"#0d0b07",hat:"cap",pid:"k1bf",pid2:"k1bm",rim:"#f0dfae",ro:0.5,rw:1.5,so:0.45})
+     +eFig("stand",268,432,2.2,{col:"#0d0b07",hat:"cap",pid:"k1bf",pid2:"k1bm",rim:"#f6e8c0",ro:0.62,rw:1.6,so:0.45})
      /* Kimber:前倾伸臂,一指戳到汤米胸前(stand-gun-raised 骨架反向借位:枪管即那根手指) */
      +eFig("stand-gun-raised",414,432,2.25,{col:"#0d0b07",hat:"fedora",pid:"k1bf",pid2:"k1bm",rim:"",so:0.45,flip:true})
      +eLine("M448 274Q456 320 446 372M440 372Q444 420 438 432","#f2e5bc",1.7,0.6)
      +eLine("M404 252Q380 256 356 264L337 272M335 272H300","#f7ecc8",2.2,0.85))
-    /* 前景:白围栏横杆斜切下缘 + 一束踩烂的马票 */
-    +ly("fg",'<path d="M-30 470L710 410V428L-30 488Z" fill="#a9a382"/>'
-     +'<path d="M-30 524L710 458V474L-30 540Z" fill="#9e987e"/>'
-     +'<path d="M-30 470L710 410V416L-30 476Z" fill="#dfd7ae"/>'
-     +'<path d="M-30 524L710 458V464L-30 530Z" fill="#d6cea6"/>'
-     +'<path d="M100 478h15v90h-15ZM452 448h15v90h-15Z" fill="#9e987e"/>'
-     +eLine("M115 480v88M467 450v86","#e2daae",1.4,0.5)
-     +'<path d="M182 528l26-8 5 12-26 8ZM234 542l24-9 5 12-25 8ZM290 524l26-8 4 12-25 8ZM520 502l24-8 5 12-25 8Z" fill="#ddd4ac" opacity=".8"/>'
-     +'<path d="M0 536Q340 520 680 536L680 562L0 562Z" fill="#191b10" opacity=".7"/>')
+    /* 前景:围栏横杆压成剪影(只在上棱留一条日照缘光)+ 一束踩烂的马票 */
+    +ly("fg",'<path d="M-30 470L710 410V428L-30 488Z" fill="#0e0c07"/>'
+     +'<path d="M-30 524L710 458V474L-30 540Z" fill="#0b0906"/>'
+     +'<path d="M100 478h15v90h-15ZM452 448h15v90h-15Z" fill="#0c0a06"/>'
+     +eLine("M-30 470L710 410M-30 524L710 458","#d8caa0",1.6,0.62)
+     +eLine("M115 480v88M467 450v86","#9c8452",1.2,0.3)
+     +'<path d="M182 528l26-8 5 12-26 8ZM234 542l24-9 5 12-25 8ZM290 524l26-8 4 12-25 8ZM520 502l24-8 5 12-25 8Z" fill="#a89f7c" opacity=".55"/>'
+     /* 两角与画右压黑,把摊牌的两个人夹在中央 */
+     +'<path d="M-30 562V496Q46 480 118 500L158 562Z" fill="#080704"/>'
+     +'<path d="M710 562V452Q622 480 574 562Z" fill="#080704"/>'
+     +'<path d="M596 196h18v366h-18ZM656 172h20v390h-20Z" fill="#080704"/>'
+     +eLine("M596 198v358M656 174v382","#8a7346",1.1,0.26)
+     +'<path d="M0 536Q340 520 680 536L680 562L0 562Z" fill="#0a0b06" opacity=".88"/>')
    ,{tone:0.1,vig:0});})()},
  {id:"s1-showdown",season:1,no:"06",year:"1919",titleZh:"赛道摊牌",titleEn:"The racecourse showdown",
   taleZh:"Kimber 枪杀替汤米挡子弹的丹尼;汤米一枪爆头 Kimber,拿下赛道。Grace 身份败露,远走伦敦。",
@@ -1014,15 +1020,18 @@ var SCENES=[
   cast:["michael","hughes","tommy","charlie"],threads:[],hotspots:[{kind:"advance",x:352,y:268,prop:"knife"},{kind:"intel",x:258,y:376}],
   art:(function(){eReset();
    return svgScene(
-    eDefs('<linearGradient id="h3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2eaee"/><stop offset="1" stop-color="#8d9aa4"/></linearGradient>'
+    eDefs('<linearGradient id="h3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93989b"/><stop offset="1" stop-color="#5b646a"/></linearGradient>'
      +ePats("h3a","#070910",0.6,1,-26,"fm")+ePats("h3b","#cfdae2",0.3,1,-60,"fm")+eFogF("h3d",12))
     /* 礼拜堂:一扇尖拱花窗是唯一光源,后墙十字架把影子拉过整面墙 */
     +ly("sky",'<path d="M0 0h680v560H0Z" fill="#0a0c12"/><path d="M0 0h680v560H0Z" fill="url(#h3af)" opacity=".7"/>'
      +'<path d="M428 254V130Q428 58 496 58Q564 58 564 130V254Z" fill="url(#h3w)"/>'
+     /* 铅条网格 + 一层排线压在玻璃上:窗只作背景,不许当主光斑 */
+     +'<path d="M428 254V130Q428 58 496 58Q564 58 564 130V254Z" fill="url(#h3af)" opacity=".62"/>'
+     +'<path d="M450 74v180M472 60v194M520 60v194M542 76v178M432 106h128M430 148h132M428 216h136" stroke="#0d1016" stroke-width="2" fill="none"/>'
      +'<path d="M428 178h136M492 58v196M452 200h88v54h-88z" stroke="#0d1016" stroke-width="4.5" fill="none"/>'
      +'<circle cx="496" cy="128" r="20" fill="none" stroke="#0d1016" stroke-width="4.5"/>'
      +'<path d="M414 254h164v12H414Z" fill="#0b0d12"/>'
-     +eLine("M429 130Q429 59 495 59M414 255h162","#eef4f8",1.5,0.5)
+     +eLine("M429 130Q429 59 495 59M414 255h162","#b9c6d0",1.5,0.42)
      /* 后墙十字架 + 被拉长的影子 */
      +'<path d="M286 120h20v128h-20zM262 154h68v18h-68z" fill="#080a0f"/>'
      +'<path d="M470 396l30-6 40 138-32 10ZM450 432l84-16 7 26-84 18Z" fill="#05070c" opacity=".62"/>'
@@ -1034,18 +1043,29 @@ var SCENES=[
      +'<path d="M428 258h140L392 562H86Z" fill="#dae4ea" opacity=".1"/>'
      +'<path d="M470 258h60L332 562H206Z" fill="#e6eef2" opacity=".1"/>'
      +'<path d="M-30 352H710V356H-30Z" fill="#8b98a2" opacity=".16"/>'
-     /* 襁褓里的查理:只有一角落在光柱边缘(intel 锚) */
-     +'<ellipse cx="258" cy="390" rx="38" ry="11" fill="#080a0f"/>'
-     +'<path d="M222 388q-6-20 13-28 24-10 46 3 17 10 10 21-9 12-36 11t-33-7Z" fill="#c3cfd8"/>'
-     +'<path d="M240 364v30M256 362v33" stroke="#98a6b1" stroke-width="2.4" fill="none"/>'
-     +'<ellipse cx="274" cy="373" rx="8.5" ry="7" fill="#3c454d"/>'
-     +eLine("M223 384q-4-18 14-24 23-9 42 4","#f4f9fc",1.7,0.8)
-     /* 休斯:跪伏,教袍摊开如一滩黑,只有秃顶那一块吃光 */
-     +eFig("kneel-fallen",240,480,1.98,{col:"#050609",hat:"none",pid:"h3bf",pid2:"h3bm",rim:"#c8d6e0",ro:0.62,rw:1.35,so:0.8})
-     +'<path d="M316 404q12-9 24-1-11 10-24 1Z" fill="#dbe5ec"/>'
+     /* 襁褓里的查理:裹布横缠,只有朝窗的一角吃到光(intel 锚) */
+     +'<ellipse cx="258" cy="392" rx="38" ry="10" fill="#080a0f"/>'
+     +'<path d="M222 388q-6-20 13-28 24-10 46 3 17 10 10 21-9 12-36 11t-33-7Z" fill="#7e8b96"/>'
+     +'<path d="M240 360q6 34 2 41M262 360q5 33 1 39" stroke="#0d1016" stroke-width="3" fill="none" opacity=".85"/>'
+     +'<ellipse cx="276" cy="372" rx="9" ry="8" fill="#0d1016" opacity=".5"/>'
+     +eLine("M223 384q-4-18 14-24 23-9 42 4","#cfdae2",1.6,0.62)
+     /* 休斯:跪着的教袍剪影 —— 钟形袍摆 + 垂袖 + 后仰的头,喉咙正送到刀下 */
+     +'<ellipse cx="330" cy="508" rx="76" ry="13" fill="#070910"/>'
+     +'<path d="M256 508C258 458 268 432 288 414C298 405 306 400 316 398L370 404C384 412 392 424 398 442C408 468 410 490 410 508Z" fill="#050609"/>'
+     +eShade(["M256 508C258 458 268 432 288 414C298 405 306 400 316 398L370 404C384 412 392 424 398 442C408 468 410 490 410 508Z",
+       "M344 400L370 404C384 412 392 424 398 442C408 468 410 490 410 508h-66Z"],"h3bf",0.46)
+     +'<path d="M292 430q-16 26-14 58l20 3q-2-30 12-54Z" fill="#050609"/>'
+     +'<path d="M328 398q-5-14 7-21 12-7 22 1 9 7 3 19Z" fill="#080b11"/>'
+     +'<ellipse cx="346" cy="374" rx="16" ry="12" fill="#161c24"/>'
+     /* 罗马领:全幕第二亮的一小块 —— 有它这团黑才认得出是个神父 */
+     +'<path d="M324 396l34 5-1 9-34-5Z" fill="#e8f1f6"/>'
+     /* 袍摆左沿留一道黑缝,不让教袍和襁褓糊成一块 */
+     +eLine("M286 420q-22 36-26 86","#000205",3,0.85)
+     +eLine("M334 364q12-7 23 2M324 397l33 5","#f2f8fc",1.8,0.82)
+     +eLine("M370 404q16 10 26 38 11 28 13 66","#cfe0ea",2.2,0.66)
      +'<path d="M186 478q54-26 130-16l6 20q-74-6-132 12Z" fill="#050609"/><path d="M188 480q54-24 128-15" fill="none" stroke="#8fa0ac" stroke-width="1.3" opacity=".34"/>'
-     /* 迈克尔:立在他身后,面部全黑,只有执刀的那只手背有光 */
-     +eFig("stand",416,488,2.12,{col:"#040508",hat:"cap",pid:"h3bf",pid2:"h3bm",rim:"#9fb0bc",ro:0.4,rw:1.2,so:0.75})
+     /* 迈克尔:立在他身后,面部全黑;缘光集中到他身上 —— 全幕的光该落在动手的人 */
+     +eFig("stand",416,488,2.12,{col:"#040508",hat:"cap",pid:"h3bf",pid2:"h3bm",rim:"#eaf3f8",ro:0.72,rw:1.7,so:0.75})
      +'<g fill="#040508"><path d="M402 340q-18-22-40-38l-14 15q22 15 38 35Z"/>'
      +'<path d="M344 316q-4-16 0-28l17 3q-3 10 0 22Z"/><circle cx="352" cy="292" r="9"/></g>'
      /* 刀:全画最高亮点(advance 锚) */
