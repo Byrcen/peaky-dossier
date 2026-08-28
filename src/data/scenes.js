@@ -2,15 +2,193 @@ var SCENES=[
  {id:"prologue",season:0,no:"00",year:"1919",titleZh:"凭浴血黑帮之名",titleEn:"By order of the Peaky Blinders",
   taleZh:"战后的小希思,煤烟与马蹄。汤米从战壕归来,帽檐缝着剃刀,眼里是一整座城市的野心。",
   taleEn:"Post-war Small Heath — smoke and hooves. Tommy rides back from the trenches with razors in his cap and a whole city in his eyes.",
-  cast:["tommy","polly"],threads:[],art:SVG_PROLOGUE()},
+  cast:["tommy","polly"],threads:[],hotspots:[{kind:"advance",x:340,y:246,prop:"cap"},{kind:"intel",x:240,y:360}],
+  art:(function(){eReset();
+   var LW="M-30 96L318 243L318 308L-30 492Z",RW="M710 110L452 239L452 310L710 458Z",
+       GR="M-30 492L318 308L452 310L710 458L710 562L-30 562Z";
+   return svgScene(
+    eDefs('<linearGradient id="p0s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25241c"/><stop offset="0.6" stop-color="#786b46"/><stop offset="1" stop-color="#efd39d"/></linearGradient>'
+     +'<linearGradient id="p0r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcab7a"/><stop offset="0.26" stop-color="#4a4330"/><stop offset="1" stop-color="#13100a"/></linearGradient>'
+     +ePats("p0a","#171004",0.55,1,4,"f")+ePats("p0b","#f0dcae",0.3,1,-60,"f")
+     +eGlowDef("p0g","#ffdba0",0.68)+eSmokeF("p0m",7))
+    /* 天:黎明逆光,街尽头一轮低日;烟囱群把烟压成贴天的一层 */
+    +ly("sky",'<path d="M0 0h680v320H0Z" fill="url(#p0s)"/><path d="M0 0h680v320H0Z" fill="url(#p0af)" opacity=".5"/>'
+     +'<ellipse cx="400" cy="252" rx="94" ry="78" fill="url(#p0g)"/>'
+     +'<circle cx="400" cy="252" r="18" fill="#fbe8b6" opacity=".82"/>'
+     +'<g filter="url(#p0m)" fill="#6d6349" opacity=".44"><ellipse cx="150" cy="52" rx="200" ry="32"/><ellipse cx="500" cy="40" rx="200" ry="26"/></g>')
+    /* 中景:街面(远亮近暗)→ 两列排屋 → 门洞里的波莉 → 逆光的马与骑者 */
+    +ly("mid",'<path d="'+GR+'" fill="url(#p0r)"/>'
+     /* 石板缝全部指向灭点 (386,272) */
+     +'<path d="M-40 562L322 310M144 562L354 310M300 562L382 309M470 562L406 309M700 556L444 311" stroke="#0d0a06" stroke-width="1.8" fill="none" opacity=".5"/>'
+     +'<path d="M50 562L338 310M226 562L368 310M386 562L394 308M584 562L426 310" stroke="#cbb98c" stroke-width="1" fill="none" opacity=".2"/>'
+     +'<path d="M-30 502Q340 452 710 502M-30 434Q340 394 710 434" stroke="#0d0a06" stroke-width="1.3" fill="none" opacity=".34"/>'
+     /* 湿石板上那道日照反光,从日轮正下方铺到脚边 */
+     +'<path d="M382 310L316 562L500 562L420 310Z" fill="#e2cd9a" opacity=".19"/>'
+     /* 两列排屋:压到近黑,只有檐口吃到一条晨光 */
+     +'<path d="'+LW+'" fill="#0b0906"/><path d="'+LW+'" fill="url(#p0bf)" opacity=".12"/>'
+     +'<path d="'+RW+'" fill="#0a0805"/>'
+     +'<path d="M-6 106h20v-32h-20ZM70 138h18v-28h-18ZM144 170h16v-25h-16ZM216 200h14v-21h-14ZM282 228h12v-17h-12ZM650 140h18v-28h-18ZM576 177h16v-24h-16ZM510 210h13v-19h-13ZM466 232h11v-15h-11Z" fill="#0a0805"/>'
+     +eLine("M-30 96L318 243M710 110L452 239M14 74v33M88 110v29M668 112v29M592 153v25","#d8b878",1.5,0.46)
+     +eLine("M-30 254L318 269M710 249L452 267","#c9a878",0.9,0.15)
+     /* 窗:比墙再深一档的洞;只有一扇亮着 */
+     +'<path d="M24 202L60 209L60 264L24 264ZM108 218L140 224L140 266L108 266ZM640 211L676 202L676 258L640 260ZM556 231L592 222L592 262L556 264Z" fill="#050403"/>'
+     +'<path d="M176 231L204 237L204 268L176 267Z" fill="#3a2510"/>'
+     /* 逆光把影子全部拖向观者 */
+     +'<path d="M284 406Q258 480 232 562L460 562Q430 476 416 406Z" fill="#0c0906" opacity=".45"/>'
+     /* 门洞与阶前的波莉(intel 锚) */
+     +'<path d="M208 366L208 292L252 274L252 343Z" fill="#241a0e"/>'
+     +eLine("M208 366V292L252 274","#a8874e",1.3,0.42)
+     +eFig("woman-dress",238,372,1.12,{col:"#090705",hat:"cloche",pid:"p0bf",pid2:"",rim:"#c9a878",ro:0.44,rw:1.1,so:0.5})
+     /* 马与骑者:缘线只留在朝日的那一侧 */
+     +'<g filter="url(#p0m)"><ellipse cx="340" cy="410" rx="98" ry="10" fill="#0a0806" opacity=".6"/></g>'
+     +eHorse(340,411,1.3,{col:"#080604",pid:"p0bf",rim:"#e6cb92",ro:0.55})
+     +'<path d="M396 269L428 276L426 285L395 278Z" fill="#080604"/>'
+     +eFig("ride",340,310,1.3,{col:"#080604",hat:"cap",pid:"p0bf",pid2:"p0bf",rim:"#e6cb92",ro:0.6,rw:1.4,so:0.7})
+     /* 蹄下扬尘(逆光里是亮的):刚踏上煤烟街道的那一步 */
+     +'<g filter="url(#p0m)"><ellipse cx="366" cy="408" rx="66" ry="13" fill="#d7c399" opacity=".38"/><ellipse cx="292" cy="412" rx="52" ry="9" fill="#d7c399" opacity=".26"/></g>'
+     +eLine("M300 348Q332 341 368 352","#e6cb92",1.2,0.5)
+     /* 帽檐缝着的剃刀(advance 锚):骑者头位上方那一点冷芒 */
+     +eLine("M341 250L358 251","#fff3d2",1.6,0.9)
+     +eProp("cap",340,246,{r:10,star:0.2,cr:1.6,co:0.7}))
+    /* 前景:左侧煤气灯柱 + 湿石板反光条,把这条街夹出来 */
+    +ly("fg",'<path d="M76 562L84 250L98 250L108 562ZM72 250L82 216L98 216L108 250ZM82 216L80 198H100L98 216ZM84 198L82 188H98L96 198Z" fill="#050403"/>'
+     +eLine("M98 252L108 560M98 216L108 250M98 198V216","#d8b878",1.3,0.45)
+     +'<path d="M710 562L710 470Q622 496 578 562Z" fill="#060403"/>'
+     +'<path d="M0 524Q340 508 680 524L680 562L0 562Z" fill="#090705" opacity=".82"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s1-guns",season:1,no:"01",year:"1919",titleZh:"失窃的机枪",titleEn:"The stolen guns",
   taleZh:"一只本不该拿的板条箱。运往利比亚的刘易斯机枪落进帮派手里,惊动了丘吉尔。",
   taleEn:"One crate they were never meant to take. A consignment of Lewis guns bound for Libya falls into gang hands — and reaches Churchill's desk.",
-  cast:["tommy","campbell"],threads:[],art:SVG_GUNS()},
+  cast:["tommy","campbell"],threads:[],hotspots:[{kind:"advance",x:340,y:224,prop:"gun"},{kind:"intel",x:430,y:140}],
+  art:(function(){eReset();
+   var TOP="M256 190L448 184L474 246L230 252Z",HOLE="M274 203L432 198L452 240L252 246Z",
+       FR="M230 252L474 246L478 420L226 428Z";
+   return svgScene(
+    eDefs(ePats("g1a","#060402",0.5,1,10,"f")+ePats("g1b","#ebd2a0",0.3,1,-58,"fm")
+     +eGlowDef("g1g","#ffc86a",0.6)+eSmokeF("g1m",6))
+    /* 背景:库房内不给纯黑 —— 抬到 #15110b 再压暗刻线,否则里面的东西全部同值消失 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#15110b"/><path d="M0 0h680v560H0Z" fill="url(#g1af)" opacity=".46"/>'
+     +'<path d="M-30 396H710V562H-30Z" fill="#0e0b07"/>'
+     /* 屋架大梁 + 斜撑 + 吊索滑轮 */
+     +'<path d="M-30 52H710V78H-30ZM118 78L190 152L174 162L102 84ZM566 78L494 152L510 162L582 84ZM178 78h6v56h-6ZM168 134h28v25h-28ZM174 159h16v14h-16Z" fill="#070503"/>'
+     +eLine("M160 80H540M196 134v25M190 173v11","#c9a878",1.1,0.2)
+     /* 高处一格铁栅窗(intel 锚):全画唯一的冷色,四周有一圈斜的窗洞喇叭口 */
+     +'<path d="M386 92h88v98h-88Z" fill="#221c12"/><path d="M402 108h56v66h-56Z" fill="#39474a"/>'
+     +'<path d="M402 108h56v66h-56Z" fill="url(#g1af)" opacity=".45"/>'
+     +'<path d="M420 108h3v66h-3ZM438 108h3v66h-3ZM402 128h56v3h-56ZM402 150h56v3h-56Z" fill="#100e0c"/>'
+     +eLine("M386 92h88M402 108h56M402 108v66M386 92L402 108M474 92L458 108","#9aa79f",1.1,0.34)
+     /* 远处门口:一个望风的男孩,几乎只剩剪影 */
+     +'<path d="M150 258h48v112h-48Z" fill="#0a0806"/><path d="M156 264h36v106h-36Z" fill="#1d211d"/>'
+     +eLine("M156 264h36M192 264v106","#6e756c",1,0.26)
+     +eFig("stand",174,368,0.62,{col:"#080605",hat:"cap",pid:"",pid2:"",rim:"#8d938a",ro:0.3,rw:0.7}))
+    /* 中景:箱后俯身的汤米 → 撬开的箱 → 箱里的枪 → 灯锥 */
+    +ly("mid",eFig("sit",292,300,2,{col:"#070503",hat:"cap",pid:"g1bf",pid2:"g1bm",rim:"#e8c078",ro:0.62,rw:1.5,so:0.5})
+     /* 举灯的那条手臂:从肩斜伸到箱口正上方 */
+     +'<path d="M294 190L304 174Q322 164 338 158L356 148L362 160L342 168Q322 176 308 196Z" fill="#070503"/>'
+     +eLine("M304 174Q324 163 356 149","#e8c078",1.4,0.55)
+     /* 提灯:提梁 + 灯罩 + 火心 —— 全幅唯一光源 */
+     +'<ellipse cx="364" cy="172" rx="84" ry="74" fill="url(#g1g)"/>'
+     +'<path d="M354 144Q364 132 374 144L370 147Q364 139 358 147Z" fill="#070503"/>'
+     +'<path d="M352 146h24v9h-24ZM356 155q-5 22 0 34h16q5-12 0-34ZM348 187h32v9h-32Z" fill="#0f0a05"/>'
+     +'<path d="M360 158q-4 13 0 20h9q4-7 0-20Z" fill="#ffeab4"/>'
+     +eLine("M376 147L378 155M374 156q5 20 0 32M354 155q-4 20 0 32","#f7cf84",1.2,0.7)
+     /* 灯锥:从灯口斜下罩住箱口 */
+     +'<path d="M358 188L214 320L512 306Z" fill="#ffc86a" opacity=".11"/>'
+     /* 板条箱:箱沿(受光的一圈板厚)→ 箱内的洞 → 枪 → 前脸 */
+     +'<path d="'+TOP+'" fill="#42311a"/><path d="'+TOP+'" fill="url(#g1af)" opacity=".35"/>'
+     +'<path d="'+HOLE+'" fill="#090604"/>'
+     /* 刘易斯机枪:散热筒成束,只有筒背吃到灯光(advance 锚) */
+     +'<path d="M284 240L438 228L440 212L286 224ZM290 220L430 210L432 196L292 206ZM300 202L420 194L421 185L301 193Z" fill="#4e4128"/>'
+     +'<path d="M284 240L438 228L439 220L285 232ZM290 220L430 210L431 204L291 214Z" fill="#221a0f"/>'
+     +'<path d="M438 228q13-2 13 9t-13 9ZM430 210q11-2 11 7t-11 7Z" fill="#63512f"/>'
+     +'<ellipse cx="368" cy="191" rx="21" ry="8" fill="#5c4c2f"/><ellipse cx="368" cy="189" rx="14" ry="5" fill="#2a2113"/>'
+     +'<path d="M286 224L300 216L302 222L288 230Z" fill="#2a2113"/>'
+     +eLine("M286 224L440 212M292 206L432 196M301 193L421 185M348 187q20-5 40 1M440 214q11 2 11 9","#f7e4ae",1.8,0.9)
+     +eLine("M288 231L439 219M292 215L431 205","#8f7443",1.2,0.5)
+     +'<path d="'+FR+'" fill="#1e1609"/><path d="'+FR+'" fill="url(#g1bf)" opacity=".12"/>'
+     +'<path d="M228 326L476 320L478 420L226 428Z" fill="#080604" opacity=".3"/>'
+     +eLine("M231 252L474 246","#f5d795",2.4,0.85)
+     +'<path d="M228 308L476 302M227 362L477 358" stroke="#080604" stroke-width="2.6" fill="none" opacity=".85"/>'
+     +'<path d="M248 250v178M456 246v178" stroke="#080604" stroke-width="3.4" fill="none" opacity=".75"/>'
+     +eLine("M250 252v172M228 310L476 304M232 254v170","#d8b878",1.2,0.3)
+     /* 撬开的箱盖:斜搭在箱口右角,钉尖朝外 */
+     +'<path d="M400 196L462 190L566 250L500 264Z" fill="#33270f"/>'
+     +'<path d="M400 196L462 190L566 250L500 264Z" fill="url(#g1af)" opacity=".4"/>'
+     +'<path d="M462 190L566 250L556 254L455 196Z" fill="#0c0906"/>'
+     +eLine("M401 196L463 191L566 249M424 195L528 256","#e6bc74",1.5,0.55)
+     +'<path d="M476 198l9-7 2 4-8 6ZM512 220l10-6 2 4-9 5Z" fill="#c9a878"/>'
+     /* 地上的撬棍:一头挑起,一点冷芒 */
+     +'<path d="M196 470L292 440L296 448L200 478Z" fill="#0a0806"/>'
+     +eLine("M197 470L292 441","#c9a878",1.3,0.4)
+     /* 灯锥里的浮尘 */
+     +'<g filter="url(#g1m)" fill="#e8cf9c" opacity=".2"><ellipse cx="350" cy="236" rx="118" ry="30"/><ellipse cx="374" cy="178" rx="60" ry="24"/></g>'
+     +eProp("gun",340,224,{g:"g1g",r:15,star:0.26,cr:1.8}))
+    /* 前景:左右两垛板条箱的棱线夹出暗框,右下一只印着钢印 */
+    +ly("fg",'<path d="M-30 300L132 336L128 562L-30 562ZM-30 272L136 306L132 338L-30 304Z" fill="#040302"/>'
+     +eLine("M-30 274L136 307M-30 304L132 337M128 342V556M-30 420L130 448","#a8874e",1.3,0.32)
+     +'<path d="M548 292L710 254L710 562L542 562Z" fill="#040302"/>'
+     +'<path d="M530 384L710 346L710 376L528 414Z" fill="#060504"/>'
+     +eLine("M548 294L710 256M530 386L710 348M528 414L710 376M546 480L710 448","#a8874e",1.3,0.32)
+     +'<path d="M574 428h44v10h-44ZM574 448h30v9h-30ZM628 420h26v9h-26ZM628 440h44v9h-44Z" fill="#463823"/>'
+     +'<path d="M0 512Q340 496 680 512L680 562L0 562Z" fill="#060403" opacity=".84"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s1-campbell",season:1,no:"02",year:"1919",titleZh:"镇压者 Chester Campbell",titleEn:"Inspector Chester Campbell",
   taleZh:"丘吉尔从贝尔法斯特调来北爱督察坎贝尔,奉命追回失窃军火、清剿帮派——他错把大哥亚瑟当头目,一顿毒打。",
   taleEn:"Churchill brings the Ulster detective Campbell from Belfast to recover the guns and crush the gangs — he wrongly takes Arthur for the boss and beats him.",
-  cast:["campbell","arthur","tommy"],threads:[],art:svgScene(bg([['#1a1712',230],['#2a2218',130],['#0e0b08',200]])+chimney(80,195,20)+chimney(150,165,18)+chimney(545,200,22)+smoke(160,165,0.9)+'<line x1="430" y1="120" x2="430" y2="252" stroke="#3a3526" stroke-width="3"/>'+moon(430,264,12,'#e0a64e')+figS(355,452,'police',2.5,'#080706'))},
+  cast:["campbell","arthur","tommy"],threads:[],
+  hotspots:[{kind:"advance",x:422,y:235,prop:"badge"},{kind:"intel",x:260,y:180}],
+  art:(function(){eReset();
+   return svgScene(
+    eDefs(ePats("c1a","#080503",0.55,1,8,"f")+ePats("c1b","#e6cd9c",0.3,1,-60,"fm")
+     +eGlowDef("c1g","#ffc264",0.6)+eSmokeF("c1m",8))
+    /* 背景:砖砌后墙 + 一扇高处铁栅小窗(intel 锚)。墙不给纯黑,不然砖缝全丢 */
+    +ly("sky",'<path d="M0 0h680v434H0Z" fill="#1a150e"/><path d="M0 0h680v434H0Z" fill="url(#c1af)" opacity=".54"/>'
+     +'<path d="M-30 434H710V562H-30Z" fill="#100c08"/>'
+     +'<path d="M-30 152H710M-30 178H710M-30 204H710M-30 230H710M-30 256H710M-30 282H710M-30 308H710M-30 334H710M-30 360H710M-30 386H710M-30 412H710" stroke="#0b0805" stroke-width="2" fill="none" opacity=".7"/>'
+     +'<path d="M96 152v26M204 178v26M312 204v26M420 230v26M528 256v26M150 282v26M258 308v26M366 334v26M474 360v26M96 386v26M582 386v26" stroke="#0b0805" stroke-width="1.8" fill="none" opacity=".5"/>'
+     +'<path d="M226 146h68v70h-68Z" fill="#0b0906"/><path d="M232 152h56v58h-56Z" fill="#33403f"/>'
+     +'<path d="M232 152h56v58h-56Z" fill="url(#c1af)" opacity=".45"/>'
+     +'<path d="M247 152h4v58h-4ZM266 152h4v58h-4ZM232 172h56v4h-56Z" fill="#0d0b09"/>'
+     +eLine("M226 146h68M232 152h56M232 152v58","#8d968e",1.1,0.32)
+     /* 拱外第二名警察:只投影,不入画 */
+     +'<path d="M196 434L192 348Q186 306 206 294Q206 262 214 244Q222 228 234 228Q246 228 254 244Q262 262 262 294Q282 306 276 348L270 434Z" fill="#080604" opacity=".9"/>'
+     +'<path d="M198 296h80v11h-80Z" fill="#080604" opacity=".9"/><circle cx="234" cy="222" r="7" fill="#080604" opacity=".9"/>')
+    /* 中景:吊灯 → 硬光锥 → 椅上的亚瑟 → 举杖到顶点的坎贝尔 */
+    +ly("mid",'<path d="M330 0h5v118h-5Z" fill="#0b0806"/>'
+     +'<path d="M298 146L332 112L366 146Z" fill="#0d0a06"/>'
+     +'<path d="M318 146q-5 20 1 30h26q6-10 1-30Z" fill="#241809"/>'
+     +'<ellipse cx="332" cy="162" rx="98" ry="86" fill="url(#c1g)"/>'
+     +'<path d="M326 152q-4 14 0 22h12q4-8 0-22Z" fill="#ffeab4"/>'
+     +eLine("M299 147h66M320 148q-4 20 1 28","#f2c274",1.4,0.6)
+     /* 硬光锥:灯罩下沿直落到地,边缘不化开 */
+     +'<path d="M300 148L172 474L494 474L364 148Z" fill="#ffc264" opacity=".07"/>'
+     +'<ellipse cx="334" cy="466" rx="150" ry="24" fill="#ffc264" opacity=".07"/>'
+     /* 木椅:后背两根立柱 + 两道横档 + 座面 + 四条腿 */
+     +'<path d="M254 268h10v90h-10ZM344 268h10v90h-10ZM254 272h100v11h-100ZM254 302h100v10h-100Z" fill="#120d08"/>'
+     +'<path d="M246 350h120v14h-120ZM260 364h10v66h-10ZM344 364h10v66h-10ZM278 360h9v70h-9ZM326 360h9v70h-9Z" fill="#151009"/>'
+     +eLine("M247 351h118M256 268v90M346 268v90","#c9a878",1.2,0.34)
+     /* 亚瑟:瘫坐,头垂到胸前,身上一道捆绳 */
+     +eFig("sit",296,430,2,{col:"#080605",hat:"cap",pid:"c1bf",pid2:"c1bm",rim:"#e8bc72",ro:0.52,rw:1.4,so:0.55})
+     +eLine("M262 312Q300 306 344 312M262 326Q300 320 344 326","#b89a5e",1.5,0.55)
+     /* 坎贝尔:面朝亚瑟,双臂把手杖举到顶点 —— 还没落下 */
+     +eFig("stand",420,419,2.4,{col:"#070503",hat:"fedora",pid:"c1bf",pid2:"c1bm",rim:"#e8bc72",ro:0.5,rw:1.5,so:0.5,flip:true})
+     +'<path d="M430 252L446 242Q464 198 468 156L452 152Q446 198 426 242Z" fill="#070503"/>'
+     +'<path d="M448 144h24v16h-24Z" fill="#070503"/>'
+     +'<path d="M464 172L392 88L400 80L472 164Z" fill="#070503"/>'
+     +'<circle cx="396" cy="82" r="8" fill="#070503"/>'
+     +eLine("M446 242Q464 198 468 156M466 170L397 86M394 205L446 203","#e8bc72",1.6,0.62)
+     /* 灯罩四周的薄雾光晕 —— 全幕唯一 blur */
+     +'<g filter="url(#c1m)" fill="#d8bc8a" opacity=".2"><ellipse cx="332" cy="180" rx="82" ry="38"/><ellipse cx="312" cy="300" rx="128" ry="34"/><ellipse cx="334" cy="464" rx="146" ry="22"/></g>'
+     /* 大衣翻领上的警徽(advance 锚) */
+     +'<path d="M416 228L428 231L426 242L414 239Z" fill="#c9a05a"/>'
+     +eLine("M417 229L427 232","#ffeab4",1.4,0.9)
+     +eProp("badge",422,235,{g:"c1g",r:12,star:0.24,cr:1.6}))
+    /* 前景:砖砌门拱的内缘,把审讯室夹成一个洞 */
+    +ly("fg",'<path d="M-30 -20H126V562H-30ZM564 -20H710V562H564ZM120 -20H570V280Q345 -252 120 280Z" fill="#050403"/>'
+     +eLine("M122 280Q345 -252 568 280M126 282V556M564 282V556","#a8874e",1.5,0.36)
+     +'<path d="M130 320H-30M130 366H-30M130 412H-30M560 320H710M560 366H710M560 412H710" stroke="#0a0806" stroke-width="2" fill="none" opacity=".8"/>'
+     +'<path d="M0 508Q340 492 680 508L680 562L0 562Z" fill="#060403" opacity=".85"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s1-grace",season:1,no:"03",year:"1919",titleZh:"卧底歌女 Grace",titleEn:"Grace, the undercover singer",
   taleZh:"Grace Burgess 进驻加里森酒馆当歌女,歌声迷人,却是坎贝尔安插的眼线。",
   taleEn:"Grace Burgess arrives to sing at the Garrison — a beautiful voice, and Campbell's planted informant.",
