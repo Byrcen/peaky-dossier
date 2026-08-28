@@ -257,6 +257,55 @@ function mktApplySettled(card, m, bet, res){
   return card;
 }
 
+/* ---------- 焦点管理(review fix:betSlip / ledgerPage / endingLetter 三个 aria-modal 遮罩共用) ----------
+   _modalFocus(dlg, onTeardown) → teardown()
+   dlg 是那个挂了 role="dialog" aria-modal="true" 的元素。打开时记住 document.activeElement,
+   等 dlg 真正挂进文档(走 fxOnMount,纯构造器返回时它可能还没被调用方 appendChild)后,
+   把焦点送进去(优先 dlg 内第一个可聚焦控件,没有就退回 dlg 本身,补一个 tabindex="-1" 撑住),
+   并挂一个 Tab 循环陷阱(Tab 到最后一个绕回第一个,Shift+Tab 反向)。
+   调用方在自己的每一条关闭路径上(确认/取消/Esc/遮罩点击/×,视各组件实际有哪些)都调同一个
+   teardown():它会摘掉 Tab 监听、跑 onTeardown()(通常就是"把 dlg 从 DOM 里摘掉"这段),
+   再把焦点还给打开前记的那个元素。
+   ledger.js / seat-screens.js 在 build-manifest.mjs / dev.html 里排在 market-ui.js 之后,
+   直接当全局函数调用即可,不用各自抄一份。 */
+var _MODAL_FOCUSABLE_SEL = 'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),' +
+  'select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function _modalFocusables(dlg){
+  if (!dlg || !dlg.querySelectorAll) return [];
+  return Array.prototype.filter.call(dlg.querySelectorAll(_MODAL_FOCUSABLE_SEL), function(el){
+    return el.offsetParent !== null || el === document.activeElement;
+  });
+}
+function _modalFocus(dlg, onTeardown){
+  var prevFocus = (typeof document !== 'undefined') ? document.activeElement : null;
+  var onKeydown = null, done = false;
+  if (dlg && !dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
+
+  fxOnMountSafe(dlg, function(){
+    if (done || !dlg) return;
+    var first = _modalFocusables(dlg)[0];
+    try { (first || dlg).focus(); } catch(e){}
+    onKeydown = function(e){
+      if (e.key !== 'Tab') return;
+      var items = _modalFocusables(dlg);
+      if (!items.length){ e.preventDefault(); dlg.focus(); return; }
+      var f = items[0], l = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === f){ e.preventDefault(); l.focus(); }
+      else if (!e.shiftKey && document.activeElement === l){ e.preventDefault(); f.focus(); }
+    };
+    dlg.addEventListener('keydown', onKeydown);
+  });
+
+  return function teardown(){
+    if (done) return; done = true;
+    if (onKeydown && dlg) dlg.removeEventListener('keydown', onKeydown);
+    if (typeof onTeardown === 'function') onTeardown();
+    if (prevFocus && typeof prevFocus.focus === 'function' && document.contains(prevFocus)){
+      try { prevFocus.focus(); } catch(e){}
+    }
+  };
+}
+
 /* ---------- 落注浮层 ----------
    betSlip(m, odds, seatMoney, onConfirm, onCancel) → overlay element
    注码三档:平注 £2 / 重注 £5 / 梭哈(= seatMoney)。余额不足的档位禁用,
@@ -324,10 +373,13 @@ function betSlip(m, odds, seatMoney, onConfirm, onCancel){
   var payoutEl= ov.querySelector('.slip-payout');
   var closed  = false;
 
+  var teardownFocus = _modalFocus(ov, function(){
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
+  });
   function close(){
     if (closed) return; closed = true;
     document.removeEventListener('keydown', onKey, true);
-    if (ov.parentNode) ov.parentNode.removeChild(ov);
+    teardownFocus();
   }
   function cancel(){ close(); if (typeof onCancel === 'function') onCancel(); }
   function onKey(e){ if (e.key === 'Escape'){ e.stopPropagation(); cancel(); } }
@@ -483,8 +535,11 @@ function mktToast(host, text, ms){
   return t;
 }
 
-/* 家人评语 toast:纸条质感 + 可手动关掉,默认 5s */
-function mktRemarkToast(host, text, ms){
+/* 家人评语 toast:纸条质感 + 可手动关掉,默认 5s。
+   timers(可选):自动关闭的 setTimeout 句柄会顺带 push 进这个数组 —— runSettle 传自己的
+   timers 表进来,这样中途 cancel() 能把它跟翻牌节拍的其它计时器一起收掉。不传就是原来的
+   独立行为,不影响其它调用方。 */
+function mktRemarkToast(host, text, ms, timers){
   host = host || document.body;
   var col = host.querySelector(':scope > .mkt-remarks');
   if (!col){ col = _mkEl('div', 'mkt-remarks'); host.appendChild(col); }
@@ -494,7 +549,8 @@ function mktRemarkToast(host, text, ms){
   function kill(){ if (t.parentNode) t.parentNode.removeChild(t); }
   t.querySelector('.mkt-remark-x').addEventListener('click', kill);
   col.appendChild(t);
-  setTimeout(kill, ms || 5000);
+  var h = setTimeout(kill, ms || 5000);
+  if (timers) timers.push(h);
   return t;
 }
 
@@ -515,6 +571,8 @@ function mktRemarkToast(host, text, ms){
    }
    record: {caseId, marketId, kind, choice, stake, odds, won, payout, m, bet, res} */
 function runSettle(caseData, seatState, betsWithResults, hooks){
+  /* seatState 目前编排逻辑不读它(结算面全由 betsWithResults/res 决定)——占位保留给以后
+     想在结算文案/评语里插一句"当前信誉/家底"之类的钩子,先把签名订下来,免得以后改签名。 */
   hooks = hooks || {};
   var host = hooks.host || document.body;
   var list = (betsWithResults || []).slice();
@@ -582,7 +640,9 @@ function runSettle(caseData, seatState, betsWithResults, hooks){
         });
       }
       var remark = (typeof hooks.remarkFor === 'function') ? hooks.remarkFor(m, !!res.won) : null;
-      if (remark){ mktRemarkToast(host, remark, 5000); lastRemarkAt = Date.now(); }
+      /* 评语条自己的自动关闭计时器也报到 timers 里 —— 中途 cancel() 要能一并收掉,
+         不然切屏之后它还会在后台空转再摸一次(已摘除的)DOM */
+      if (remark){ mktRemarkToast(host, remark, 5000, timers); lastRemarkAt = Date.now(); }
     }, 620);
 
     later(step, 700);
@@ -603,6 +663,8 @@ function runSettle(caseData, seatState, betsWithResults, hooks){
       cancelled = true;
       for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
       timers.length = 0;
+      /* 收掉所有挂起的 fx(翻牌翻到一半时切屏,不该让回调再摸已卸载的卡) */
+      if (typeof fxCancelAll === 'function') fxCancelAll();
       if (gong && gong.parentNode) gong.parentNode.removeChild(gong);
     }
   };

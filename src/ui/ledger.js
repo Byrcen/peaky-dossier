@@ -139,9 +139,13 @@ function ledgerPage(seatState, opts){
 
   el.innerHTML = '<div class="lg-sheet">' + head + body + foot + '</div>';
 
+  /* review fix:焦点管理走 market-ui.js 的共用助手(它排在本文件前,直接当全局函数用) */
+  var teardownFocus = _modalFocus(el, function(){
+    if (el.parentNode) el.parentNode.removeChild(el);
+  });
   var x = el.querySelector('.lg-x');
   if (x) x.addEventListener('click', function(){
-    if (x.parentNode && el.parentNode) el.parentNode.removeChild(el);
+    teardownFocus();
     if (typeof opts.onClose === 'function') opts.onClose();
   });
 
