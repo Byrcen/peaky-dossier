@@ -1279,10 +1279,11 @@ var SCENES=[
   taleEn:"The first blow of the vendetta — machine guns rake the doorstep; John Shelby dies where he stands, Michael gravely wounded.",
   cast:["john","michael","luca"],threads:[],hotspots:[{kind:"advance",x:300,y:392,prop:"bullet"},{kind:"intel",x:368,y:222}],
   art:(function(){eReset();
-   /* 枪口焰:八芒星,长短芒交替 —— 全画唯一的光,也是唯一的白。内外两层同相位,才是一团火 */
+   /* 枪口焰:八芒星,长短芒交替。内外两层同相位,才是一团火。
+      坐标取整 —— 这个半径下小数位看不出来,省下的字节让门廊那边的光有得加 */
    var FLASH=function(cx,cy,r,k){var p='',i,a,rr;
     for(i=0;i<16;i++){a=i*Math.PI/8+k;rr=(i%2?r*0.26:r*(i%4?0.64:1));
-     p+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1);}
+     p+=(i?'L':'M')+Math.round(cx+Math.cos(a)*rr)+' '+Math.round(cy+Math.sin(a)*rr);}
     return p+'Z';};
    return svgScene(
     eDefs(ePats("j4a","#0a0710",0.62,1,-26,"fm")+ePats("j4b","#f2c078",0.3,1,-58,"fm")
@@ -1297,16 +1298,18 @@ var SCENES=[
     +ly("mid",'<path d="M-30 438H710V562H-30Z" fill="#0a070c"/><path d="M-30 438H710V562H-30Z" fill="url(#j4af)" opacity=".5"/>'
      +'<path d="M72 506L268 76h180L318 500Z" fill="#ffb04a" opacity=".05"/>'
      +'<path d="M612 494L416 76h-180L368 500Z" fill="#ffb04a" opacity=".05"/>'
-     +'<ellipse cx="150" cy="486" rx="156" ry="82" fill="url(#j4g)" opacity=".56"/>'
-     +'<ellipse cx="606" cy="492" rx="124" ry="66" fill="url(#j4g)" opacity=".48"/>'
+     +'<ellipse cx="150" cy="486" rx="156" ry="82" fill="url(#j4g)" opacity=".38"/>'
+     +'<ellipse cx="606" cy="492" rx="124" ry="66" fill="url(#j4g)" opacity=".32"/>'
      /* 门廊:立柱、门楣、门板,一律只在下缘勾一条底光 */
      +'<path d="M276 204h26v208h-26ZM434 204h26v208h-26Z" fill="#040308"/>'
      +'<path d="M276 336h26v76h-26ZM434 336h26v76h-26Z" fill="#38240f"/>'
      +'<path d="M268 398h42v16h-42ZM426 398h42v16h-42Z" fill="#553714"/>'
      +eLine("M270 400h38M428 400h38M278 412V338M300 412V338M436 412V338M458 412V338M246 204h244","#f6c274",1.7,0.44)
-     +'<path d="M312 238h112v20H312Z" fill="#040308"/><path d="M328 258h80v154h-80Z" fill="#2b1d0c"/>'
-     +'<path d="M328 296h80v44h-80Z" fill="#3a260e"/><path d="M328 336h80v76h-80Z" fill="#4c3012"/>'
-     +eLine("M314 258h108M330 412h76M330 338h76","#f0b45c",1.8,0.55)
+     +'<path d="M312 238h112v20H312Z" fill="#040308"/><path d="M328 258h80v154h-80Z" fill="#3b2911"/>'
+     +'<path d="M328 296h80v44h-80Z" fill="#4e3415"/><path d="M328 336h80v76h-80Z" fill="#7d5222"/>'
+     /* 门洞里的一汪光:约翰倒在这里,焦点该落在这块,不在画外角上 */
+     +'<ellipse cx="368" cy="392" rx="86" ry="66" fill="url(#j4g)" opacity=".46"/>'
+     +eLine("M314 258h108M330 412h76M330 338h76","#ffc978",2,0.68)
      +'<path d="M430 414l32-34v34Z" fill="#120c06" opacity=".75"/><path d="M274 414l28-32v32Z" fill="#120c06" opacity=".75"/>'
      /* 门板上溅起的弹孔与木屑 */
      +'<g fill="#ffe0a4"><circle cx="342" cy="300" r="2.8"/><circle cx="392" cy="312" r="2.6"/><circle cx="398" cy="284" r="2"/><circle cx="350" cy="356" r="2.3"/></g>'
@@ -1318,13 +1321,13 @@ var SCENES=[
      +eLine("M350 231a19 19 0 0 0 36-2","#e8a95a",1.8,0.6)
      /* 台阶:三级,每一级只有踏面前缘是亮的 */
      +'<path d="M300 412h136l12 16H288Z" fill="#0b0810"/><path d="M286 428h164l14 18H272Z" fill="#0d0912"/>'
-     +eLine("M302 413h132M288 429h160M274 447h188","#e8a95a",1.8,0.5)
+     +eLine("M302 413h132M288 429h160M274 447h188","#ffc06a",2,0.66)
      /* 迈克尔:中弹扑跌在台阶下,人已经横在地上了 */
      +eFig("kneel-fallen",188,474,1.82,{col:"#040308",hat:"cap",pid:"j4bf",pid2:"",rim:"",so:0.34})
      +eLine("M254 432Q258 447 239 456Q215 467 194 470M120 470q28-18 64-36M276 434q12 10 14 18","#ffc472",1.6,0.6)
      /* 约翰:身体后折、单臂甩起,帽子已经飞脱 —— 底光只舔到他朝下的那一面 */
      +eFig("fall",404,412,1.82,{col:"#040308",hat:"hair",pid:"j4bf",pid2:"",rim:"",so:0.38,flip:true})
-     +eLine("M353 306Q368 326 400 357Q419 352 430 361M366 296q-24 20-46 44M400 332q34 16 58 30","#ffcf80",1.6,0.66)
+     +eLine("M353 306Q368 326 400 357Q419 352 430 361M366 296q-24 20-46 44M400 332q34 16 58 30","#ffe0a0",2,0.8)
      +eLine("M380 292q34 4 68 12M398 410h18","#ffbe66",1.4,0.52)
      +'<g transform="translate(298,240) rotate(-52) scale(1.7)">'+eHat("cap","#050308")+'</g>'
      +eLine("M290 252q14-12 26-8","#f2b862",1.6,0.55)
@@ -1338,10 +1341,11 @@ var SCENES=[
     +ly("fg",'<path d="M-26 558l92-48 11 20-92 48Z" fill="#040308"/>'
      +'<path d="M706 546l-92-42-10 20 92 42Z" fill="#040308"/>'
      +eLine("M-24 560l90-47M704 548l-90-41","#f6c880",1.8,0.62)
-     +'<path d="'+FLASH(74,504,70,0.2)+'" fill="#ffc760" opacity=".85"/>'
-     +'<path d="'+FLASH(608,492,66,-0.24)+'" fill="#ffc760" opacity=".85"/>'
-     +'<path d="'+FLASH(74,504,38,0.2)+'" fill="#fff6dc"/>'
-     +'<path d="'+FLASH(608,492,36,-0.24)+'" fill="#fff6dc"/>'
+     /* 芒收短、压到 55%:枪焰在画外角上,不该是全幅最亮的东西 —— 那个位置属于门廊 */
+     +'<path d="'+FLASH(74,504,50,0.2)+'" fill="#ffc760" opacity=".55"/>'
+     +'<path d="'+FLASH(608,492,47,-0.24)+'" fill="#ffc760" opacity=".55"/>'
+     +'<path d="'+FLASH(74,504,23,0.2)+'" fill="#ffeab6" opacity=".55"/>'
+     +'<path d="'+FLASH(608,492,21,-0.24)+'" fill="#ffeab6" opacity=".55"/>'
      +'<path d="M0 534Q340 518 680 534L680 562L0 562Z" fill="#040308" opacity=".5"/>')
    ,{tone:0.13,vig:0});})()},
  {id:"s4-gold",season:4,no:"22",year:"1926",titleZh:"金家父子与拳赛",titleEn:"The Golds and the fight",
