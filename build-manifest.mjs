@@ -6,5 +6,5 @@ export const JS_ORDER = [
   'src/engine/market.js','src/engine/seats.js','src/engine/rules.js',
   'src/art/portraits.js',
   'src/ui/fx.js','src/ui/render.js','src/ui/scene-ui.js','src/ui/board.js',
-  'src/ui/market-ui.js','src/ui/ledger.js','src/ui/screens.js','src/ui/boot.js',
+  'src/ui/market-ui.js','src/ui/ledger.js','src/ui/screens.js','src/ui/seat-screens.js','src/ui/boot.js',
 ];
