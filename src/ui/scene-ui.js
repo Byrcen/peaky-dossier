@@ -1,10 +1,13 @@
-var curBeat=null;
+/* 真相回放的载荷(剩余幕 + 收尾回调)。route 只记 sceneMode:"reveal",
+   队列本身是运行时数据,留在这里。 */
+var revealQ={remaining:[],done:null};
+function clearReveal(){ revealQ={remaining:[],done:null}; }
 function playReveal(seq,done){
   if(!seq||!seq.length){ if(done)done(); return; }
   var id=seq.shift();
-  sceneCtx={mode:"reveal", remaining:seq, done:done};
-  curBeat=id; state.visited[id]=1; var sc=sceneById(id); startAmbient(sc?sc.season:0); sfx("enter"); save();
-  showOnly("scene"); view="scene"; renderScene(id);
+  revealQ={remaining:seq, done:done};
+  state.visited[id]=1; var sc=sceneById(id); startAmbient(sc?sc.season:0); sfx("enter"); save();
+  go({screen:"scene", sceneId:id, sceneMode:"reveal"});
 }
 function propSvg(k){
  if(k=="cap") return '<polygon points="5,30 5,25 16,16 33,16 40,23 40,30" fill="#2e2620"/><rect x="3" y="30" width="38" height="4" fill="#15100a"/><rect x="29" y="20" width="9" height="3" fill="#e3bb50"/>';
@@ -25,18 +28,26 @@ function propSvg(k){
  if(k=="phone") return '<rect x="18" y="26" width="8" height="12" fill="#2a2a30"/><rect x="20" y="12" width="4" height="16" fill="#2a2a30"/><circle cx="22" cy="11" r="5" fill="#2a2a30"/><rect x="27" y="14" width="11" height="4" rx="2" fill="#3a3a40"/>';
  return '<circle cx="22" cy="22" r="10" fill="#e3bb50"/>';
 }
+/* 季名是定长中/英数组(不是 *Zh/*En 字段对),按 Task 4 决议原样保留 */
 function seasonLabel(s){var z=["序幕","第一季","第二季","第三季","第四季","第五季","第六季","终幕"][s];
  var e=["Prologue","Series 1","Series 2","Series 3","Series 4","Series 5","Series 6","Finale"][s];
  return (lang==="zh"?z:e);}
-function openScene(sceneId){ sceneCtx=null; curBeat=sceneId; state.lastBeat=sceneId; state.visited[sceneId]=1; save();
+function openScene(sceneId){
+ clearReveal();
+ state.lastBeat=sceneId; state.visited[sceneId]=1; save();
  var _sc=sceneById(sceneId); startAmbient(_sc?_sc.season:0); sfx("enter");
- setView("scene"); renderScene(sceneId); }
-function renderScene(sceneId){
+ go({screen:"scene", sceneId:sceneId, sceneMode:"browse"});
+}
+function renderScene(rt){
+ rt=rt||route;
+ var sceneId=rt.sceneId, mode=rt.sceneMode||"browse";
  var s=sceneById(sceneId),el=document.getElementById("scene");
+ if(!s)return;
+ /* PROP_MAP 的 lz/le 是逐幕手写的道具动词,不入 T 词表(Task 4 决议) */
  var pm=PROP_MAP[sceneId]||{kind:"cap",x:50,y:66,lz:"继续",le:"continue"};
- var o=currentOrder(),i=o.indexOf(curBeat),hasPrev=i>0,last=(i>=o.length-1);
+ var o=currentOrder(),i=o.indexOf(sceneId),hasPrev=i>0,last=(i>=o.length-1);
  var prog=lens.label?(lens.label+' · '+(i+1)+'/'+o.length):s.no;
- var propLab=last?(lang==="zh"?"读完 · 回到卷宗":"done — to the board"):(lang==="zh"?pm.lz:pm.le);
+ var propLab=last?t("propDone"):(lang==="zh"?pm.lz:pm.le);
  el.classList.remove("in");
  var fx='<div class="fx-dust">'+(function(){var r=idRand(sceneId),ds='';for(var k=0;k<12;k++){ds+='<i style="left:'+(r()*100).toFixed(1)+'%;top:'+(r()*100).toFixed(1)+'%;animation-delay:-'+(r()*14).toFixed(1)+'s;animation-duration:'+(11+r()*9).toFixed(1)+'s"></i>';}return ds;})()+'</div>'
   +(RAIN[sceneId]?'<div class="fx-rain"></div>':'');
@@ -46,7 +57,7 @@ function renderScene(sceneId){
    +'%;--scr-t:'+(7.4+r()*5.2).toFixed(1)+'s;--scr-d:-'+(r()*7).toFixed(1)+'s;--scr-w:'+(r()>0.62?2:1)+'px';})();
  el.innerHTML='<div class="sc-art">'+s.art+'</div>'+fx+'<div class="fx-scratch" style="'+scr+'"></div><div class="fx-burn"></div><div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
   +'<div class="sc-tag">'+seasonLabel(s.season)+' · '+s.year+'</div><div class="sc-num">'+prog+'</div>'
-  +'<div class="sc-cap"><p class="sc-big">'+(lang==="zh"?s.titleZh:s.titleEn)+'</p><p class="sc-small">'+(lang==="zh"?s.taleZh:s.taleEn)+'</p></div>'
+  +'<div class="sc-cap"><p class="sc-big">'+L(s,"title")+'</p><p class="sc-small">'+L(s,"tale")+'</p></div>'
   +'<button class="sc-back">&#9664; '+t("backBoard")+'</button>'
   +(hasPrev?'<button class="sc-prev2" aria-label="prev">&#8249;</button>':'')
   +'<div class="sc-prop" style="left:'+pm.x+'%;top:'+pm.y+'%"><div class="halo"></div><svg viewBox="0 0 44 44">'+propSvg(pm.kind)+'</svg><div class="lab">'+propLab+' &#8594;</div></div>'
@@ -54,18 +65,18 @@ function renderScene(sceneId){
  el.querySelector(".sc-back").onclick=function(){backToBoard();};
  var pv=el.querySelector(".sc-prev2"); if(pv)pv.onclick=function(){stepScene(-1);};
  el.querySelector(".sc-prop").onclick=function(){sfx(pm.kind);stepScene(1);};
- if(sceneCtx){
+ if(mode!=="browse"){
    var _prop=el.querySelector(".sc-prop"), _lab=_prop?_prop.querySelector(".lab"):null, _back=el.querySelector(".sc-back"), _pv=el.querySelector(".sc-prev2");
    if(_pv) _pv.style.display="none";
-   if(sceneCtx.mode==="evidence"){
-     if(_lab)_lab.innerHTML=(lang==="zh"?"返回案卷":"back to the case")+' &#8594;';
+   if(mode==="scout"){
+     if(_lab)_lab.innerHTML=t("backToCase")+' &#8594;';
      if(_prop)_prop.onclick=function(){ sfx("tick"); backToCaseBoard(); };
      if(_back)_back.onclick=function(){ backToCaseBoard(); };
-   } else if(sceneCtx.mode==="reveal"){
-     var _more=sceneCtx.remaining&&sceneCtx.remaining.length;
-     if(_lab)_lab.innerHTML=(lang==="zh"?(_more?"继续":"结案归档"):(_more?"go on":"file the case"))+' &#8594;';
-     if(_prop)_prop.onclick=function(){ var rem=sceneCtx.remaining, dn=sceneCtx.done; sceneCtx=null; sfx("tick"); playReveal(rem,dn); };
-     if(_back)_back.onclick=function(){ var dn=sceneCtx?sceneCtx.done:null; sceneCtx=null; if(dn)dn(); };
+   } else if(mode==="reveal"){
+     var _more=revealQ.remaining&&revealQ.remaining.length;
+     if(_lab)_lab.innerHTML=(_more?t("goOn"):t("fileCase"))+' &#8594;';
+     if(_prop)_prop.onclick=function(){ var rem=revealQ.remaining, dn=revealQ.done; clearReveal(); sfx("tick"); playReveal(rem,dn); };
+     if(_back)_back.onclick=function(){ var dn=revealQ.done; clearReveal(); if(dn)dn(); };
    }
  }
  if(window.matchMedia&&!window.matchMedia("(pointer:coarse)").matches){
@@ -75,20 +86,13 @@ function renderScene(sceneId){
  }
  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add("in");});});
 }
-var view="board";
-function setView(v){
- view=v;
- var b=document.getElementById("board"),s=document.getElementById("scene");
- if(v==="scene"){ b.classList.add("hidden"); s.classList.remove("hidden"); }
- else { s.classList.add("hidden"); s.classList.remove("in"); b.classList.remove("hidden"); }
-}
 function beatsInOrder(){ return SCENES.map(function(s){return s.id;}); }
 function threadOrder(thId){ var th=THREADS.filter(function(x){return x.id===thId;})[0]; return th?th.beatIds.slice():[]; }
 var lens={order:[],label:""};
 function currentOrder(){ return lens.order.length? lens.order : beatsInOrder(); }
 function playLens(order,label){ if(!order||!order.length)return; lens={order:order.slice(),label:label||""}; openScene(order[0]); }
 function stepScene(d){
- var o=lens.order.length?lens.order:beatsInOrder(),i=o.indexOf(curBeat),n=i+d;
+ var o=currentOrder(),i=o.indexOf(route.sceneId),n=i+d;
  if(n<0)return; if(n>=o.length){ backToBoard(); return; } openScene(o[n]);
 }
-function backToBoard(){ stopAmbient(); var sc=document.getElementById("scene"); sc.classList.add("hidden"); sc.classList.remove("in"); lens={order:[],label:""}; renderBoard(); document.getElementById("board").classList.remove("hidden"); view="board"; }
+function backToBoard(){ stopAmbient(); clearReveal(); lens={order:[],label:""}; go({screen:"board", sceneId:null, sceneMode:null}); }
