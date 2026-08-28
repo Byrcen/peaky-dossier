@@ -192,15 +192,166 @@ var SCENES=[
  {id:"s1-grace",season:1,no:"03",year:"1919",titleZh:"卧底歌女 Grace",titleEn:"Grace, the undercover singer",
   taleZh:"Grace Burgess 进驻加里森酒馆当歌女,歌声迷人,却是坎贝尔安插的眼线。",
   taleEn:"Grace Burgess arrives to sing at the Garrison — a beautiful voice, and Campbell's planted informant.",
-  cast:["grace","tommy","campbell"],threads:[],art:svgScene(bg([['#2a1a12',360],['#1a0f0a',200]])+windowsRow(90,170,[50,180,470,600],62,'#43301c')+'<rect y="360" width="680" height="200" fill="#241610"/>'+'<g fill="#caa64a" opacity="0.4"><circle cx="150" cy="70" r="7"/><circle cx="530" cy="70" r="7"/></g>'+figS(340,360,'woman',3,'#e9ddc4')+'<ellipse cx="340" cy="362" rx="66" ry="16" fill="#caa64a" opacity="0.12"/>')},
+  cast:["grace","tommy","campbell"],threads:[],
+  hotspots:[{kind:"advance",x:435,y:224,prop:"glass"},{kind:"intel",x:280,y:140}],
+  art:(function(){eReset();
+   var C={col:"#080605",hat:"cap",pid:"",pid2:"",rim:"",so:0};
+   return svgScene(
+    eDefs(ePats("r1a","#0d0803",0.5,1,6,"f")+ePats("r1b","#f2ddb0",0.3,1,-58,"fm")
+     +eGlowDef("r1g","#ffd88e",0.62)+eSmokeF("r1m",7))
+    /* 背景:酒馆后墙 + 格窗(intel 锚)+ 顶梁 + 后墙酒架 + 护墙板 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#1e1810"/><path d="M0 0h680v560H0Z" fill="url(#r1af)" opacity=".54"/>'
+     +'<path d="M-30 0H710V44H-30ZM-30 296H710V306H-30Z" fill="#0d0906"/>'
+     +'<path d="M-30 306H710V430H-30Z" fill="#171208"/>'
+     +'<path d="M240 100h80v82h-80Z" fill="#0c0a07"/><path d="M246 106h68v70h-68Z" fill="#5e5c44"/>'
+     +'<path d="M246 106h68v70h-68Z" fill="url(#r1af)" opacity=".5"/>'
+     +'<path d="M268 106h4v70h-4ZM290 106h4v70h-4ZM246 128h68v4h-68ZM246 152h68v4h-68Z" fill="#100d0a"/>'
+     +eLine("M240 100h80M246 106h68M246 106v70M-30 297H710","#c9b284",1.2,0.4)
+     +'<path d="M56 214H206V222H56ZM72 178h12v36h-12ZM100 170h11v44h-11ZM130 180h12v34h-12ZM482 208H628V216H482ZM504 172h12v36h-12ZM536 168h12v40h-12Z" fill="#120e09"/>'
+     +eLine("M58 215h146M484 209h142","#a89058",1.1,0.28)
+     /* 顶上那层烟 —— 全幕唯一 blur */
+     +'<g filter="url(#r1m)" fill="#b8a888" opacity=".2"><ellipse cx="250" cy="84" rx="230" ry="24"/><ellipse cx="520" cy="110" rx="190" ry="20"/></g>')
+    /* 中景:吊灯双球 → 光斑里的 Grace → 背对我们的一圈鸭舌帽 → 右端举杯不动的汤米 */
+    +ly("mid",'<path d="M362 40h5v62h-5ZM334 102h60v7h-60Z" fill="#0c0906"/>'
+     +'<ellipse cx="352" cy="190" rx="176" ry="156" fill="url(#r1g)"/>'
+     +'<circle cx="338" cy="118" r="11" fill="#ffeec0"/><circle cx="388" cy="118" r="11" fill="#ffeec0"/>'
+     +'<path d="M330 109h16v6h-16ZM380 109h16v6h-16Z" fill="#0c0906"/>'
+     +'<ellipse cx="342" cy="360" rx="132" ry="26" fill="#ffd88e" opacity=".15"/>'
+     /* Grace:全幅唯一的浅色块。头发压暗,脸才读得出来 */
+     +eFig("woman-dress",342,360,1.9,{col:"#ddd0b0",hat:"bob",pid:"r1af",pid2:"",rim:"#fff6dc",ro:0.55,rw:1.4,so:0.22})
+     +'<path d="M330 198q0-16 12-16t12 16q-3-8-12-8t-12 8Z" fill="#3d3426"/>'
+     +eLine("M332 210q10 5 20 0","#8a7a5c",1.3,0.5)
+     /* 满堂骤静:所有背影都转向她 */
+     +eFig("turn-back",194,404,1.82,C)+eFig("turn-back",262,392,1.66,C)
+     +'<path d="M394 286q0-22 18-22t18 22v8h-36ZM394 288q18-9 36 0v6q-18-8-36 0ZM380 306q8-12 32-12t32 12l4 46h-72ZM556 324q0-15 14-15t14 15v16h-28ZM556 326q14-7 28 0v5q-14-6-28 0Z" fill="#080605"/>'
+     +eLine("M178 246q16-9 32 0M248 240q14-8 28 0M396 289q16-8 34 0M558 326q13-6 26 0","#c9b284",1.4,0.42)
+     /* 汤米:唯一没转过去的那顶帽;举到眼前的杯子停在半空 */
+     +eFig("stand",470,400,1.95,{col:"#070503",hat:"cap",pid:"r1bf",pid2:"r1bm",rim:"#e8cf9c",ro:0.46,rw:1.4,so:0.5})
+     +'<path d="M462 268L448 252Q440 244 432 246L430 258Q438 258 444 266L452 278Z" fill="#070503"/>'
+     +eLine("M448 252Q440 244 432 246","#e8cf9c",1.3,0.5))
+    /* 前景:吧台台面横贯下缘 + 台上瓶影;汤米手中的威士忌是 advance 锚 */
+    +ly("fg",'<path d="M-30 352L710 318L710 376L-30 424Z" fill="#241a10"/><path d="M-30 352L710 318L710 376L-30 424Z" fill="url(#r1af)" opacity=".4"/>'
+     +'<path d="M-30 424L710 376L710 562L-30 562Z" fill="#070504"/>'
+     +eLine("M-30 353L710 319","#f5d795",2.6,0.85)
+     /* 台上的瓶与杯 */
+     +'<path d="M108 272h14v18q11 8 11 26v60h-36v-60q0-18 11-26ZM576 320h24l-3 32h-18Z" fill="#0a0806"/>'
+     +eLine("M109 272h12M122 290q11 8 11 26v58M577 321h22","#c9a878",1.2,0.42)
+     /* 一杯威士忌(advance 锚):停在半空的那一杯 */
+     +'<path d="M416 226h38l-4 44q-15 8-30 0Z" fill="#1a1208"/>'
+     +'<path d="M420 242h30l-3 26q-12 6-24 0Z" fill="#8a5f22"/>'
+     +'<path d="M420 242h30l-1 6q-14 5-28 0Z" fill="#e8b158"/>'
+     +eLine("M417 227L423 268M453 227L447 268M417 227h36","#f7e6b4",1.7,0.9)
+     +eProp("glass",435,224,{g:"r1g",r:13,star:0.22,cr:1.7})
+     +'<path d="M0 520Q340 504 680 520L680 562L0 562Z" fill="#050403" opacity=".8"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s1-freddie",season:1,no:"04",year:"1919",titleZh:"Freddie 与 Ada",titleEn:"Freddie and Ada",
   taleZh:"共产党人 Freddie Thorne 与汤米的妹妹艾达暗结连理,艾达有了身孕;汤米与坎贝尔同时在追捕 Freddie。",
   taleEn:"Communist agitator Freddie Thorne secretly weds Tommy's sister Ada, now pregnant — hunted by both Tommy and Campbell.",
-  cast:["freddie","ada"],threads:[],art:svgScene(bg([['#181c20',250],['#221a18',110],['#0e0b09',200]])+chimney(545,205,22)+'<rect x="120" y="120" width="84" height="48" fill="#7a1f18"/><polygon points="204,120 204,168 218,148" fill="#5a1712"/>'+figS(305,452,'cap',2.4,'#0a0807')+figS(372,452,'woman',2.3,'#0a0807'))},
+  cast:["freddie","ada"],threads:[],
+  hotspots:[{kind:"advance",x:240,y:150,prop:"flag"},{kind:"intel",x:430,y:170}],
+  art:(function(){eReset();
+   var FLAG="M194 88L304 100L298 178Q286 232 264 246Q246 232 238 202L222 240L206 186Z";
+   return svgScene(
+    eDefs(ePats("f1a","#0d0804",0.55,1,8,"f")+ePats("f1b","#f2dcae",0.3,1,-58,"fm")
+     +eGlowDef("f1g","#ffb95e",0.62))
+    /* 背景:窄室后墙 + 临街小窗(intel 锚)。窗外是冷灰,不作第二光源 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#1a140e"/><path d="M0 0h680v560H0Z" fill="url(#f1af)" opacity=".56"/>'
+     +'<path d="M-30 254H710V262H-30ZM-30 262H710V470H-30Z" fill="#150f0a"/>'
+     +'<path d="M384 120h92v100h-92Z" fill="#0c0906"/><path d="M392 128h76v84h-76Z" fill="#39434a"/>'
+     +'<path d="M392 128h76v84h-76Z" fill="url(#f1af)" opacity=".45"/>'
+     /* 窗外:一盏街灯、一顶掠过的警盔 */
+     +'<path d="M446 128h5v46h-5ZM440 168h17v12h-17Z" fill="#141a1e"/>'
+     +'<circle cx="448" cy="174" r="9" fill="#9aa39a" opacity=".5"/>'
+     +eFig("stand",412,206,0.56,{col:"#151a1c",hat:"police",pid:"",pid2:"",rim:"",so:0})
+     +'<path d="M426 128h4v84h-4ZM392 166h76v4h-76Z" fill="#0d0b09"/>'
+     +eLine("M384 120h92M392 128h76M392 128v84","#8d968e",1.2,0.34))
+    /* 中景:墙上搭垂的红旗(advance 锚)→ 相对执手的两人 → 桌上唯一一支烛 */
+    +ly("mid",'<path d="'+FLAG+'" fill="#4a201a"/><path d="'+FLAG+'" fill="url(#f1af)" opacity=".42"/>'
+     +'<path d="M228 108L236 240M258 112L262 246M282 116L288 200" stroke="#26100d" stroke-width="3" fill="none" opacity=".7"/>'
+     +eLine("M195 89L304 101M207 188L222 240M240 204L264 246","#a86048",1.4,0.4)
+     +'<circle cx="200" cy="90" r="4" fill="#a89058"/>'
+     +'<ellipse cx="344" cy="376" rx="212" ry="176" fill="url(#f1g)"/>'
+     /* Freddie:免帽,执手微躬 */
+     +eFig("stand",288,442,2.15,{col:"#0a0806",hat:"hair",pid:"f1bf",pid2:"f1bm",rim:"#f0b866",ro:0.6,rw:1.5,so:0.5})
+     /* Ada:侧身,腹前那道弧被烛光从下面勾出来 */
+     +eFig("woman-dress",400,442,2.1,{col:"#0a0806",hat:"cloche",pid:"f1bf",pid2:"f1bm",rim:"#f0b866",ro:0.6,rw:1.5,so:0.5,flip:true})
+     +'<path d="M382 340Q362 364 370 400L386 402Q376 368 390 344Z" fill="#0a0806"/>'
+     +eLine("M382 342Q364 366 371 400","#e0a860",1.7,0.62)
+     /* 相执的两只手:烛火正上方,全幕最亮的一块 */
+     +'<path d="M310 312L322 306L350 332L338 344ZM386 312L374 306L346 332L358 344Z" fill="#160f09"/>'
+     +'<path d="M332 328q16-9 32 0l4 15q-20 11-40 0Z" fill="#6b4a20"/>'
+     +eLine("M333 329q16-8 31 0M322 307L348 331M374 307L350 331","#ffe6ae",1.8,0.85))
+    /* 前景:登记桌 + 一支烛(唯一光源)+ 右侧门框与虚掩的门板 */
+    +ly("fg",'<path d="M262 426H438V440H262ZM272 440H428V504H272Z" fill="#100b07"/>'
+     +eLine("M263 427h174","#f5c982",2.4,0.85)
+     +'<path d="M338 412h20v16h-20ZM343 376h10v36h-10Z" fill="#2a1d0f"/>'
+     +'<path d="M344 362q-6 12 0 20h8q6-8 0-20Z" fill="#ffeab4"/>'
+     +eLine("M339 413h18M348 376v34","#f7d69a",1.4,0.72)
+     +'<path d="M544 -20H710V562H544ZM504 -20L552 22V520L504 562Z" fill="#050403"/>'
+     +eLine("M506 22L552 24M552 24V518M506 560L552 518","#a8874e",1.5,0.4)
+     +'<path d="M-30 -20H62V562H-30Z" fill="#050403"/>'
+     +eLine("M62 -18V556","#a8874e",1.3,0.3)
+     +'<path d="M0 512Q340 496 680 512L680 562L0 562Z" fill="#060403" opacity=".82"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s1-kimber",season:1,no:"05",year:"1919",titleZh:"对决 Billy Kimber",titleEn:"Taking on Billy Kimber",
   taleZh:"汤米谋夺赛马场的博彩盘口,与赛道大佬 Billy Kimber 从结盟走向翻脸。",
   taleEn:"Tommy moves on the racecourse betting rackets, turning from ally to rival of course boss Billy Kimber.",
-  cast:["tommy","kimber"],threads:[],art:svgScene(bg([['#3a4a4a',180],['#54604a',120]])+ground(300,'#26261c')+'<rect y="296" width="680" height="6" fill="#b8a878"/>'+'<g fill="#16160f" opacity="0.55">'+figS(110,300,'cap',1.0,'#16160f')+figS(140,300,'cap',0.95,'#16160f')+figS(560,300,'cap',1.0,'#16160f')+figS(590,300,'cap',0.9,'#16160f')+'</g>'+figS(285,470,'cap',2.6,'#0a0807')+figS(415,470,'fedora',2.6,'#0a0807'))},
+  cast:["tommy","kimber"],threads:[],
+  hotspots:[{kind:"advance",x:340,y:168,prop:"horseshoe"},{kind:"intel",x:250,y:120}],
+  art:(function(){eReset();
+   var S={col:"#14120c",hat:"cap",pid:"",pid2:"",rim:"",so:0};
+   return svgScene(
+    eDefs('<linearGradient id="k1s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f7460"/><stop offset="0.62" stop-color="#b3ab80"/><stop offset="1" stop-color="#f0dfae"/></linearGradient>'
+     +ePats("k1a","#22200f",0.5,1,6,"fm")+ePats("k1b","#f2e5bc",0.3,1,-58,"f")
+     +eSmokeF("k1m",9))
+    /* 天:午后低斜日从画右横扫;看台层叠剪影 + 旗绳(intel 锚) */
+    +ly("sky",'<path d="M0 0h680v240H0Z" fill="url(#k1s)"/><path d="M0 0h680v240H0Z" fill="url(#k1af)" opacity=".3"/>'
+     +'<path d="M-30 104L58 96L62 118L148 110L152 134L244 126L248 152L306 148L306 240L-30 240Z" fill="#221f14"/>'
+     +'<path d="M-30 104L58 96L62 118L148 110L152 134L244 126L248 152L306 148L306 240L-30 240Z" fill="url(#k1bf)" opacity=".1"/>'
+     +'<path d="M-30 86L60 78L64 96L-30 104Z" fill="#151309"/>'
+     +eLine("M-30 87L60 79M-30 105L58 97L62 119L148 111L152 135L244 127L248 153L306 149","#e0d09c",1.6,0.5)
+     /* 旗绳与小三角旗 */
+     +'<path d="M118 62L250 118L398 70" stroke="#2a2718" stroke-width="1.6" fill="none"/>'
+     +'<path d="M158 82l14 2-11 12ZM202 100l14 2-11 12ZM290 100l13-3-6 15ZM334 88l13-3-6 15Z" fill="#2a2718"/>'
+     +'<circle cx="250" cy="119" r="4" fill="#3a3520"/>'
+     /* 远处赛道弯线 + 两三点奔马 + 一层扬尘 */
+     +'<path d="M306 226Q470 214 710 222L710 236L306 240Z" fill="#8d8a62"/>'
+     +'<path d="M418 224l7-4 4 4-3 4-7 1ZM450 221l7-4 4 4-3 4-7 1ZM484 223l7-4 4 4-3 4-7 1Z" fill="#231f12"/>'
+     +'<g filter="url(#k1m)" fill="#e6dab0" opacity=".3"><ellipse cx="500" cy="228" rx="200" ry="14"/><ellipse cx="230" cy="244" rx="180" ry="12"/></g>')
+    /* 中景:草皮 → 盘口摊位 + 赔率黑板 → 隔板对峙的两人 */
+    +ly("mid",'<path d="M-30 236H710V562H-30Z" fill="#3c422a"/><path d="M-30 236H710V562H-30Z" fill="url(#k1af)" opacity=".42"/>'
+     +'<path d="M-30 236H710V246H-30Z" fill="#b4ab7c" opacity=".5"/>'
+     /* 围观的四顶帽子:远景只要轮廓,不必上骨架 */
+     +'<path d="M83 296v-20h7v20ZM95 296v-20h7v20ZM81 278v-28q-1-11 11-12 12 1 11 12v28ZM86 236q0-8 6-8t6 8v4h-12ZM84 239q8-4 16 0v3q-8-3-16 0ZM121 292v-18h6v18ZM132 292v-18h6v18ZM119 276v-26q-1-10 10-11 11 1 10 11v26ZM124 236q0-7 5-7t5 7v4h-10ZM122 239q7-3 14 0v3q-7-3-14 0ZM551 300v-20h7v20ZM563 300v-20h7v20ZM549 282v-30q-1-11 11-12 12 1 11 12v30ZM554 238q0-8 6-8t6 8v4h-12ZM546 242q14-6 28 0v4q-14-5-28 0ZM597 296v-18h6v18ZM608 296v-18h6v18ZM595 280v-28q-1-10 11-11 12 1 11 11v28ZM600 240q0-7 5-7t5 7v4h-10ZM598 243q7-3 14 0v3q-7-3-14 0Z" fill="#14120c"/>'
+     +eLine("M85 239q8-4 16 0M123 239q7-3 14 0M547 242q13-5 26 0M599 243q7-3 14 0","#c9c0a0",1.3,0.45)
+     /* 盘口摊位:立柱 + 挂在柱上的马蹄铁(advance 锚) + 赔率黑板 */
+     +'<path d="M337 150h12v284h-12Z" fill="#1a160d"/>'
+     +eLine("M347 152v280","#e8d8a4",1.5,0.55)
+     +'<path d="M330 158v10a13 13 0 0 0 26 0v-10" fill="none" stroke="#c9a878" stroke-width="7" stroke-linecap="round"/>'
+     +'<path d="M332 164h3M351 164h3M336 180h3M348 180h3" stroke="#2a2214" stroke-width="2" fill="none"/>' 
+     +eProp("horseshoe",340,168,{r:15,star:0.22,cr:1.7,co:0.8})
+     +'<path d="M296 316L392 310L394 402L298 408Z" fill="#12110a"/>'
+     +'<path d="M302 322L386 317L388 396L304 401Z" fill="#222014"/>'
+     +'<path d="M310 338h30M348 336h26M310 356h22M340 354h34M310 374h40" stroke="#ded0a0" stroke-width="2.4" fill="none" opacity=".8"/>'
+     +eLine("M297 316L392 311M392 311L394 402","#e0cf98",1.5,0.6)
+     /* 长影一律拖向画左 */
+     +'<g fill="#1b1e12" opacity=".55"><path d="M262 432L120 468L164 480L292 446ZM414 432L268 470L312 482L440 446Z"/></g>'
+     /* 汤米:手插大衣袋,纹丝不动 */
+     +eFig("stand",268,432,2.2,{col:"#0d0b07",hat:"cap",pid:"k1bf",pid2:"k1bm",rim:"#f0dfae",ro:0.5,rw:1.5,so:0.45})
+     /* Kimber:前倾伸臂,一指戳到汤米胸前(stand-gun-raised 骨架反向借位:枪管即那根手指) */
+     +eFig("stand-gun-raised",414,432,2.25,{col:"#0d0b07",hat:"fedora",pid:"k1bf",pid2:"k1bm",rim:"",so:0.45,flip:true})
+     +eLine("M448 274Q456 320 446 372M440 372Q444 420 438 432","#f2e5bc",1.7,0.6)
+     +eLine("M404 252Q380 256 356 264L337 272M335 272H300","#f7ecc8",2.2,0.85))
+    /* 前景:白围栏横杆斜切下缘 + 一束踩烂的马票 */
+    +ly("fg",'<path d="M-30 470L710 410V428L-30 488Z" fill="#a9a382"/>'
+     +'<path d="M-30 524L710 458V474L-30 540Z" fill="#9e987e"/>'
+     +'<path d="M-30 470L710 410V416L-30 476Z" fill="#dfd7ae"/>'
+     +'<path d="M-30 524L710 458V464L-30 530Z" fill="#d6cea6"/>'
+     +'<path d="M100 478h15v90h-15ZM452 448h15v90h-15Z" fill="#9e987e"/>'
+     +eLine("M115 480v88M467 450v86","#e2daae",1.4,0.5)
+     +'<path d="M182 528l26-8 5 12-26 8ZM234 542l24-9 5 12-25 8ZM290 524l26-8 4 12-25 8ZM520 502l24-8 5 12-25 8Z" fill="#ddd4ac" opacity=".8"/>'
+     +'<path d="M0 536Q340 520 680 536L680 562L0 562Z" fill="#191b10" opacity=".7"/>')
+   ,{tone:0.1,vig:0});})()},
  {id:"s1-showdown",season:1,no:"06",year:"1919",titleZh:"赛道摊牌",titleEn:"The racecourse showdown",
   taleZh:"Kimber 枪杀替汤米挡子弹的丹尼;汤米一枪爆头 Kimber,拿下赛道。Grace 身份败露,远走伦敦。",
   taleEn:"Kimber guns down Danny, who shields Tommy — and Tommy puts a bullet in Kimber's head, taking the track. Grace, exposed, flees to London.",
