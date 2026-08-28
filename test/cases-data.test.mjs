@@ -24,6 +24,7 @@ const PIN_WHITELIST = new Set([
 const KINDS = new Set(['outcome','who','cost','method','chain','inverse']);
 const SEATS = new Set(['clerk','inspector','seer']);
 const nonEmpty = (s) => typeof s === 'string' && s.length > 0;
+const TIP_MAX_ZH = 40; // 账房耳目情报的中文字数上限(口吻关)
 
 // === Task 10: 每案盘口花名册(c1 样板 + c2–c7 铺量,合计 20 盘) ===
 const EXPECTED_MARKET_IDS = {
@@ -57,11 +58,17 @@ const costMarketIds = [];
   }
 
   // 证物耳目情报:凡带盘口的案,每条证物必须有 tipZh/tipEn;并至少 1 条带家人私话 tip2
+  // 口吻关:中文情报一律 ≤40 字(街面耳语的长度,长了就变成结论了)
   (c.evidence || []).forEach((e) => {
     ok(nonEmpty(e.tipZh) && nonEmpty(e.tipEn), `case ${c.id} evidence ${e.scene} 缺 tipZh/tipEn`);
     if (e.tip2Zh || e.tip2En) {
       ok(nonEmpty(e.tip2Zh) && nonEmpty(e.tip2En), `case ${c.id} evidence ${e.scene} 的 tip2 双语不齐`);
     }
+    ['tipZh', 'tip2Zh'].forEach((f) => {
+      if (!e[f]) return;
+      const n = [...e[f]].length;
+      ok(n <= TIP_MAX_ZH, `case ${c.id} evidence ${e.scene} ${f} 应 ≤${TIP_MAX_ZH} 字,实为 ${n}`);
+    });
   });
   ok((c.evidence || []).some((e) => nonEmpty(e.tip2Zh) && nonEmpty(e.tip2En)),
     `case ${c.id} 应至少 1 条证物带家人私话 tip2Zh/tip2En`);
@@ -84,7 +91,16 @@ const costMarketIds = [];
       const hasRef = typeof o.ref === 'string' && PIN_WHITELIST.has(o.ref);
       const hasLabels = nonEmpty(o.labelZh) && nonEmpty(o.labelEn);
       ok(hasRef || hasLabels, `case ${c.id} market ${m.id} option[${i}] 既无合法 ref 也无双语 label`);
+      // chain 盘赌的是"链子的哪一环",不是"哪个人":选项一律纯文本,不得用人物 ref
+      if (m.kind === 'chain') {
+        ok(!o.ref && hasLabels,
+          `case ${c.id} chain 盘 ${m.id} option[${i}] 应为纯文本双语选项(不得用 ref: ${o.ref})`);
+      }
     });
+
+    // 大盘绝不可为 trap:marketsFor() 会在非 veteran 轨过滤掉 trap 盘,大盘设 trap 会让新手轨整案没有大盘
+    ok(!(m.big === true && m.trap === true),
+      `case ${c.id} market ${m.id} 大盘不得同时为 trap(新手轨会看不到该案大盘)`);
 
     // supports: non-empty subset of evidence.scene ∪ revealSeq
     ok(Array.isArray(m.supports) && m.supports.length > 0, `case ${c.id} market ${m.id} supports 不应为空`);

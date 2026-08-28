@@ -63,7 +63,7 @@ var CASES=[
     tipZh:"加里森是打烊后炸的,屋里没有人;重修的账单谢尔比家自己付了。",tipEn:"The Garrison was blown after closing, with no one inside; the Shelbys paid to rebuild it themselves."},
    {scene:"s2-epsom",clueZh:"坎贝尔与丘吉尔逼 Tommy 在赛马日行刺元帅;坎贝尔握着全家的命门。",clueEn:"Campbell and Churchill force Tommy to assassinate a Field Marshal; Campbell holds the whole family's leash.",
     tipZh:"赛马日的看台票,坎贝尔多订了两张,名字栏空着。",tipEn:"Campbell booked two spare grandstand tickets for Derby day, with the name lines left blank.",
-    tip2Zh:"Tommy 说:请我去杀人的人,顺手替我订好了座位。走不走得掉,看谁替我留了后门。",tip2En:"Tommy says: the men hiring me to kill also booked my seat. Whether I walk out depends on who left me a back door."},
+    tip2Zh:"Tommy 说:请我去杀人的人,顺手替我订好了座位。看谁替我留后门。",tip2En:"Tommy says: the men hiring me to kill also booked my seat. It comes down to who leaves me a back door."},
    {scene:"s2-michael",clueZh:"波莉失散多年的儿子刚归来;而坎贝尔曾对她下过手——这笔私账,谢尔比家里没人比当事人记得更清。",clueEn:"Polly's long-lost son has just returned; and Campbell once laid hands on her — a private debt no one remembers more sharply than the one it was done to.",
     tipZh:"波莉从当铺赎回一把左轮,枪没记进赌坊那本枪账。",tipEn:"Polly redeemed a revolver out of the pawnshop; it never made it onto the betting shop's gun ledger.",
     tip2Zh:"Polly 说:她儿子回来了。这个家欠她的,和她欠坎贝尔的,不是同一本账。",tip2En:"Polly says her son has come home. What this family owes her and what she owes Campbell are two different ledgers."}
@@ -111,7 +111,7 @@ var CASES=[
     tipZh:"婚礼名单上有个谁都不认识的名字,是从伦敦递进来的。",tipEn:"One name on the wedding list belongs to nobody anyone knows — it came in from London."},
    {scene:"s3-russia",clueZh:"白俄一家与神父休斯设局;另有传闻:伦敦一户意大利人记着仇——儿子 Angel 被 John 弄瞎了眼。",clueEn:"The White Russians and Father Hughes are plotting; and word is an Italian family in London nurses a grudge — a son, Angel, was blinded by John Shelby.",
     tipZh:"伦敦一户意大利人今年停了谢尔比家的酒单,当家的是老维森特。",tipEn:"An Italian house in London cancelled its Shelby liquor account this year; the head of it is old Vicente.",
-    tip2Zh:"Tommy 说:休斯不是来传教的。能给你派活的人,才捏得住你的家人。",tip2En:"Tommy says: Hughes isn't here to preach. Only the man who hands you a job gets to hold your family by the neck."},
+    tip2Zh:"Polly 说:那个神父不敲门就进了育婴室。他知道孩子睡在哪一间。",tip2En:"Polly says: that priest walked into the nursery without knocking. He knows which room the boy sleeps in."},
    {scene:"s3-tunnel",clueZh:"Tommy 掘隧道劫走俄国人的珍宝——可这是抢劫,不是当众喊'For Angel'的血亲复仇。",clueEn:"Tommy tunnels in and robs the Russians' treasure — but that's theft, not a public 'For Angel' blood-cry.",
     tipZh:"地下挖了六周的土,运土的车走的是煤矿的路条。",tipEn:"Six weeks of spoil hauled out from underground, carted on colliery passes."}
   ],
@@ -170,13 +170,15 @@ var CASES=[
     tipZh:"金家父子的酬劳记在赌坊账上:一半现钱,另一半只写了'另议'。",tipEn:"The Golds' fee sits in the betting-shop books: half in cash, the other half entered only as 'to be agreed'."},
    {scene:"s4-mp",clueZh:"诈死的亚瑟出手了结卢卡;血仇收场。",clueEn:"A faked-dead Arthur finishes Luca; the vendetta ends.",
     tipZh:"亚瑟的葬礼办过一次,棺材钱付了,棺材却没经过殡仪馆的账。",tipEn:"Arthur's funeral was held once already — the coffin was paid for, but it never passed through the undertaker's books.",
-    tip2Zh:"Tommy 说:卢卡的人不是本地人。谁给他们饭吃,他们就听谁的——纽约还坐着比卢卡大的人。",tip2En:"Tommy says: Luca's men aren't from here. Whoever feeds them gives the orders — and in New York there are men bigger than Luca."}
+    tip2Zh:"Arthur 说:抓到的那两个西西里人,身上没带钱,也没人来赎。",tip2En:"Arthur says: those two Sicilians we took had no money on them, and nobody came to buy them back."}
   ],
   markets:[
    {id:"m-c4-chain",seat:"clerk",kind:"chain",big:true,window:3,oddsBase:6,
-    promptZh:"四环血仇,一报还一报。这条链子的第一环,该记在谁头上?",
-    promptEn:"Four links, blood for blood. Whose name goes on the first one?",
-    options:[{ref:"pin-luca"},{ref:"pin-john"},{ref:"pin-arthur"}],
+    promptZh:"四环血仇,一报还一报。这条链子的第一环,是哪一笔?",
+    promptEn:"Four links, blood for blood. Which entry is the first link in the chain?",
+    options:[{labelZh:"卢卡渡海过来要收的那笔父债",labelEn:"The father's debt Luca crossed an ocean to collect"},
+             {labelZh:"约翰当年在伯明翰动过的那个意大利小子",labelEn:"The Italian boy John laid hands on back in Birmingham"},
+             {labelZh:"亚瑟替家里了结老维森特的那一笔",labelEn:"The entry Arthur closed on old Vicente"}],
     answer:1,supports:["s4-luca","s4-john","s4-mp"],
     settleZh:"账得从约翰那一笔记起:他动了 Angel,维森特才杀 Grace,卢卡才渡海来杀约翰,诈死的亚瑟才了结卢卡。后面每一条命,都是第一笔的利息。",
     settleEn:"The ledger opens with John: he took Angel, so Vicente took Grace, so Luca crossed the ocean for John, so a faked-dead Arthur ended Luca. Every life after that is interest on the first entry."},
@@ -223,7 +225,7 @@ var CASES=[
     tip2Zh:"Arthur 说:那晚喝得最多的是家里最小的那个。喝到第四杯,人的嘴上就没门了。",tip2En:"Arthur says: the youngest of us drank the most that night. By the fourth glass a man's mouth has no door on it."},
    {scene:"s5-traitor",clueZh:"迈克尔和美籍妻子吉娜暗中要夺家族权柄——他们盯着的是钱和位子,那是另一本账。",clueEn:"Michael and his American wife Gina are scheming to seize the family — but their eyes are on money and position; that's a separate ledger.",
     tipZh:"迈克尔和吉娜在波士顿开了新户头,里面走的是钱,不是消息。",tipEn:"Michael and Gina have opened a new account in Boston; what moves through it is money, not messages.",
-    tip2Zh:"Polly 说:我儿子要的是那把椅子。要椅子的人不会去找 IRA——他得让这家人活着,才有得接。",tip2En:"Polly says: my son wants the chair. A man who wants the chair doesn't call the IRA — he needs this family alive to inherit it."}
+    tip2Zh:"Polly 说:我儿子要的是那把椅子。要椅子的人,得先让这家人活着。",tip2En:"Polly says: my son wants the chair. And a man who wants the chair needs this family alive first."}
   ],
   markets:[
    {id:"m-c5-mouth",seat:"clerk",kind:"who",big:true,window:3,oddsBase:5,
