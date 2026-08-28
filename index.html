@@ -630,10 +630,15 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mkt-remark-x{position:absolute;top:3px;right:3px;width:44px;height:44px;display:flex;align-items:center;
  justify-content:center;line-height:1;cursor:pointer;background:none;border:none;color:#7c5a2c;font-size:19px}
 .mkt-remark-x:hover{color:var(--blood)}
-.mkt-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:76;max-width:88vw;
+/* 提示条:不吃点击(竖屏下它正压在盘口卡的"押一注"上),层级压在浮层之下
+   (落注 60 / 账页 65 / 结局信 66 / 封盘章 70 / 评语条 75),动画用自己的 toastIn ——
+   不能复用 remarkIn:那条的终态是 transform:none,配 fill-mode:both 会永久盖掉
+   这里的 translateX(-50%),提示条会整条钉在视口 50% 处向右歪出去。 */
+.mkt-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:55;max-width:88vw;
  padding:9px 17px;border-radius:6px;font-family:var(--type);font-size:13px;text-align:center;
+ pointer-events:none;
  color:#e7c98a;background:rgba(42,26,18,.94);border:1px solid #6a5a3a;
- animation:remarkIn .24s ease both}
+ animation:toastIn .24s ease both}
 
 /* —— §5 账页(牛皮账本纸) —— */
 .ledger-page{position:fixed;inset:0;z-index:65;overflow:auto;padding:24px 18px 44px;background:#100c07;
@@ -854,6 +859,8 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes slipFade{from{opacity:0}to{opacity:1}}
 @keyframes slipIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes remarkIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* toastIn:与 remarkIn 同一条曲线,但终态保住 .mkt-toast 的水平居中 */
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 
 /* —— §10 移动端(卡列纵排,点击目标 ≥44px) —— */
 @media (max-width:720px){
@@ -938,7 +945,10 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
  .fx-leaves .fx-leaf,.fx-leaves-end .fx-leaf{animation:none!important;opacity:.42!important;
   transform:translate(10px,58px) rotate(22deg)!important}
  /* slipFade / slipIn / remarkIn */
- .mkt-slip-ov,.mkt-slip,.mkt-remark,.mkt-toast{animation:none!important;opacity:1!important;transform:none!important}
+ .mkt-slip-ov,.mkt-slip,.mkt-remark{animation:none!important;opacity:1!important;transform:none!important}
+ /* toastIn:提示条同样关掉动画,但 transform 得留着 —— 它靠 translateX(-50%) 居中,
+    跟着上面那条一起置 none 会把它推到视口右半边去 */
+ .mkt-toast{animation:none!important;opacity:1!important;transform:translateX(-50%)!important}
  .mkt-remarks{transform:translateX(-50%)!important}
  /* 交互 transition / hover 位移 */
  .track-card,.track-card:hover{transition:none!important;transform:none!important}
@@ -3607,8 +3617,13 @@ function fxOnMount(el, fn){
                "scout"   案件里查阅证物(旧 sceneCtx.mode==="evidence")
                "reveal"  结案真相回放(旧 sceneCtx.mode==="reveal")
 
-   尚未落地的屏(track/hall/ledger/archive)只占位 id,分发器兜底回 title;
-   ending 目前接旧的 renderFinalVerdict(),Task 11 会重做。 */
+   Task 9b 接线后:
+     track   开局选轨(明盘/暗盘),全局一次
+     hall    席位厅(账房可入,督察/看牌人 P2/P3)
+     board   有 caseId = 开盘夜盘口板;无 caseId = 警方档案室(自由板,原样保留)
+     ledger  账页(固定层浮在 board/hall 之上)
+     ending  账房结局信(固定层浮在席位厅之上)
+     casebook / archive 仍占位:旧推理案件流程已下线,没有 UI 入口通到它。 */
 
 var ROUTE_SCREENS=["title","track","hall","board","scene","casebook","ledger","ending","archive"];
 var route={screen:"title"};
@@ -3637,15 +3652,51 @@ function showSection(id){
   else { e.classList.add("hidden"); if(x==="scene") e.classList.remove("in"); }
  }
 }
+/* 席位级整页屏(选轨/席位厅)借 #casebook 当宿主 —— 旧案卷夹流程已下线,
+   这个容器现在是"整页屏"的通用宿主。行内量补掉它自带的档案木纹底与内边距。 */
+function screenHost(){
+ var el=document.getElementById("casebook");
+ if(!el) return null;
+ el.innerHTML=""; el.style.padding="0"; el.style.background="var(--soot)";
+ return el;
+}
+/* 旧案卷夹/终裁屏还原宿主样式(目前没有入口通到它们,留作兜底) */
+function screenHostReset(){
+ var el=document.getElementById("casebook");
+ if(el){ el.style.padding=""; el.style.background=""; }
+ return el;
+}
+
+/* 固定层(账页/结局信/落注浮层/封盘章/评语条)不属于任何 section,
+   换屏时必须自己收干净,否则会跨屏残留。#dossier 是 shell 里的常驻容器,
+   不能摘掉,只能藏起来并清空(卷宗弹窗/关系图谱/还债确认框都住在里面)。 */
+var ROUTE_OVERLAYS=[".ledger-page",".ending-letter",".mkt-slip-ov",".mkt-gong",".mkt-remarks",".mkt-toast"];
+function clearOverlays(){
+ for(var i=0;i<ROUTE_OVERLAYS.length;i++){
+  var ns=document.querySelectorAll(ROUTE_OVERLAYS[i]);
+  for(var j=0;j<ns.length;j++){ if(ns[j].parentNode) ns[j].parentNode.removeChild(ns[j]); }
+ }
+ var d=document.getElementById("dossier");
+ if(d && !d.classList.contains("hidden")){ d.classList.add("hidden"); d.onclick=null; d.innerHTML=""; }
+}
+
 /* 分发器。overlay(dossier 弹窗/判决/预测)不是 screen,不走这里。 */
 function render(r){
  r=r||route;
+ if(typeof cancelSettle==="function") cancelSettle();
+ if(typeof cancelNotices==="function") cancelNotices();
+ clearOverlays();
+ if(typeof fxCancelAll==="function") fxCancelAll();
  switch(r.screen){
+  case "track":    showSection("casebook"); renderTrack(r);        break;
+  case "hall":     showSection("casebook"); renderHall(r);         break;
   case "board":    showSection("board");    renderBoard(r);        break;
   case "scene":    showSection("scene");    renderScene(r);        break;
+  case "ledger":                            renderLedgerScreen(r); break;
+  case "ending":   showSection("casebook"); renderEnding(r);       break;
+  /* 旧推理流程的两屏:保留分发分支,但已无 UI 入口可达(见 Task 9b 报告) */
   case "casebook": showSection("casebook"); renderCasebook(r);     break;
-  case "ending":   showSection("casebook"); renderFinalVerdict(r); break;
-  /* track / hall / ledger / archive:Task 9/11 落地前兜底回标题页 */
+  case "archive":  showSection("board");    renderBoard(nextRoute(r,{caseId:null})); break;
   case "title":
   default:         showSection("title");    renderTitle(r);        break;
  }
@@ -3704,6 +3755,92 @@ function paintStrings(lines,svg,w){
 /* 语言切换:改语言 → 重绘当前 route。不再按可见段落分支。 */
 function setLang(l){ lang=l; state.lang=l; save(); render(route); }
 
+/* === 账房席接线层的共享件(Task 9b) ===
+   注:新增的 UI 文案走这里的行内双语,不进 T 词表 —— src/data/* 不在本任务的改动
+   范围内(Task 9a 的组件层出于同样原因用了 _ssT/_mkT)。收敛进 T 词表见报告遗留项。 */
+function nT(zh,en){ return lang==="zh"?zh:en; }
+
+/* 开盘夜运行时:入场费已扣标记 / 未结算的注 / 已结算结果。
+   挂在 state.cases 下 —— 存档 v2 只给这棵子树开了 passthroughExtra,
+   挂在 state.seats.clerk 上的自定义键会被白名单迁移丢掉(见 engine/save.js)。 */
+function nightRuntime(){
+ if(!state.cases||typeof state.cases!=="object") state.cases={solved:{},current:null,step:0,examined:{},connected:{}};
+ var rt=state.cases.night;
+ if(!rt||typeof rt!=="object"){ rt={fees:{},bets:{},settled:{}}; state.cases.night=rt; }
+ if(!rt.fees||typeof rt.fees!=="object") rt.fees={};
+ if(!rt.bets||typeof rt.bets!=="object") rt.bets={};
+ if(!rt.settled||typeof rt.settled!=="object") rt.settled={};
+ return rt;
+}
+function clerkSeat(){ return state.seats.clerk; }
+/* 本案已查证条数 —— 赔率梯度与落注窗口都吃它。沿用 state.cases.examined
+   这张过渡期的自由映射(全局 sceneId→1,各案 evidence 幕互不重叠)。 */
+function examinedCount(c){
+ var m=state.cases.examined||{};
+ return ((c&&c.evidence)||[]).filter(function(e){ return !!m[e.scene]; }).length;
+}
+
+/* 命运签(长线仓)倍率:全游戏最高的一档,且不随本夜查证递减 ——
+   它押的是跨季的远期,不是今晚的情报。 */
+var FATE_ODDS=8;
+function fateSlipsFor(caseId){
+ return THREADS.filter(function(th){
+  var w=th.stakeWindow;
+  return !!(w&&th.wagerOptions&&(w.openCase===caseId||w.closeCase===caseId));
+ });
+}
+/* 建仓案与平仓案之间的那几夜:整张牌不出,但仓位得看得见 —— 否则一笔押出去的钱
+   要隔两三个案子才再露面,玩家会以为它丢了。返回 [{th,bet}]。 */
+function fateHoldingsFor(caseId){
+ var rt=nightRuntime(), i=caseIndex(caseId), out=[];
+ THREADS.forEach(function(th){
+  var w=th.stakeWindow; if(!w||!th.wagerOptions) return;
+  if(!(i>caseIndex(w.openCase) && i<caseIndex(w.closeCase))) return;
+  var bet=rt.bets[th.id];
+  if(bet && !rt.settled[th.id]) out.push({th:th, bet:bet});
+ });
+ return out;
+}
+/* 换轨门禁用的"未结算盘口注"。轨会改变一案开哪些盘(暗盘多出陷阱盘)——
+   已经押下、还没结算的盘口注一旦被 marketsFor 过滤掉就永远结不了账:本金扣了、盘没了。
+   命运签不参与统计:它不吃 marketsFor 的过滤,倍率也是常量,换轨动不到它,
+   而它的仓位一压就是两三个案子,拿它拦换轨等于把这个开关焊死。 */
+function openMarketStakes(){
+ var rt=nightRuntime(), isThread={}, out=[], id;
+ THREADS.forEach(function(th){ if(th.wagerOptions) isThread[th.id]=1; });
+ for(id in rt.bets){
+  if(!Object.prototype.hasOwnProperty.call(rt.bets,id)) continue;
+  if(isThread[id]||rt.settled[id]) continue;
+  out.push(id);
+ }
+ return out;
+}
+/* 把一条命运签包成盘口形状,好让 placeBet/settleBet/applyResult 一视同仁地处理。
+   kind 取 "thread":既不进 applyResult 的信誉加成,也不进 clerkEnding 的代价盘统计。 */
+function fateMarket(th){
+ return { id:th.id, kind:"thread", big:false, window:null, oddsBase:FATE_ODDS,
+          promptZh:th.wagerZh, promptEn:th.wagerEn,
+          options:th.wagerOptions||[], answer:th.wagerAnswer,
+          settleZh:th.omenHitZh, settleEn:th.omenHitEn };
+}
+/* 盘口/命运签统一回查(结局信、账页高亮都要按 id 反查题面) */
+function marketById(id){
+ var i,j;
+ for(i=0;i<CASES.length;i++){ var ms=CASES[i].markets||[];
+  for(j=0;j<ms.length;j++) if(ms[j].id===id) return ms[j]; }
+ for(i=0;i<THREADS.length;i++) if(THREADS[i].id===id&&THREADS[i].wagerOptions) return fateMarket(THREADS[i]);
+ return null;
+}
+/* 家人评语:代价盘按 marketId 直查;命运签的评语在数据里挂 "w-"+线索 id。 */
+function familyRemark(m,won){
+ if(!m) return null;
+ var id=m.wagerOptions? ("w-"+m.id) : m.id;
+ for(var i=0;i<FAMILY_REMARKS.length;i++){
+  if(FAMILY_REMARKS[i].marketId===id) return L(FAMILY_REMARKS[i], won?"right":"wrong");
+ }
+ return null;
+}
+
 /* == src/ui/scene-ui.js == */
 /* 真相回放的载荷(剩余幕 + 收尾回调)。route 只记 sceneMode:"reveal",
    队列本身是运行时数据,留在这里。 */
@@ -3755,6 +3892,25 @@ function renderScene(rt){
  var o=currentOrder(),i=o.indexOf(sceneId),hasPrev=i>0,last=(i>=o.length-1);
  var prog=lens.label?(lens.label+' · '+(i+1)+'/'+o.length):s.no;
  var propLab=last?t("propDone"):(lang==="zh"?pm.lz:pm.le);
+ /* 查证(scout)模式的字幕换成账房的批注 —— 场景原文是正史,会直接把答案写在脸上;
+    tip 是"街面消息",tip2 是 Tommy/Polly 的私话,信誉够(tierUnlocked)才给看。 */
+ var capHtml='<p class="sc-big">'+L(s,"title")+'</p><p class="sc-small">'+L(s,"tale")+'</p>';
+ if(mode==="scout"){
+  var ev=scoutEvidence(rt.caseId,sceneId);
+  if(ev){
+   capHtml='<p class="sc-big">'+L(s,"title")+'</p><p class="sc-small">'+L(ev,"tip")+'</p>';
+   if(ev.tip2Zh){
+    var seat=state.seats.clerk;
+    if(tierUnlocked(seat, seat.caseIdx||0))
+     capHtml+='<p class="sc-small" style="color:#e0c98a;font-style:italic">'
+      +nT("私话——","In confidence — ")+L(ev,"tip2")+'</p>';
+    else
+     capHtml+='<p class="sc-small" style="color:#8a7f6a">'
+      +nT("（还有一句私话,信誉不够,人家不跟你说。）",
+          "(There's more said in confidence — your standing isn't good enough to hear it.)")+'</p>';
+   }
+  }
+ }
  el.classList.remove("in");
  var fx='<div class="fx-dust">'+(function(){var r=idRand(sceneId),ds='';for(var k=0;k<12;k++){ds+='<i style="left:'+(r()*100).toFixed(1)+'%;top:'+(r()*100).toFixed(1)+'%;animation-delay:-'+(r()*14).toFixed(1)+'s;animation-duration:'+(11+r()*9).toFixed(1)+'s"></i>';}return ds;})()+'</div>'
   +(RAIN[sceneId]?'<div class="fx-rain"></div>':'');
@@ -3764,7 +3920,7 @@ function renderScene(rt){
    +'%;--scr-t:'+(7.4+r()*5.2).toFixed(1)+'s;--scr-d:-'+(r()*7).toFixed(1)+'s;--scr-w:'+(r()>0.62?2:1)+'px';})();
  el.innerHTML='<div class="sc-art">'+s.art+'</div>'+fx+'<div class="fx-scratch" style="'+scr+'"></div><div class="fx-burn"></div><div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
   +'<div class="sc-tag">'+seasonLabel(s.season)+' · '+s.year+'</div><div class="sc-num">'+prog+'</div>'
-  +'<div class="sc-cap"><p class="sc-big">'+L(s,"title")+'</p><p class="sc-small">'+L(s,"tale")+'</p></div>'
+  +'<div class="sc-cap">'+capHtml+'</div>'
   +'<button class="sc-back">&#9664; '+t("backBoard")+'</button>'
   +(hasPrev?'<button class="sc-prev2" aria-label="prev">&#8249;</button>':'')
   +'<div class="sc-prop" style="left:'+pm.x+'%;top:'+pm.y+'%"><div class="halo"></div><svg viewBox="0 0 44 44">'+propSvg(pm.kind)+'</svg><div class="lab">'+propLab+' &#8594;</div></div>'
@@ -3778,7 +3934,8 @@ function renderScene(rt){
    if(mode==="scout"){
      if(_lab)_lab.innerHTML=t("backToCase")+' &#8594;';
      if(_prop)_prop.onclick=function(){ sfx("tick"); backToCaseBoard(); };
-     if(_back)_back.onclick=function(){ backToCaseBoard(); };
+     /* 查证模式下这颗按钮回的是盘口板,不是红线板 —— 标签跟着改,别骗人 */
+     if(_back){ _back.innerHTML='&#9664; '+t("backToCase"); _back.onclick=function(){ backToCaseBoard(); }; }
    } else if(mode==="reveal"){
      var _more=revealQ.remaining&&revealQ.remaining.length;
      if(_lab)_lab.innerHTML=(_more?t("goOn"):t("fileCase"))+' &#8594;';
@@ -3792,6 +3949,15 @@ function renderScene(rt){
      el.style.setProperty("--py",((ev.clientY-r.top)/r.height-0.5).toFixed(3)); };
  }
  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add("in");});});
+}
+/* 取本案 evidence 里对应这一幕的那一条批注(caseId 缺席时全案兜底扫一遍 ——
+   自由板上点进来的幕没有 route.caseId) */
+function scoutEvidence(caseId,sceneId){
+ var c=caseId?caseById(caseId):null, i, j;
+ if(c){ for(i=0;i<(c.evidence||[]).length;i++) if(c.evidence[i].scene===sceneId) return c.evidence[i]; return null; }
+ for(i=0;i<CASES.length;i++){ var ev=CASES[i].evidence||[];
+  for(j=0;j<ev.length;j++) if(ev[j].scene===sceneId) return ev[j]; }
+ return null;
 }
 function beatsInOrder(){ return SCENES.map(function(s){return s.id;}); }
 function threadOrder(thId){ var th=THREADS.filter(function(x){return x.id===thId;})[0]; return th?th.beatIds.slice():[]; }
@@ -3824,13 +3990,17 @@ function pinRefScene(p){
 function renderBoard(r){
  r=r||route;
  var el=document.getElementById("board");
- if(r.caseId&&activeCaseData){ renderCaseBoard(el,r); return; }
+ /* 有 caseId = 开盘夜盘口板。activeCaseData 只有旧推理流程会填,现在恒为 null
+    (旧流程已无入口),这条分支留作兜底,不是活路径。 */
+ if(r.caseId){ if(activeCaseData) renderCaseBoard(el,r); else renderNightBoard(el,r); return; }
  var thbtns='<button class="thb" data-th="all">'+t("allThreads")+'</button>'+THREADS.map(function(th){
   var done=th.beatIds.every(function(x){return state.visited[x];});
   return '<button class="thb" data-th="'+th.id+'"><span class="dot" style="background:'+th.color+'"></span>'+L(th,"name")+(done?' <span class="seen">✓</span>':'')+'</button>';
  }).join("");
  var sgbtns=[1,2,3,4,5,6].map(function(n){return '<button class="sgb" data-s="'+n+'">S'+n+'</button>';}).join("");
- el.innerHTML='<div class="cb"><div class="threads">'+thbtns+'</div>'+toolbar({map:true})+'</div>'
+ /* 自由板(警方档案室)不再是根屏了,给一条回路 */
+ var backLab=state.track? nT("席位厅","The table") : nT("标题页","Title");
+ el.innerHTML='<div class="cb"><div class="threads"><button class="cb-back arch-back">&#9664; '+backLab+'</button>'+thbtns+'</div>'+toolbar({map:true})+'</div>'
   +'<div class="sb"><span class="sblab">'+t("bySeries")+'</span>'+sgbtns+'</div>'
   +'<div class="bwrap" id="bwrap"><div class="bframe"></div>'+boardDecor()+'<svg class="strings" id="strings"></svg><div id="pinlayer"></div><button class="lensplay hidden" id="lensplay"></button></div>';
  var pl=el.querySelector("#pinlayer");
@@ -3838,13 +4008,17 @@ function renderBoard(r){
   var seenB=""; if(p.kind==="photo"){ var bb=beatsForChar(p.ref); if(bb.length&&bb.every(function(x){return state.visited[x];})) seenB='<span class="seen">✓</span>'; }
   pl.appendChild(pinEl(p,{badge:seenB,onTap:function(){ if(p.kind==="photo") openCharFile(p.ref); else openDossier(p.ref); }}));
  });
+ el.querySelector(".arch-back").addEventListener("click",function(){
+  stopAmbient(); lens={order:[],label:""};
+  go({screen: state.track?"hall":"title", caseId:null, sceneId:null, sceneMode:null});
+ });
  el.querySelectorAll(".thb").forEach(function(b){b.addEventListener("click",function(){filterThread(b.dataset.th);});});
  el.querySelectorAll(".sgb").forEach(function(b){b.addEventListener("click",function(){filterSeason(parseInt(b.dataset.s,10));});});
  wireToolbar(el);
  wireResize();
  /* 存档回放:季筛选优先于暗线筛选(二者互斥,写入时互相清空)。
     两者都对存档值做有效性校验 —— 老存档里的暗线 id 可能已经不存在了。 */
- if(state.season>=1&&state.season<=6) filterSeason(state.season);
+ if(seasonFilterOn()) filterSeason(state.season);
  else filterThread(THREADS.some(function(x){return x.id===state.lastThread;})?state.lastThread:"all");
 }
 function yarnPath(ax,ay,bx,by,color,sw,cls){ /* 毛线:阴影底线+主线+受光边 */
@@ -3874,7 +4048,16 @@ function renderStrings(thId){
  paintStrings(lines,svg,w);
 }
 var _resizeWired=false;
-function wireResize(){ if(_resizeWired)return; _resizeWired=true; window.addEventListener("resize",function(){ if(!document.getElementById("bwrap"))return; if(route.caseId) paintCaseStrings(); else renderStrings(state.lastThread||"all"); }); }
+/* Task 4 遗留:改窗口大小时要重画的是「当前正在生效的筛选」。原来无条件走
+   renderStrings(state.lastThread||"all") —— 季筛选生效时 lastThread 已被 filterSeason
+   清成 null,于是一 resize 就把 filterSeason 刚清空的毛线又按 "all" 全画了回来。 */
+function wireResize(){ if(_resizeWired)return; _resizeWired=true; window.addEventListener("resize",function(){
+ if(!document.getElementById("bwrap"))return;
+ if(route.caseId){ paintCaseStrings(); return; }
+ if(seasonFilterOn()) renderStrings("none"); else renderStrings(state.lastThread||"all");
+}); }
+/* 季筛选是否生效 —— null / 老存档里的字符串都不算(Task 4 要求的 typeof 守卫) */
+function seasonFilterOn(){ return typeof state.season==="number" && state.season>=1 && state.season<=6; }
 function filterThread(thId){
  state.lastThread=thId; state.season=null; save();
  document.querySelectorAll(".thb").forEach(function(b){b.classList.toggle("active",b.dataset.th===thId);});
@@ -4014,6 +4197,127 @@ function openRelMap(){
 }
 function beatsForChar(cid){ return SCENES.filter(function(s){return (s.cast||[]).indexOf(cid)>-1;}).map(function(s){return s.id;}); }
 function beatsForSeason(n){ return SCENES.filter(function(s){return s.season===n;}).map(function(s){return s.id;}); }
+
+/* 长线仓的"持仓条":建仓案与平仓案之间的夜里,整张命运签不出,只留这一条横贯的
+   提醒(注码 + 赔率 + 平仓在哪一案 + 帕姨那句谶语),不可押。
+   样式走行内量 —— Task 9a 的组件层没有这个变体,本任务也不该往它的 styles 里加件。 */
+function fateHoldChip(h){
+ var th=h.th, bet=h.bet, w=th.stakeWindow||{};
+ var cc=caseById(w.closeCase);
+ var d=document.createElement("div");
+ d.className="fate-hold";
+ d.setAttribute("role","note");
+ d.style.cssText="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;"
+  +"padding:12px 18px;border-radius:8px;color:#e8dcae;"
+  +"background:linear-gradient(166deg,#26324c,#1a2333);"
+  +"border:1px solid rgba(214,182,102,.5);box-shadow:0 8px 20px rgba(0,0,0,.45)";
+ d.innerHTML='<span style="font-family:var(--stencil);font-size:10.5px;letter-spacing:.22em;color:#d6b666">'
+   +nT("命运签 · 持仓中","FATE SLIP · HELD")+'</span>'
+  +'<b style="font-family:var(--disp);font-size:17px;color:#f2e6c8">'+_mkEsc(L(th,"name"))+'</b>'
+  +'<span style="font-family:var(--type);font-variant-numeric:tabular-nums;font-size:13px">'
+   +_mkEsc(nT("已建仓 ","Position ")+mktMoney(bet.stake)+" @ "+mktOddsText(bet.odds))+'</span>'
+  +'<span style="font-family:var(--type);font-size:12px;color:#9fb0cc">'
+   +_mkEsc(nT("平仓 · ","Settles at · ")+(cc?L(cc,"title"):w.closeCase||""))+'</span>'
+  +'<p style="flex-basis:100%;margin:2px 0 0;font-size:13px;line-height:1.6;font-style:italic;color:#c2cfe4">'
+   +_mkEsc(L(th,"omen"))+'</p>';
+ return d;
+}
+
+/* ===================== v4 Task 9b · 开盘夜盘口板 =====================
+   头部:案号/题引 + 家底条 + 证物 chip 列 + 跑腿/封盘;主体:盘口卡列 + 命运签。
+   赔率随「本案已查证条数」实时重算,每次重绘卡片都会重播一次粉笔擦出动效 ——
+   "又把板上的数字改小了"这件事本身就是这一夜的核心张力。
+   #board 是 flex 纵向满屏容器,卡列自己滚动(行内量补的,不动 Task 9a 的 styles)。 */
+function renderNightBoard(el,r){
+ var c=caseById(r.caseId);
+ if(!c){ go({screen:"hall", caseId:null, sceneId:null, sceneMode:null}); return; }
+ var seat=clerkSeat(), rt=nightRuntime(), ex=examinedCount(c);
+ var ms=marketsFor(c,"clerk",state.track);
+ var slips=fateSlipsFor(c.id);
+ var idx=caseIndex(c.id);
+ var done=nightSettled(c), block=nightBlockReason(c), ready=!block;
+
+ var evChips=(c.evidence||[]).map(function(e){
+  var sc=sceneById(e.scene), seen=!!state.cases.examined[e.scene];
+  return '<button class="evchip'+(seen?" seen":"")+'" data-ev="'+e.scene+'">'
+   +(seen?"✓ ":"")+_mkEsc(sc?sc.no:e.scene)+'</button>';
+ }).join("");
+
+ var purse='<span>'+nT("家底","Purse")+' <b style="color:#e7d6ae;font-family:var(--type)">'+mktMoney(seat.wealth)+'</b></span>'
+  +'<span>'+nT("信誉","Standing")+' <b style="color:#e7d6ae;font-family:var(--type)">'+(seat.trust||0)+'</b></span>'
+  +'<span>'+nT("眼力","Eye")+' <b style="color:#e7d6ae;font-family:var(--type)">'+state.eye.correct+'/'+state.eye.total+'</b></span>'
+  +(seat.debt>0?'<span style="color:#e08a80">'+nT("欠 Polly","Owed")+' <b style="font-family:var(--type)">'+mktMoney(seat.debt)+'</b></span>':'');
+
+ var acts='';
+ if(done){
+  acts='<button class="vbtn night-next">'+nT("这一夜结完了 · 继续","The night is settled — go on")+' &#9656;</button>';
+ } else {
+  /* 跑腿只在"连一档平注都下不起"时露面(每案上限 2 次,由 errandPay 拦) */
+  if(seat.wealth<2) acts+='<button class="vbtn night-errand">'+nT("跑趟腿","Run an errand")+' +'+mktMoney(CLERK_TUNING.errandPay)+'</button>';
+  acts+='<button class="vbtn night-close"'+(ready?'':' disabled style="opacity:.42;cursor:not-allowed"')+'>'
+   +nT("敲锣封盘","Close the board")+' &#9656;</button>';
+  if(block) acts+='<span style="font-family:var(--type);font-size:12px;color:#9a8f7a;align-self:center">'
+   +(block==="locked"
+     ? nT("大盘还没开 —— 先查证它要的那一幕,或者查够条数让窗口自己关上。",
+          "The main market hasn't opened — examine what it asks for, or examine on until its window shuts.")
+     : nT("还有大盘没落注 —— 押掉,或者查到窗口关上。",
+          "A main market is still open — take it, or examine until the window shuts."))+'</span>';
+ }
+
+ el.innerHTML='<div class="cb"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+   +'<button class="cb-back night-back">&#9664; '+nT("席位厅","The table")+'</button>'
+   +'<button class="thb night-ledger">'+nT("账页","The book")+'</button></div>'
+   +toolbar({})+'</div>'
+  +'<div class="casehead">'
+   +'<div class="case-title">'+nT("开盘夜","Night")+' '+(idx+1)+'/'+CASES.length+' · '+_mkEsc(c.no)+' · '+_mkEsc(L(c,"title"))+'</div>'
+   +'<div class="case-brief">'+_mkEsc(L(c,"brief"))+'</div>'
+   +'<div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--stencil);font-size:12px;letter-spacing:.06em;color:#9a8a68;margin:2px 0 8px">'+purse+'</div>'
+   +'<div class="case-ev"><span class="lab">'+t("evidenceLab")+'</span>'+evChips
+    +'<span class="lab" style="margin-left:6px">'+nT("已查证 "+ex+" 条 · 每查一条,未落注的盘口赔率降 1",
+        ex+" examined · each one drops every open market by 1")+'</span></div>'
+   +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+acts+'</div>'
+  +'</div>'
+  +'<div style="flex:1;overflow:auto;padding:16px 14px 34px"><div class="mkt-list" id="mktlist"></div></div>';
+
+ var list=el.querySelector("#mktlist");
+ /* 长线仓的中途持仓条(建仓案与平仓案之间的那几夜):横贯整行,不可押,只是提醒
+    "你还压着一张签"。整张牌只在建仓/平仓那两夜出。 */
+ fateHoldingsFor(c.id).forEach(function(h){ list.appendChild(fateHoldChip(h)); });
+ ms.forEach(function(m){
+  var bet=rt.bets[m.id]||null, settled=rt.settled[m.id]||null;
+  /* 已落注的卡显示落注那一刻锁定的赔率,未落注的跟着查证进度实时走 */
+  var odds=bet? bet.odds : oddsFor(m, ex, state.track);
+  /* 封盘优先于未开盘:窗口都关了就该盖"封盘"章,再说"先去查证 XX"是误导 ——
+     那条路已经走不通了。 */
+  var wclosed=done || !windowOpen(m, ex);
+  list.appendChild(mktCard(m, odds, {
+   examined: ex,
+   bet: bet, settled: settled,
+   windowClosed: wclosed,
+   locked: !wclosed && !marketOpen(m, state.cases.examined||{}),
+   onBet: done? null : function(mm){ openBetSlip(mm, odds); }
+  }));
+ });
+ slips.forEach(function(th){
+  var w=th.stakeWindow||{}, bet=rt.bets[th.id]||null, settled=rt.settled[th.id]||null;
+  var mk=fateMarket(th);
+  var odds=bet? bet.odds : FATE_ODDS;
+  list.appendChild(fateSlipCard(th, {
+   odds: odds, bet: bet, settled: settled,
+   open: (w.openCase===c.id) && !bet && !settled && !done,
+   closed: (w.openCase!==c.id) && !bet
+  }, function(){ openBetSlip(mk, odds); }));
+ });
+
+ el.querySelector(".night-back").onclick=function(){ go({screen:"hall", caseId:null, sceneId:null, sceneMode:null}); };
+ el.querySelector(".night-ledger").onclick=function(){ go({screen:"ledger"}); };
+ el.querySelectorAll(".evchip").forEach(function(b){ b.onclick=function(){ examineEvidence(b.dataset.ev); }; });
+ var er=el.querySelector(".night-errand"); if(er) er.onclick=function(){ runErrand(); };
+ var cl=el.querySelector(".night-close"); if(cl&&ready) cl.onclick=function(){ closeNight(); };
+ var nx=el.querySelector(".night-next"); if(nx) nx.onclick=function(){ postNight(c); };
+ wireToolbar(el);
+ flushNotices(el);
+}
 
 /* == src/ui/market-ui.js == */
 /* ========================= v4 Task 9a · 账房席盘口 UI 组件层 =========================
@@ -4855,11 +5159,14 @@ function ledgerPage(seatState, opts){
 }
 
 /* == src/ui/screens.js == */
-/* === 推理玩法:案件流程 (Task C/D) ===
-   v4:流程屏切换全部走 go({...})/render(route)。这里只剩「案件运行时草稿」——
-   activeCaseData 是 caseById() 的可变深拷贝(useHunch 会删 suspects),
-   connTap/caseLinks/stepProgress/caseCost/connMoveHandler 是单步内的临时量,
-   都不是路由的一部分,所以留作模块级变量。当前案件 id 看 route.caseId。 */
+/* === 旧推理玩法:案件流程 (Task C/D) === 【v4 Task 9b 起已下线】
+   v4 的主循环是账房席的「开盘夜」(本文件下半段),这一整段旧流程
+   (openCase/enterStep/doAccuse/doConnectTap/doPredict/solveCase/useHunch/
+    renderCasebook/renderFinalVerdict + renderCaseBoard/paintCasePins/…)
+   **已经没有任何 UI 入口通到它**:标题页的主按钮改成「入席」,案卷夹按钮撤掉。
+   代码暂留是因为它与自由板共用 pinEl/paintStrings/dossier 弹层,拆除是独立的
+   清理任务(见 Task 9b 报告"遗留代码"一节)。activeCaseData 恒为 null,
+   renderBoard 因此永远走新的盘口板分支。 */
 var activeCaseData=null;
 var connTap=null, caseLinks=[], stepProgress=0, caseCost={wrong:0,hints:0}, connMoveHandler=null;
 function resetCaseScratch(){ connTap=null; caseLinks=[]; stepProgress=0; caseCost={wrong:0,hints:0}; connMoveHandler=null; }
@@ -4952,11 +5259,20 @@ function useHunch(){
   if(st.kind==="accuse"){
     var wrong=st.suspects.filter(function(p){return p!==st.answer;});
     if(wrong.length){ var victim=wrong[0]; st.suspects=st.suspects.filter(function(p){return p!==victim;});
-      var dd=document.querySelector('.pin[data-pin="'+victim+'"]'); if(dd){dd.className="pin "+pinById(victim).kind+" dim"; dd.onclick=null; dd.onkeydown=null;} }
+      var dd=document.querySelector('.pin[data-pin="'+victim+'"]');
+      /* Task 4 遗留:原来这里写 dd.onclick=null / dd.onkeydown=null —— 图钉的监听是
+         pinEl() 用 addEventListener 挂的,置 on* 属性一个都摘不掉,排除掉的嫌疑人照样可点。
+         改成克隆替换:复制出的节点不带任何监听,这才真的把它按灭。 */
+      if(dd&&dd.parentNode){
+        dd.className="pin "+pinById(victim).kind+" dim";
+        dd.removeAttribute("tabindex"); dd.removeAttribute("role");
+        dd.parentNode.replaceChild(dd.cloneNode(true),dd);
+      } }
   } else if(st.kind==="connect"){ var next=st.links[stepProgress]; if(next) markPinSelected(next[0],true); }
   sfx("tick");
 }
 function renderCasebook(r){
+  screenHostReset();
   var inst=state.instinct.total?(t("instinctLab")+" "+state.instinct.correct+"/"+state.instinct.total):"";
   var cards=CASES.map(function(c){
     var stt=caseStatus(c.id), sv=state.cases.solved[c.id];
@@ -4973,9 +5289,15 @@ function renderCasebook(r){
    +'<div class="cb-grid">'+cards+'</div>';
   if(state.cases.justSolved){ state.cases.justSolved=null; save(); }
   el.querySelectorAll(".ccard:not(.locked)").forEach(function(b){ b.onclick=function(){ openCase(b.dataset.c); }; });
-  el.querySelector(".cb-back").onclick=function(){ go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
+  /* Task 4 遗留:跳回自由板时要把案件运行时草稿与真相回放队列一起清掉,
+     否则下一次 renderBoard 会误认为"还在案子里",回放队列也会串到别的流程上。 */
+  el.querySelector(".cb-back").onclick=function(){
+    activeCaseData=null; resetCaseScratch(); clearReveal(); stopAmbient();
+    go({screen:"board", caseId:null, sceneId:null, sceneMode:null});
+  };
 }
 function renderFinalVerdict(r){
+  screenHostReset();
   var el=document.getElementById("casebook");
   var solved=Object.keys(state.cases.solved).length;
   var totRating=CASES.reduce(function(a,c){var s=state.cases.solved[c.id];return a+(s?s.rating:0);},0);
@@ -4986,23 +5308,388 @@ function renderFinalVerdict(r){
 }
 function renderTitle(r){
  var el=document.getElementById("title");
- var canResume=state.cases.current||state.lastBeat;
+ /* 三入口:入席(选轨→席位厅) / 警方档案室(自由板,原样保留) / 继续 */
+ var canResume=state.track||state.lastBeat;
  var resume=canResume? '<button class="t-resume">'+t("resume")+' &#8250;</button>':'';
  el.innerHTML='<div class="t-bg">'+SVG_COVER()+'</div><div class="t-fg"><div class="t-plate">'
   +'<div class="t-strip">'+["tommy","polly","alfie","campbell"].map(function(id,i){
      return '<span class="t-ph" style="transform:rotate('+((i%2?1:-1)*(3+i))+'deg)"><svg viewBox="0 0 86 84">'+portraitSvg(id)+'</svg></span>';
    }).join("")+'</div>'
   +'<h1 class="t-h">浴血黑帮 · 卷宗</h1><div class="t-sub">'+t("subtitle")+'</div></div>'
-  +'<button class="t-start">'+t("investigate")+' &#9656;</button>'
+  +'<button class="t-start">'+nT("入席","Take a seat")+' &#9656;</button>'
   +'<button class="t-free">'+t("freeBrowse")+'</button>'+resume
   +'<div class="lang" style="margin-top:22px"><button data-l="zh"'+(lang==="zh"?' class="active"':'')+'>中</button><button data-l="en"'+(lang==="en"?' class="active"':'')+'>EN</button></div></div>';
- el.querySelector(".t-start").onclick=function(){ go({screen:"casebook", caseId:null, sceneId:null, sceneMode:null}); };
+ el.querySelector(".t-start").onclick=function(){ enterSeats(); };
  var fb=el.querySelector(".t-free"); if(fb)fb.onclick=function(){ go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
  var rb=el.querySelector(".t-resume"); if(rb)rb.onclick=function(){
-   if(state.cases.current) openCase(state.cases.current);
+   if(state.track) go({screen:"hall", caseId:null, sceneId:null, sceneMode:null});
    else { go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); openScene(state.lastBeat); }
  };
  el.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){ setLang(b.dataset.l); });});
+}
+
+/* ===================== v4 Task 9b · 账房席:选轨 / 席位厅 / 开盘夜 / 结局 =====================
+   路由链:title →(入席)→ track(仅首次)→ hall →(入席·账房)→ board(开盘夜)
+           board ⇄ scene(scout 查证) → 封盘 → runSettle → scene(reveal 揭晓)
+           → 破产检查 → 还债问询 → 下一夜 … c7 之后 → ending(结局信)→ hall
+   ============================================================================================ */
+
+/* 未落地的提示条:很多提示产生在导航之前(扣入场费、借债),得等目标屏渲染出来才有宿主。
+   排队的定时器句柄要留着 —— 换屏时一并收掉,否则上一屏的提示条会飘到下一屏上。 */
+var nightNotice=[], noticeTimers=[];
+function notice(msg){ nightNotice.push(msg); }
+function flushNotices(host){
+ if(!nightNotice.length) return;
+ var q=nightNotice.slice(); nightNotice.length=0;
+ q.forEach(function(m,i){
+  noticeTimers.push(setTimeout(function(){ mktToast(host||document.body,m,4600); }, i*3600));
+ });
+}
+function cancelNotices(){
+ for(var i=0;i<noticeTimers.length;i++) clearTimeout(noticeTimers[i]);
+ noticeTimers.length=0;
+}
+
+/* 当前结算编排 + 它那一批算好的结果。切屏时收掉挂起的定时器,免得回调打在已重建的 DOM 上;
+   但**账不能丢** —— 注在 placeBet 那一刻就扣过款了,翻牌动画只是演出。所以中途被打断时
+   把剩下的结果同步补进账本(不播动画、不弹评语),再把收尾链推到本轮 render 之后跑
+   (在 render() 内部再 go() 会重入)。封盘后板上的导航键已经全部按灭,这条路正常走不到,
+   是留给"万一"的安全网。 */
+var settleRun=null, settlePending=null;
+function fastForwardSettle(p){
+ var rt=nightRuntime(), seat=clerkSeat(), n=0;
+ (p.list||[]).forEach(function(it){
+  var id=it.m.id, e=p.byId[id];
+  if(!e||rt.settled[id]) return;
+  applyResult(seat,e.mk,e.bet,e.res,p.c.id);
+  rt.settled[id]=e.res;
+  state.eye.total++; if(e.res.won) state.eye.correct++;
+  n++;
+ });
+ if(n) save();
+ return n;
+}
+function cancelSettle(){
+ if(!settleRun) return;
+ var p=settlePending;
+ settleRun.cancel(); settleRun=null; settlePending=null;
+ if(!p) return;
+ fastForwardSettle(p);
+ setTimeout(function(){ if(!settleRun) afterSettle(p.c); },0);
+}
+
+function enterSeats(){
+ if(!state.track){ go({screen:"track", caseId:null, sceneId:null, sceneMode:null}); return; }
+ go({screen:"hall", caseId:null, sceneId:null, sceneMode:null});
+}
+
+/* ---------- 选轨屏 ----------
+   开局第一次进来没有退路(必须选一条);从席位厅的「换轨」进来的,得给一条原路返回。 */
+function renderTrack(r){
+ var host=screenHost(); if(!host) return;
+ var revisit=!!state.track;
+ if(revisit){
+  var bar=document.createElement("div");
+  bar.className="cb";
+  bar.innerHTML='<button class="cb-back track-back">&#9664; '+nT("席位厅","The table")+'</button>';
+  bar.querySelector(".track-back").onclick=function(){ go({screen:"hall", caseId:null}); };
+  host.appendChild(bar);
+ }
+ host.appendChild(trackSelect(function(tr){
+  var changed=(state.track!==tr);
+  state.track=tr; save();
+  if(changed&&revisit){
+   notice(tr==="veteran"
+    ? nT("换到暗盘。陷阱盘开出来了,成败盘折成 ×1.0。","Switched to the insiders' board: the trap markets open, outcome bets fold to ×1.0.")
+    : nT("换到明盘。陷阱盘收起来了,成败盘恢复真悬念。","Switched to the open board: the trap markets close, outcome bets are real suspense again."));
+  }
+  go({screen:"hall", caseId:null, sceneId:null, sceneMode:null});
+ }));
+}
+
+/* ---------- 席位厅 ----------
+   「换轨」只挂在席位厅这一条工具条上(盘口板上没有),而且要过门禁:手上还有未结算的
+   盘口注时不许换。两条被证过的后果 ——
+   (a) 孤注:在暗盘押了陷阱盘,换到明盘后 marketsFor 把它过滤掉,本金扣了、这盘再也不开,
+       永远结不了账;
+   (b) 倍率套利:切到暗盘吃代价/方式盘的 ×2,再切回明盘躲开成败盘被折成 ×1.0 ——
+       已落注的赔率是锁死的,一夜之内来回切就等于两条轨的好处全拿。
+   门禁把两条一起堵死:一夜之内只要下了注就锁轨,结完账(案子推进)才能改。 */
+function hallBar(){
+ var b=document.createElement("div");
+ b.className="cb";
+ var open=openMarketStakes();
+ var gated=open.length>0;
+ var why=gated
+  ? nT("手上还有 "+open.length+" 笔注没结算 —— 换轨会把某些盘从板上撤走,那些注就再也结不了账。封完这一夜再来换。",
+       "You still have "+open.length+" unsettled stake(s). Switching can take a market off the board and those stakes could never settle. Close the night first.")
+  : "";
+ b.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+  +'<button class="cb-back hall-title">&#9664; '+nT("标题页","Title")+'</button>'
+  +'<button class="thb hall-ledger">'+nT("账页","The book")+'</button>'
+  +'<button class="thb hall-archive">'+t("freeBrowse")+'</button>'
+  +'<button class="thb hall-track"'+(gated?' aria-disabled="true" title="'+_mkEsc(why)+'" style="opacity:.45;cursor:not-allowed"':'')+'>'
+   +nT("换轨","Track")+' · '
+   +(state.track==="veteran"?nT("暗盘","Insiders"):nT("明盘","Open"))
+   +(gated?' &#128274;':'')+'</button></div>'
+  +toolbar({});
+ b.querySelector(".hall-title").onclick=function(){ go({screen:"title", caseId:null, sceneId:null, sceneMode:null}); };
+ b.querySelector(".hall-ledger").onclick=function(){ go({screen:"ledger", caseId:null}); };
+ b.querySelector(".hall-archive").onclick=function(){ go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
+ /* 上锁时按钮**照样可点** —— 真 disabled 的按钮点了没反应,触屏上连 title 提示都看不到,
+    玩家只会以为坏了。点一下弹一条说明,比闷着强。 */
+ b.querySelector(".hall-track").onclick=function(){
+  if(gated){ mktToast(document.body, why, 5200); return; }
+  clerkConfirm(
+   nT("换轨","SWITCH TRACK"),
+   nT("换轨会改这一席的盘面:暗盘多开陷阱盘、代价/方式盘倍率翻倍、成败盘折成 ×1.0;明盘反之。"
+      +"已经落账的注不受影响,新规矩从下一夜起算。要去改吗?",
+      "Switching changes what this seat is offered: the insiders' board opens the trap markets, doubles cost/method odds and folds outcome bets to ×1.0 — the open board does the reverse. "
+      +"Settled entries are untouched; the new rules start with the next night. Go and change it?"),
+   nT("去选轨","Choose a track"), nT("算了","Leave it"),
+   function(){ go({screen:"track", caseId:null, sceneId:null, sceneMode:null}); }, null);
+ };
+ wireToolbar(b);
+ return b;
+}
+function renderHall(r){
+ var host=screenHost(); if(!host) return;
+ host.appendChild(hallBar());
+ host.appendChild(seatHall(state.seats, function(id){
+  if(id!=="clerk") return;                       /* 督察/看牌人是 P2/P3,seatHall 本身也不给按钮 */
+  state.seat="clerk"; save();
+  var seat=clerkSeat();
+  if(seat.done){ go({screen:"ending", seat:"clerk", caseId:null}); return; }
+  enterNight(seat.caseIdx||0);
+ }));
+ flushNotices(host);
+}
+
+/* ---------- 账页(浮在盘口板 / 席位厅之上) ---------- */
+function renderLedgerScreen(r){
+ if(r.caseId){ showSection("board"); renderBoard(r); }
+ else { showSection("casebook"); renderHall(r); }
+ var back=r.caseId?"board":"hall";
+ document.getElementById("app").appendChild(
+  ledgerPage(clerkSeat(), { onClose:function(){ go({screen:back}); } })
+ );
+}
+
+/* ---------- 结局信 ---------- */
+/* 结局信正文里的 {bestBet}/{worstBet}:从总账两端取,带盘口题面与所押选项。
+   五封信的模板都把占位符当**名词短语**用(「最漂亮的一笔是 {bestBet}」/「{bestBet} 那一笔」),
+   所以这里出的必须是"哪一盘上的哪一项",判词只能进括号,不能收成一句完整的话。 */
+function betPhrase(hit,won){
+ if(!hit) return null;
+ var r=hit.r, m=marketById(r.marketId);
+ var subject=m? _mkShort(L(m,"prompt"), lang==="zh"?22:46) : (r.marketId||"");
+ var pick=m? mktOptionLabel((m.options||[])[r.choice]) : "";
+ var money=won? nT(mktMoney(r.stake)+' 博 '+mktMoney(r.payout), mktMoney(r.stake)+' → '+mktMoney(r.payout))
+              : nT(mktMoney(r.stake)+' 全填了进去', mktMoney(r.stake)+' gone');
+ return nT('「'+subject+'」里的「'+pick+'」('+money+')',
+           '“'+pick+'” on “'+subject+'” ('+money+')');
+}
+function ledgerHighlights(seat){
+ var rows=(seat&&seat.ledger)||[], best=null, worst=null;
+ rows.forEach(function(r){
+  var pnl=(Number(r.payout)||0)-(Number(r.stake)||0);
+  if(r.won){ if(!best||pnl>best.pnl) best={r:r,pnl:pnl}; }
+  else if(!worst||pnl<worst.pnl) worst={r:r,pnl:pnl};
+ });
+ return { bestBet:betPhrase(best,true), worstBet:betPhrase(worst,false) };
+}
+function renderEnding(r){
+ var host=screenHost(); if(!host) return;
+ var seat=clerkSeat();
+ host.appendChild(hallBar());
+ host.appendChild(seatHall(state.seats, function(id){ if(id==="clerk") go({screen:"ending"}); }));
+ var def=CLERK_LETTERS[seat.ending]||CLERK_LETTERS["garrison"];
+ var hi=ledgerHighlights(seat);
+ document.getElementById("app").appendChild(
+  endingLetter(def, seat, { bestBet:hi.bestBet, worstBet:hi.worstBet, ending:seat.ending },
+   function(){ go({screen:"hall", caseId:null}); })
+ );
+}
+
+/* ---------- 开盘夜:进夜 ---------- */
+function enterNight(idx){
+ var seat=clerkSeat();
+ if(idx>=CASES.length){ finishClerk(); return; }
+ var c=CASES[idx], rt=nightRuntime();
+ /* 入场费每案只抽一次(按家底百分比,防滚雪球);标记落在存档里,重载不会二次扣。 */
+ if(!rt.fees[c.id]){
+  var fee=entryFee(seat);
+  seat.wealth-=fee; rt.fees[c.id]=fee;
+  notice(nT("开夜入场费 "+mktMoney(fee)+" —— 这张桌子不白坐。",
+            "Table money for the night: "+mktMoney(fee)+" — the seat isn't free."));
+ }
+ state.seat="clerk"; seat.caseIdx=idx; save();
+ var open=function(){ go({screen:"board", seat:"clerk", caseId:c.id, sceneId:null, sceneMode:null}); };
+ if(seat.wealth<=0) bankruptcyFlow(open); else open();
+}
+
+/* 破产通道(永不 game over):首次见底 → Polly 放债(带息);已有债再见底 →
+   亚瑟把你拉去加里森喝一杯的插曲幕之后强制回血。回血由 checkLoan 完成,这里只演。 */
+function bankruptcyFlow(done){
+ var seat=clerkSeat(), r=checkLoan(seat); save();
+ if(r==="loan"){
+  notice(nT("家底见了底。Polly 数出 "+mktMoney(CLERK_TUNING.loanPrincipal)+",在账本上记了 "
+            +mktMoney(CLERK_TUNING.loanOwed)+":「利息是规矩,不是人情。」",
+            "The purse is empty. Polly counts out "+mktMoney(CLERK_TUNING.loanPrincipal)
+            +" and writes "+mktMoney(CLERK_TUNING.loanOwed)
+            +" in the book: 'The interest is the rule, not the favour.'"));
+  done(); return;
+ }
+ if(r==="garrison"){
+  seat.garrison=false; save();
+  notice(nT("亚瑟把你从桌边拎起来:「今晚不记账了。」加里森替你续上 "+mktMoney(CLERK_TUNING.garrisonRefill)+"。",
+            "Arthur hauls you up off the desk: 'No book tonight.' The Garrison stakes you "
+            +mktMoney(CLERK_TUNING.garrisonRefill)+"."));
+  playReveal(["s2-garrison"], done); return;
+ }
+ done();
+}
+
+/* 有钱有债时问一句还不还(不强制):红字压过一切结局,但也不该逼玩家。 */
+function offerRepay(done){
+ var seat=clerkSeat();
+ if(!(seat.debt>0)||!(seat.wealth>0)){ done(); return; }
+ var amt=Math.min(seat.debt,seat.wealth);
+ clerkConfirm(
+  nT("红字","RED INK"),
+  nT("你欠 Polly "+mktMoney(seat.debt)+",手上有 "+mktMoney(seat.wealth)+"。现在还 "+mktMoney(amt)+"?",
+     "You owe Polly "+mktMoney(seat.debt)+" and you're holding "+mktMoney(seat.wealth)+". Pay "+mktMoney(amt)+" now?"),
+  nT("还 "+mktMoney(amt),"Pay "+mktMoney(amt)), nT("先欠着","Let it ride"),
+  function(){
+   var paid=repayDebt(seat,amt); save();
+   notice(nT("还了 "+mktMoney(paid)+"。"+(seat.debt>0?"账上还剩 "+mktMoney(seat.debt)+"。":"红字销了。"),
+             "Paid "+mktMoney(paid)+". "+(seat.debt>0?mktMoney(seat.debt)+" still on the page.":"The red ink is gone.")));
+   done();
+  }, done);
+}
+
+/* 简易两选一确认框,借 #dossier 弹层与既有判决纸样式(不新增 CSS)。 */
+function clerkConfirm(title,body,okLab,cancelLab,onOk,onCancel){
+ var d=document.getElementById("dossier");
+ d.innerHTML='<div class="verdict cold"><div class="vpaper">'
+  +'<div class="stamp">'+_mkEsc(title)+'</div>'
+  +'<p class="vbecause">'+_mkEsc(body)+'</p>'
+  +'<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">'
+  +'<button class="vbtn" data-a="ok">'+_mkEsc(okLab)+'</button>'
+  +'<button class="vbtn" data-a="no">'+_mkEsc(cancelLab)+'</button></div></div></div>';
+ d.onclick=null; d.classList.remove("hidden");
+ var fin=function(fn){ d.classList.add("hidden"); d.innerHTML=""; if(typeof fn==="function") fn(); };
+ d.querySelector('[data-a="ok"]').onclick=function(){ sfx("stamp"); fin(onOk); };
+ d.querySelector('[data-a="no"]').onclick=function(){ sfx("tick"); fin(onCancel); };
+}
+
+/* ---------- 开盘夜:落注 ---------- */
+/* m 可以是真盘口,也可以是 fateMarket() 包出来的命运签;两者走同一条路。 */
+function openBetSlip(m,odds){
+ var seat=clerkSeat(), pre=seat.wealth;
+ document.body.appendChild(betSlip(m, odds, pre, function(choice,stake){
+  var bet;
+  try{ bet=placeBet(seat,"wealth",m,choice,stake,odds); }
+  catch(e){
+   mktToast(document.getElementById("board"),
+    nT("家底不够,先去跑趟腿。","Not enough in the purse — go run an errand first."));
+   return;
+  }
+  /* applyResult 要的 allin 只有落注这一刻算得出来(placeBet 已经把本金扣掉了) */
+  bet.allin=(stake===pre);
+  nightRuntime().bets[m.id]=bet; save();
+  render(route);
+ }));
+}
+
+/* ---------- 开盘夜:封盘结算 ---------- */
+/* 大盘全部"已押"或"窗口已封"才能敲锣 —— 小盘可以整夜不碰。
+   返回 null=可封盘 / "unbet"=还有开着的大盘没押 / "locked"=大盘还没开出来但窗口还没关
+   (条件开盘的大盘,例如 c5:得先查到 s5-plot 才开;或者查够 3 条把窗口关上认输)。
+   这不是死局:每查一条都在把窗口推向关闭,两条路都通。 */
+function nightBlockReason(c){
+ var ex=examinedCount(c), rt=nightRuntime(), locked=false, unbet=false;
+ marketsFor(c,"clerk",state.track).forEach(function(m){
+  if(!m.big||rt.bets[m.id]||rt.settled[m.id]||!windowOpen(m,ex)) return;
+  if(!marketOpen(m,state.cases.examined||{})) locked=true; else unbet=true;
+ });
+ return locked?"locked":(unbet?"unbet":null);
+}
+/* 本夜是否已经结过账(重载恰好落在揭晓幕中间时用来接上进度) */
+function nightSettled(c){
+ var rt=nightRuntime(), ids=marketsFor(c,"clerk",state.track).map(function(m){return m.id;});
+ fateSlipsFor(c.id).forEach(function(th){ if((th.stakeWindow||{}).closeCase===c.id) ids.push(th.id); });
+ var staked=ids.filter(function(id){ return !!rt.bets[id]; });
+ return staked.length>0 && staked.every(function(id){ return !!rt.settled[id]; });
+}
+function closeNight(){
+ var c=caseById(route.caseId); if(!c||settleRun) return;
+ var seat=clerkSeat(), rt=nightRuntime(), byId={}, list=[];
+ marketsFor(c,"clerk",state.track).forEach(function(m){
+  var b=rt.bets[m.id]; if(!b||rt.settled[m.id]) return;
+  var res=settleBet(b,m); byId[m.id]={mk:m,bet:b,res:res}; list.push({m:m,bet:b,res:res});
+ });
+ /* 命运签只在平仓案结算;建仓案上的那张留着不动 */
+ fateSlipsFor(c.id).forEach(function(th){
+  if((th.stakeWindow||{}).closeCase!==c.id) return;
+  var b=rt.bets[th.id]; if(!b||rt.settled[th.id]) return;
+  var mk=fateMarket(th), res=settleBet(b,mk);
+  byId[th.id]={mk:mk,bet:b,res:res}; list.push({m:th,bet:b,res:res});
+ });
+ sealBoardUi();
+ settlePending={c:c, byId:byId, list:list};
+ settleRun=runSettle(c, seat, list, {
+  host: document.getElementById("board"),
+  remarkFor: familyRemark,
+  onLedger: function(rec){
+   var e=byId[rec.marketId]; if(!e) return;
+   applyResult(seat, e.mk, e.bet, e.res, c.id);          /* 落账 + 结钱 + 调信誉 */
+   rt.settled[rec.marketId]=e.res;
+   state.eye.total++; if(e.res.won) state.eye.correct++; /* 眼力:每一笔结算都进 */
+   save();
+  },
+  done: function(){ settleRun=null; settlePending=null; afterSettle(c); }
+ });
+}
+/* 敲锣之后板上什么都不能点:直接把按钮按灭,不重绘(重绘会把卡片换成新节点,
+   runSettle 手上那批 [data-mid] 就翻不到了,粉笔赔率动效也会重播一遍)。
+   **导航键必须一起按灭** —— 席位厅/账页/中英切换任何一个都会触发 render(),
+   把翻牌序列拦腰打断、揭晓幕直接跳过。落注键与导航键是同一类风险,不是两件事。 */
+function sealBoardUi(){
+ var el=document.getElementById("board"); if(!el) return;
+ el.querySelectorAll(".mkt-bet,.fate-bet,.evchip,.night-close,.night-errand,"
+  +".night-back,.night-ledger,.mutebtn,.lang button").forEach(function(b){
+  b.disabled=true; b.style.opacity=".4"; b.style.pointerEvents="none";
+ });
+}
+function afterSettle(c){ playReveal((c.revealSeq||[]).slice(), function(){ postNight(c); }); }
+function postNight(c){
+ var seat=clerkSeat(), idx=caseIndex(c.id);
+ bankruptcyFlow(function(){
+  offerRepay(function(){
+   seat.caseIdx=idx+1; save();
+   if(seat.caseIdx>=CASES.length) finishClerk(); else enterNight(seat.caseIdx);
+  });
+ });
+}
+function finishClerk(){
+ var seat=clerkSeat();
+ seat.caseIdx=CASES.length;
+ seat.ending=clerkEnding(seat,state.eye);
+ seat.done=true; save();
+ go({screen:"ending", seat:"clerk", caseId:null, sceneId:null, sceneMode:null});
+}
+
+/* ---------- 开盘夜:跑腿 ---------- */
+function runErrand(){
+ var seat=clerkSeat(), c=caseById(route.caseId); if(!c) return;
+ var got=errandPay(seat,c.id); save();
+ var host=document.getElementById("board");
+ if(!got){ mktToast(host, nT("今晚的腿跑完了。","No more errands to run tonight.")); return; }
+ sfx("coin");
+ mktToast(host, nT("替卷毛跑了趟马棚,挣 "+mktMoney(got)+"。",
+                   "Ran to the stables for Curly. "+mktMoney(got)+" in the pocket."));
+ render(route);
 }
 
 /* == src/ui/seat-screens.js == */
@@ -5317,7 +6004,22 @@ function __selftest(){
   ok(nextRoute({screen:"board",caseId:"x"},{caseId:null}).caseId===undefined,"nextRoute null 删键");
   return fails.length? ("FAIL("+fails.length+"): "+fails.join(" | ")) : "PASS";
 }
-function boot(){ load(); injectGDefs(); console.assert(__selftest()==="PASS","selftest"); go({screen:"title"}); }
+function boot(){
+  load(); injectGDefs();
+  console.assert(__selftest()==="PASS","selftest");
+  go({screen:"title"});
+  /* v1 存档迁移的首启说明:玩法换代,旧案件进度不迁移,但看过的幕都还在。
+     只弹一次 —— 读完就把旗标落回存档。 */
+  if(state.legacyNote){
+    state.legacyNote=false; save();
+    setTimeout(function(){
+      mktToast(document.getElementById("title"),
+        nT("玩法已换代:旧的案件进度没有迁移过来,你看过的幕都还记得。",
+           "New rules at this table: your old case progress didn't carry over, but every scene you've seen is remembered."),
+        7200);
+    }, 700);
+  }
+}
 boot();
 
 </script>
