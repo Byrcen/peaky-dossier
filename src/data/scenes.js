@@ -512,11 +512,119 @@ var SCENES=[
  {id:"s6-bodies",season:6,no:"30",year:"1933",titleZh:"三具尸体",titleEn:"Three bodies",
   taleZh:"四年后开场:IRA 报复行刺失败,把波莉、阿贝拉马、Barney 的尸体送回。波莉于罗姆大篷车火葬。",
   taleEn:"Four years on: the IRA, in revenge for the failed plot, return the bodies of Polly, Aberama and Barney. Polly is cremated in a Romani caravan.",
-  cast:["polly","aberama","swing","tommy"],threads:[],art:svgScene(bg([['#1a160f',300],['#0e0a06',260]])+ground(340,'#100b06')+'<g fill="#2a1d12"><rect x="240" y="200" width="200" height="120" rx="10"/><rect x="220" y="300" width="240" height="20"/></g>'+'<circle cx="270" cy="240" r="12" fill="#1a1208"/><circle cx="410" cy="240" r="12" fill="#1a1208"/>'+fire(340,340,2.2)+smoke(340,180,1.6))},
+  cast:["polly","aberama","swing","tommy"],threads:[],hotspots:[{kind:"advance",x:422,y:168,prop:"cross"},{kind:"intel",x:255,y:330}],
+  art:(function(){eReset();
+   var ROOF="M436 274Q556 180 676 274V286H436Z",BODY="M444 276H668V372H444Z",
+    FLM="M448 268Q462 242 472 232Q476 248 482 254C486 224 490 202 504 186C500 210 500 232 510 250Q516 234 522 226C526 206 534 176 550 148C550 180 556 208 566 240Q574 226 580 218C586 196 596 176 612 162C608 188 612 212 622 238Q630 226 638 220C642 208 648 200 656 194C652 212 656 232 664 252L668 268Q616 240 556 230Q496 240 448 268Z",
+    FMD="M470 258Q480 240 488 232Q492 244 496 250C500 226 504 210 516 196C513 216 513 234 521 250Q526 238 532 230C536 212 544 188 558 164C558 192 563 214 572 242Q579 230 585 222C590 204 598 188 612 176C608 198 612 218 621 240Q628 230 634 224L640 254Q596 234 556 228Q506 236 470 258Z";
+   return svgScene(
+    eDefs('<radialGradient id="kfG" cx="0.5" cy="0.62" r="0.6"><stop offset="0" stop-color="#ffd88e"/><stop offset="0.4" stop-color="#d8641c"/><stop offset="1" stop-color="#3a1408"/></radialGradient>'
+     +ePats("kfa","#0a0503",0.6,1,-24,"fmx")+ePats("kfb","#ffd28a",0.32,1,-62,"fm")
+     +eGlowDef("kfg","#ff9c34",0.62)+eSmokeF("kfm",8))
+    /* 浓黑夜空:烟柱自火头斜升,火星上飘 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#0b0705"/><path d="M0 0h680v560H0Z" fill="url(#kfax)" opacity=".5"/>'
+     +'<g filter="url(#kfm)" fill="#33261a"><ellipse cx="600" cy="146" rx="48" ry="90" opacity=".34"/><ellipse cx="656" cy="36" rx="58" ry="68" opacity=".2"/></g>'
+     +'<g fill="#ffc274"><circle cx="520" cy="122" r="2.2"/><circle cx="600" cy="80" r="1.7"/><circle cx="474" cy="146" r="1.5"/><circle cx="646" cy="126" r="1.9"/></g>')
+    /* 中景:营地地面 → 燃烧的大蓬车 → 火葬十字架 → 脱帽的汤米 */
+    +ly("mid",'<ellipse cx="548" cy="320" rx="330" ry="256" fill="url(#kfg)" opacity=".52"/>'
+     +'<path d="M-30 396H710V562H-30Z" fill="#140d07"/><path d="M-30 396H710V562H-30Z" fill="url(#kfax)" opacity=".5"/>'
+     +'<ellipse cx="548" cy="404" rx="300" ry="62" fill="url(#kfg)" opacity=".6"/>'
+     +eLine("M-30 397H710","#c9832e",1.4,0.22)
+     +'<path d="M150 464q176-36 388-54M78 516q220-50 470-68" stroke="#0a0604" stroke-width="3" fill="none" opacity=".5"/>'
+     /* 大蓬车:弧顶 + 板壁 + 双辐条轮 + 车辕;门窗透出火心 */
+     +eMass(ROOF,[["#1d1109"],["url(#kfbf)",0.22]])
+     +eMass(BODY,[["#160f08"],["url(#kfbf)",0.16]])
+     +'<path d="M472 276v96M510 276v96M548 276v96M586 276v96M624 276v96" stroke="#0b0604" stroke-width="2.6" fill="none" opacity=".6"/>'
+     +'<path d="M528 292h44v80h-44z" fill="url(#kfG)"/>'
+     +'<path d="M462 296h30v28h-30zM596 296h30v28h-30z" fill="url(#kfG)"/>'
+     +'<path d="M436 372h240v14H436Z" fill="#0d0806"/><path d="M676 376l40 18 2 10-44-18Z" fill="#0d0806"/>'
+     +'<g fill="none" stroke="#0d0806" stroke-width="4"><circle cx="492" cy="398" r="30"/><circle cx="492" cy="398" r="10"/><circle cx="622" cy="396" r="36"/><circle cx="622" cy="396" r="11"/></g>'
+     +'<path d="M492 368v60M462 398h60M471 377l42 42M513 377l-42 42M622 360v72M586 396h72M597 371l50 50M647 371l-50 50" stroke="#0d0806" stroke-width="2.6" fill="none"/>'
+     +eLine("M437 274Q556 184 675 274M445 278v92M667 278v92M676 376l38 17","#eea04a",1.6,0.5)
+     /* 火舌:三束主舌向右倾;亮心压在贴顶的一层(火根最亮),红舌只留舌尖 */
+     +eMass(FLM,[["#a8390e"],["url(#kfax)",0.32]])
+     +eMass(FMD,[["#dd7a1e"],["url(#kfam)",0.22]])
+     +'<path d="M486 252Q498 238 508 230Q512 240 516 246C520 226 526 208 538 188C536 210 540 230 548 248Q560 234 570 226C576 210 582 200 590 192C586 210 590 228 598 246Q612 238 624 234L628 250Q590 232 556 228Q516 234 486 252Z" fill="#ffcf7c"/>'
+     +'<path d="M550 138c3-16 10-27 20-33-8 13-9 24-6 32-6-5-10-3-14 1ZM614 152c4-13 12-21 22-24-8 11-11 20-9 27-5-5-9-4-13-3Z" fill="#c85a14"/>'
+     /* 火葬十字架:全黑剪影嵌在火光里,受光一侧走缘线 */
+     +'<path d="M411 148h22v250h-22zM358 178h128v22H358Z" fill="#0a0604"/>'
+     +eLine("M433 150V396M434 179h52M360 199h126","#f5b264",1.9,0.66)
+     +eProp("cross",422,168,{r:11,star:0.2,cr:1.5,co:0.55})
+     /* 火前的汤米:面朝火、逆光全暗,只受光一侧一线;帽握在垂下的手里(intel 锚) */
+     +eFig("stand-cap-off",210,399,2.4,{col:"#060303",hat:"cap",pid:"kfbf",pid2:"kfam",rim:"#ffc878",ro:0.78,rw:2.2,so:0.22})
+     +eLine("M219 170q8 7 6 21M248 324q11-7 20-3","#ffc878",1.9,0.62)
+     +'<ellipse cx="210" cy="402" rx="46" ry="9" fill="#080503" opacity=".55"/>'
+     +'<path d="M186 402q-96 62-216 96l-4-30q124-32 202-72Z" fill="#0a0604" opacity=".5"/>')
+    /* 前景:左右下缘两个过肩的家人剪影,把火围在中间 */
+    +ly("fg",eMass("M-30 562V520q16-54 64-68 22-6 28-24h36q6 18 30 26 50 16 64 66v42Z",[["#040202"],["url(#kfax)",0.3]])
+     +'<path d="M34 398q0-46 46-48 46-2 48 44 2 44-46 46-46 0-48-42Z" fill="#040202"/>'
+     +'<g transform="translate(80,390) scale(5.6)">'+eHat("capback","#040202")+'</g>'
+     +eLine("M126 396q4 32-30 44M148 470q16 34 14 92","#e8a052",1.8,0.5)
+     +eMass("M710 562V498q-10-46-54-58-18-5-22-20h-32q-6 16-28 24-42 16-52 54v60Z",[["#040202"],["url(#kfax)",0.3]])
+     +'<path d="M566 452q0-40 40-42 40-2 42 38 2 38-40 40-40 0-42-36Z" fill="#040202"/>'
+     +'<g transform="translate(606,444) scale(4.9)">'+eHat("cloche","#040202")+'</g>'
+     +eLine("M566 448q4-30 40-32M534 512q-12 30-10 50","#e8a052",1.8,0.5)
+     +'<path d="M0 508q340-16 680 0v54H0Z" fill="#050302" opacity=".78"/>')
+   ,{tone:0.12,vig:0});})()},
  {id:"s6-boston",season:6,no:"31",year:"1933",titleZh:"戒酒与波士顿局",titleEn:"Sober, and Boston",
   taleZh:"戒了酒的汤米用政治情报换 Jack Nelson 的波士顿鸦片生意,纠缠 IRA;迈克尔记恨波莉之死,起了弑兄之心。",
   taleEn:"Sober now, Tommy trades political intelligence for Jack Nelson's Boston opium trade, entangled with the IRA; Michael, blaming him for Polly, plots to kill him.",
-  cast:["tommy","nelson","michael","gina"],threads:[],art:svgScene(bg([['#1a2028',300],['#0e1216',260]])+'<rect y="340" width="680" height="220" fill="#0e1216"/>'+'<g fill="#0a0c10"><rect x="380" y="120" width="240" height="220"/><polygon points="380,120 500,82 620,120"/></g>'+'<g fill="#2a2418"><rect x="120" y="280" width="60" height="60" rx="4"/><rect x="190" y="290" width="60" height="50" rx="4"/></g>'+moon(120,90,18,'#cdd2c4')+figS(280,470,'fedora',2.6,'#0a0807'))},
+  cast:["tommy","nelson","michael","gina"],threads:[],hotspots:[{kind:"advance",x:272,y:190,prop:"coin"},{kind:"intel",x:430,y:300}],
+  art:(function(){eReset();
+   var TOP="M198 196H566L706 428H52Z";
+   return svgScene(
+    eDefs('<linearGradient id="kgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2c6b6"/><stop offset="0.62" stop-color="#8d9386"/><stop offset="1" stop-color="#5c6257"/></linearGradient>'
+     +'<linearGradient id="kgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#544427"/><stop offset="0.55" stop-color="#231a0f"/><stop offset="1" stop-color="#0c0905"/></linearGradient>'
+     +ePats("kga","#0a0c0e",0.55,1,3,"fmx")+ePats("kgb","#e2e4d2",0.3,1,-58,"fm")
+     +eGlowDef("kgg","#e8e8d2",0.5)+eSmokeF("kgm",6))
+    /* 大窗:波士顿港 —— 桅杆、吊臂、教堂尖顶,一片铅灰天光 */
+    +ly("sky",'<path d="M0 0h680v560H0Z" fill="#16140e"/><path d="M0 0h680v560H0Z" fill="url(#kgax)" opacity=".6"/>'
+     +eMass("M160 22h492v168H160Z",[["url(#kgS)"],["url(#kgam)",0.22]])
+     +'<path d="M160 138h492v52H160Z" fill="#767c6f" opacity=".5"/>'
+     +'<path d="M572 138V60l10-26 10 26v78Z" fill="#3a3f36"/><path d="M578 34l4-20 4 20Z" fill="#3a3f36"/>'
+     +'<path d="M548 138v-32h68v32ZM160 112h44v26h-44" fill="#43483f"/>'
+     +'<path d="M188 138V72h7v66ZM232 138V52h7v86ZM340 138V64h7v74ZM624 138V76h8v62Z" fill="#3a3f36"/>'
+     +'<path d="M191 80h27v5h-27zM235 62h26v5h-26M627 86h23v5h-23z" fill="#3a3f36"/>'
+     +'<path d="M160 22h492v168H160Z" fill="none" stroke="#100e09" stroke-width="9"/>'
+     +'<path d="M408 22v168M160 100h492" stroke="#100e09" stroke-width="6" fill="none"/>'
+     +'<path d="M146 190h520v16H146Z" fill="#2b2417"/>'+eLine("M147 191h518","#d6cba6",1.9,0.5))
+    /* 中景:窗前对坐的两人 → 收进纵深的桌面 → 文件、压纸银币与雪茄盒 */
+    +ly("mid",eFig("sit",244,306,2.62,{col:"#0b0b08",hat:"cap",pid:"kgaf",pid2:"kgam",rim:"#d8dcca",ro:0.6,rw:1.8,so:0.5})
+     +eFig("sit",486,314,2.84,{col:"#0e0e0a",hat:"fedora",pid:"kgaf",pid2:"kgam",rim:"#ccd0be",ro:0.5,rw:1.7,so:0.5,flip:true})
+     +'<path d="M-30 204H710V562H-30Z" fill="#0b0906"/>'
+     +eMass(TOP,[["url(#kgD)"],["url(#kgax)",0.3]])
+     +eLine("M199 205h366M198 205 60 424M566 205l138 219","#e6d9ac",2,0.5)
+     /* 推过桌面的情报文件 + 压纸银币(advance 锚) */
+     +'<path d="M286 226h116l24 78H250Z" fill="#c9c3a6"/>'
+     +'<path d="M293 246h100M297 266h94M301 286h84" stroke="#5e5940" stroke-width="2.4" fill="none" opacity=".55"/>'
+     +'<path d="M272 216h122l6 12H262Z" fill="#e0dabd"/>'+eLine("M273 217h120","#f6f2dc",1.6,0.6)
+     +'<ellipse cx="272" cy="216" rx="17" ry="8" fill="#96895f"/><ellipse cx="272" cy="211" rx="17" ry="8" fill="#d4c99e"/>'
+     +'<ellipse cx="272" cy="211" rx="9" ry="4" fill="#8b8058" opacity=".55"/>'
+     +eProp("coin",272,190,{g:"kgg",r:13,star:0.3,cr:1.7,co:0.7})
+     /* 两只手:汤米推、Nelson 按 —— 小臂越过桌沿伸进来,只在指背受光 */
+     +'<path d="M220 202h28l52 50-22 20-58-52Z" fill="#0b0b08"/>'
+     +'<path d="M276 258q6-10 20-9 16 1 20 10 4 9-8 14-16 6-28 0-8-5-4-15Z" fill="#0b0b08"/>'
+     +'<path d="M468 202h-28l-46 46 22 20 52-48Z" fill="#0e0e0a"/>'
+     +'<path d="M382 254q6-10 20-9 16 1 20 10 4 9-8 14-16 6-28 0-8-5-4-15Z" fill="#0e0e0a"/>'
+     +eLine("M290 262q9 2 12 8M396 258q9 2 12 8M276 254l24-20M420 250l-24-20","#d2d6c2",1.7,0.6)
+     /* Nelson 手边的雪茄盒(intel 锚):盒盖掀开一角,一支雪茄搁在边上 */
+     +'<path d="M396 296h74v30h-74z" fill="#241a10"/><path d="M396 296h74v10h-74z" fill="#3e2d19"/>'
+     +'<path d="M402 286h62l8 10h-78Z" fill="#4a3720"/><path d="M464 268h10l-2 20-8-2Z" fill="#382714"/>'
+     +eLine("M397 297h72M397 297v28M403 287h60","#bda772",1.5,0.5)
+     +'<path d="M470 290h30v7h-30z" fill="#2a1f12"/><circle cx="503" cy="293" r="3" fill="#f0a441"/>'
+     +'<g filter="url(#kgm)" fill="#c9c8b2" opacity=".16"><ellipse cx="510" cy="212" rx="12" ry="66"/></g>')
+    /* 前景:左侧门框剪影,门缝里一道窄影(迈克尔在看)+ 压在下缘的近侧桌沿暗部 */
+    +ly("fg",'<path d="M-30 562V-20h182v582H96V30H-30Z" fill="#050504"/>'
+     +'<path d="M96 30h56v532H96Z" fill="#2b2d26"/><path d="M96 30h56v532H96Z" fill="url(#kgax)" opacity=".55"/>'
+     +'<path d="M108 562V236q-4-30 16-30t16 30v326Z" fill="#040404"/>'
+     +'<circle cx="124" cy="204" r="19" fill="#040404"/>'
+     +'<path d="M103 196q21-15 42 0l2 8q-23-13-46 0Z" fill="#040404"/>'
+     +eLine("M96 30v530M152 30v530","#a4a690",1.5,0.4)
+     +'<path d="M470 470q-20-84 74-88 78-4 66 88Z" fill="#0a0805"/>'
+     +eLine("M480 452q-10-58 62-62","#bcae86",1.8,0.4)
+     +'<path d="M-30 448q370 28 740 0v114H-30Z" fill="#0a0805"/>'
+     +eLine("M-30 449q370 28 740 0","#d0c396",2.4,0.5))
+   ,{tone:0.115,vig:0});})()},
  {id:"s6-curse",season:6,no:"32",year:"1933",titleZh:"蓝宝石的诅咒",titleEn:"The cursed sapphire",
   taleZh:"那条 Grace 的蓝宝石几经辗转,克死了 Barwell 家七岁的康妮;Evadne 以此诅咒汤米——也将失去七岁的女儿。",
   taleEn:"Grace's sapphire passes hand to hand and kills seven-year-old Connie Barwell; Evadne curses Tommy to lose his own daughter at seven.",
