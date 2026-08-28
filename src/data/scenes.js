@@ -1855,11 +1855,6 @@ var SCENES=[
   taleZh:"那条 Grace 的蓝宝石几经辗转,克死了 Barwell 家七岁的康妮;Evadne 以此诅咒汤米——也将失去七岁的女儿。",
   taleEn:"Grace's sapphire passes hand to hand and kills seven-year-old Connie Barwell; Evadne curses Tommy to lose his own daughter at seven.",
   cast:["tommy","evadne"],threads:[],hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
-hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
-hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
-hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
-hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
-hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
   art:(function(){eReset();
    var FIR="M262 448Q272 424 280 412Q284 430 288 442C294 408 300 386 312 362C312 390 318 412 326 440Q332 424 338 414C344 384 352 352 366 320C366 358 372 392 382 438Q390 420 396 408C402 384 412 360 426 342C422 374 428 404 436 440L440 448Z",
     FMD="M284 446Q294 426 302 414Q306 430 310 440C316 412 322 392 332 372C332 396 338 414 346 438Q352 422 358 412C364 386 372 360 384 336C384 368 390 396 398 440C404 418 412 400 422 388C418 410 422 428 428 444Z";
@@ -1916,9 +1911,6 @@ hotspots:[{kind:"advance",x:272,y:157,prop:"gem"},{kind:"intel",x:420,y:320}],
   taleZh:"诅咒应验。汤米的女儿鲁比染肺结核夭折;悲恸之下他血洗了下诅咒的营地。",
   taleEn:"The curse comes due. Tommy's daughter Ruby dies of consumption; in grief he massacres the camp that cursed her.",
   cast:["tommy","ruby"],threads:["sapphire"],hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
-hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
-hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
-hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
   art:(function(){eReset();
    var MAT="M322 342H566L592 392H294Z";
    return svgScene(
@@ -1970,10 +1962,6 @@ hotspots:[{kind:"advance",x:354,y:190,prop:"gem"},{kind:"intel",x:250,y:330}],
   taleZh:"莫斯利买通霍尔福德医生,谎称汤米患「结核瘤」将死、诱他自尽;另一头,亚瑟戒毒归来,芬恩被逐出家门。",
   taleEn:"Mosley buys Dr. Holford to tell Tommy a 'tuberculoma' will kill him, hoping he ends himself; meanwhile Arthur kicks his habit and Finn is cast out.",
   cast:["tommy","holford","mosley","arthur","finn"],threads:[],hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
-hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
-hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
-hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
-hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}],
   art:(function(){eReset();
    return svgScene(
     eDefs('<linearGradient id="kjB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f2"/><stop offset="1" stop-color="#cdd6d4"/></linearGradient>'
@@ -2034,9 +2022,6 @@ hotspots:[{kind:"advance",x:408,y:157,prop:"bottle"},{kind:"intel",x:300,y:300}]
   taleZh:"他识破了假死的诅咒。火烧 Arrow House,骑上白马遁入晨雾——汤米·谢尔比还活着。",
   taleEn:"He sees through the lie of his own death. Arrow House burns; he rides a white horse into the mist — Tommy Shelby is still alive.",
   cast:["tommy"],threads:[],hotspots:[{kind:"advance",x:235,y:398,prop:"match"},{kind:"intel",x:430,y:270}],
-hotspots:[{kind:"advance",x:235,y:398,prop:"match"},{kind:"intel",x:430,y:270}],
-hotspots:[{kind:"advance",x:235,y:398,prop:"match"},{kind:"intel",x:430,y:270}],
-hotspots:[{kind:"advance",x:235,y:398,prop:"match"},{kind:"intel",x:430,y:270}],
   art:(function(){eReset();
    var HOUSE="M448 156H672V344H448ZM372 218H448V344H372Z";
    return svgScene(
@@ -2088,11 +2073,6 @@ hotspots:[{kind:"advance",x:235,y:398,prop:"match"},{kind:"intel",x:430,y:270}],
   taleZh:"二战的阴云压向英格兰。汤米·谢尔比骑马遁入晨雾——他还活着,故事尚未终结。待续。",
   taleEn:"The shadow of the Second World War falls over England. Tommy Shelby rides into the mist — still alive, the story not yet over. To be continued.",
   cast:["tommy"],threads:[],hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
-hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
-hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
-hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
-hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
-hotspots:[{kind:"advance",x:340,y:150,prop:"cap"},{kind:"intel",x:300,y:330}],
   art:(function(){eReset();
    var CLOUD="M-30-40H710V130c-26 40-60 48-98 30-20 12-46 14-72 4-24 46-72 58-116 34-26 6-54 4-78-8-22 26-58 32-90 14-18 8-38 8-56 0-20 20-44 24-66 12-24 14-52 18-84 6-18 4-38 4-56-4-14 2-28 2-42-2Z";
    return svgScene(

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 /* T17 minify 安全回归:build.mjs 用 esbuild 在非 module/非 --bundle 的 stdin
@@ -16,8 +16,23 @@ function ok(cond, msg){
   if (!cond) { fails++; console.error('FAIL:', msg); }
 }
 
-const buildOut = execFileSync('node', ['build.mjs'], { encoding: 'utf8', cwd: new URL('..', import.meta.url) });
+/* build.mjs 内部对 esbuild 的调用是 execFileSync('npx', [...])(见 build.mjs),
+   不带 stdio 覆盖 —— 这类调用默认把子进程 stderr 原样透传给自己的 stderr,
+   而不是塞进返回值。execFileSync 只返回 stdout,拿不到这层透传的 stderr;
+   换成 spawnSync 才能把这条"孙进程 stderr → build.mjs stderr → 这里"的链路
+   接住,实测校验见 task 报告(嵌套 execFileSync 的 stderr 会被外层 spawnSync
+   的 result.stderr 完整捕获)。用它来给 esbuild 的 duplicate-object-key 之类
+   警告钉一道"零警告"门槛:任何未来在 src/data 里手滑复制粘贴出重复 key 的
+   回归,都会在这里直接炸,而不是被 build.mjs 悄悄放过又在浏览器里出岔子。 */
+const buildProc = spawnSync('node', ['build.mjs'], { encoding: 'utf8', cwd: new URL('..', import.meta.url) });
+const buildOut = buildProc.stdout || '';
+const buildErr = buildProc.stderr || '';
 console.log(buildOut.trim());
+if (buildErr.trim()) console.error(buildErr.trim());
+
+ok(buildProc.status === 0, `build.mjs 应以退出码 0 结束(实际 ${buildProc.status})`);
+ok(!/\[WARNING\]/.test(buildErr), `esbuild 阶段不应产出任何 [WARNING](实测 stderr:\n${buildErr})`);
+ok(!/duplicate-object-key/.test(buildErr), 'esbuild stderr 不应包含 duplicate-object-key(scenes.js 里应无重复的对象字面量 key)');
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const wasMinified = /minified/.test(buildOut);
