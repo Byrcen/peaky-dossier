@@ -7,7 +7,7 @@ function freshState(){
     track:null,                 // null=未选轨; "fresh"|"veteran"
     seat:null,                  // null=未入席; "clerk"|"inspector"|"seer"
     seats:{
-      clerk:     { unlocked:true,  done:false, wealth:20, trust:0, debt:0, caseIdx:0, ledger:[], ending:null },
+      clerk:     { unlocked:true,  done:false, wealth:20, trust:0, debt:0, caseIdx:0, ledger:[], ending:null, errands:{}, loans:0, garrison:false },
       inspector: { unlocked:false, done:false, credit:0,  soul:0,           blots:[],  ledger:[], ending:null },
       seer:      { unlocked:false, done:false, obols:12,  fogdebt:0,        weave:[],  ledger:[], ending:null }
     },
