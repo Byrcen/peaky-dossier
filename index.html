@@ -1395,11 +1395,51 @@ var T={
  instinctLab:{zh:"直觉准星",en:"Instinct"},
  solvedLab:{zh:"已结案",en:"Closed"},
  lockedLab:{zh:"未解锁",en:"Locked"},
- finalVerdict:{zh:"对 Tommy Shelby 的最终裁定",en:"The verdict on Tommy Shelby"}
+ finalVerdict:{zh:"对 Tommy Shelby 的最终裁定",en:"The verdict on Tommy Shelby"},
+ /* --- Task 4: 原散落在 src/ui/* 里的内联 `lang==="zh"?:` 字面量,统一收进词表 --- */
+ relMap:{zh:"关系图谱",en:"The web"},
+ bySeries:{zh:"按季",en:"By series"},
+ familyTree:{zh:"谢尔比家族树",en:"Shelby family tree"},
+ shelbys:{zh:"谢尔比家",en:"The Shelbys"},
+ factionsLab:{zh:"帮派势力",en:"Factions"},
+ followThread:{zh:"追这条线 · {n} 幕",en:"Follow this thread · {n}"},
+ watchSeries:{zh:"看 S{s} · {n} 幕",en:"Watch S{s} · {n}"},
+ charScenes:{zh:"出现在 {n} 幕 · 已读 {seen}/{n}",en:"{n} scenes · {seen}/{n} seen"},
+ followChar:{zh:"跟随 {name} 的故事",en:"Follow {name}"},
+ openFile:{zh:"侦办中",en:"open file"},
+ caseOnboard:{zh:"玩法:先点上方证物看线索,再在板上点照片指认 / 按顺序连线",en:"How to play: examine the evidence chips above, then tap photos to accuse / pins in order to connect"},
+ evGate:{zh:"先查阅证物再下结论 · 还差 {n} 条",en:"Examine the evidence first · {n} to go"},
+ notEnough:{zh:"线索不足以定案——看看到底发生了什么。",en:"Not enough to charge — see what actually happened."},
+ wrongAccuse:{zh:"不对——再想想谁有动机",en:"Not them — think about the motive"},
+ wrongOrder:{zh:"顺序不对——从最早的那一环连起",en:"Wrong order — start from the earliest link"},
+ pickedPin:{zh:"已选「{n}」· 再点下一个图钉",en:"Picked “{n}” · tap the next pin"},
+ backToCase:{zh:"返回案卷",en:"back to the case"},
+ propDone:{zh:"读完 · 回到卷宗",en:"done — to the board"},
+ goOn:{zh:"继续",en:"go on"},
+ fileCase:{zh:"结案归档",en:"file the case"},
+ finalLine:{zh:"卷宗已满,指控却终未落槌。Tommy Shelby——那个不朽之人——骑马遁入晨雾,逍遥法外。",en:"The file is full, yet the charge never lands. Tommy Shelby — the Immortal Man — rides into the mist, and walks free."}
 };
 /* === 纯逻辑 === */
 var lang="zh";
-function t(k){ var e=T[k]; return e? (e[lang]||e.zh) : k; }
+/* t(key) / t(key,{n:3}) —— `{name}` 占位符按 vars 替换,无 vars 时行为与旧签名一致 */
+function t(k,vars){
+ var e=T[k], s=e? (e[lang]||e.zh) : k;
+ if(vars) s=String(s).replace(/\{(\w+)\}/g,function(m,g){ return vars[g]!==undefined&&vars[g]!==null ? vars[g] : m; });
+ return s;
+}
+/* L(obj,"name") —— 取 obj.nameZh / obj.nameEn 中当前语言那一支,英文缺失时回落中文。
+   数据层双语字段统一走这里,取代散落各处的 `lang==="zh"?o.nameZh:o.nameEn`。 */
+function L(obj,field){
+ if(!obj) return "";
+ var v=obj[field+(lang==="zh"?"Zh":"En")];
+ return (v===undefined||v===null||v==="") ? (obj[field+"Zh"]!==undefined?obj[field+"Zh"]:"") : v;
+}
+/* LAlt —— 另一语种那一支(卷宗弹窗的副标题行要同时显示中/英标题) */
+function LAlt(obj,field){
+ if(!obj) return "";
+ var v=obj[field+(lang==="zh"?"En":"Zh")];
+ return (v===undefined||v===null||v==="") ? (obj[field+"Zh"]!==undefined?obj[field+"Zh"]:"") : v;
+}
 
 /* == src/engine/save.js == */
 /* === 存档 v2（schema-driven whitelist migration）=== */
@@ -2305,16 +2345,129 @@ PORTRAITS.holford=function(){
 /* v4: fx helper (reduced-motion aware effects) — implemented in Task 9 */
 
 /* == src/ui/render.js == */
-/* v4: route state machine + render(route) dispatch — implemented in Task 4 */
+/* === v4 路由状态机 + render(route) 分发 + 共享构件 ===
+   取代 v3 的三套并行切换机制(showOnly / setView / backToBoard)与九个流程全局
+   (boardMode / activeCase / sceneCtx / view / curBeat …)。
+
+   route 形状(所有键可选,除 screen):
+     screen    "title" | "track" | "hall" | "board" | "scene" | "casebook"
+               | "ledger" | "ending" | "archive"
+     seat      "clerk" | "inspector" | "seer"        —— Task 9/11 席位
+     caseId    有值 = 案件板(旧 boardMode==="case");无值 = 自由板
+     marketId  Task 9 盘口
+     sceneId   当前幕 id(旧 curBeat)
+     sceneMode "browse"  自由/透镜播放(旧 sceneCtx===null)
+               "scout"   案件里查阅证物(旧 sceneCtx.mode==="evidence")
+               "reveal"  结案真相回放(旧 sceneCtx.mode==="reveal")
+
+   尚未落地的屏(track/hall/ledger/archive)只占位 id,分发器兜底回 title;
+   ending 目前接旧的 renderFinalVerdict(),Task 11 会重做。 */
+
+var ROUTE_SCREENS=["title","track","hall","board","scene","casebook","ledger","ending","archive"];
+var route={screen:"title"};
+
+/* 纯函数:把 patch 合并进 cur,返回新对象。patch 中值为 null 的键表示删除该键。
+   不改动 cur —— 便于测试与将来做前进/后退栈。 */
+function nextRoute(cur,patch){
+ var out={},k;
+ if(cur) for(k in cur){ if(Object.prototype.hasOwnProperty.call(cur,k)) out[k]=cur[k]; }
+ if(patch) for(k in patch){
+  if(!Object.prototype.hasOwnProperty.call(patch,k)) continue;
+  if(patch[k]===null) delete out[k]; else out[k]=patch[k];
+ }
+ return out;
+}
+/* 唯一的导航入口:全站不再直接调 renderX(),一律 go({...})。 */
+function go(patch){ route=nextRoute(route,patch); render(route); }
+
+/* DOM 段落显隐:唯一入口(取代 showOnly / setView) */
+var ROUTE_SECTIONS=["title","board","scene","casebook"];
+function showSection(id){
+ for(var i=0;i<ROUTE_SECTIONS.length;i++){
+  var x=ROUTE_SECTIONS[i], e=document.getElementById(x);
+  if(!e) continue;
+  if(x===id) e.classList.remove("hidden");
+  else { e.classList.add("hidden"); if(x==="scene") e.classList.remove("in"); }
+ }
+}
+/* 分发器。overlay(dossier 弹窗/判决/预测)不是 screen,不走这里。 */
+function render(r){
+ r=r||route;
+ switch(r.screen){
+  case "board":    showSection("board");    renderBoard(r);        break;
+  case "scene":    showSection("scene");    renderScene(r);        break;
+  case "casebook": showSection("casebook"); renderCasebook(r);     break;
+  case "ending":   showSection("casebook"); renderFinalVerdict(r); break;
+  /* track / hall / ledger / archive:Task 9/11 落地前兜底回标题页 */
+  case "title":
+  default:         showSection("title");    renderTitle(r);        break;
+ }
+}
+
+/* === 共享构件 === */
+
+/* toolbar({map:true}) —— 静音 / 关系图谱 / 中英切换 这一簇,自由板与案件板共用。
+   注:`lang==="zh"?' class="active"':''` 是按钮选中态(UI 状态),不是文案,故保留。 */
+function toolbar(opts){
+ opts=opts||{};
+ return '<div style="display:flex;gap:8px;align-items:center">'
+  +'<button class="mutebtn" aria-label="mute">'+(state.muted?"🔇":"🔊")+'</button>'
+  +(opts.map?'<button class="mapbtn">'+t("relMap")+'</button>':'')
+  +'<div class="lang"><button data-l="zh"'+(lang==="zh"?' class="active"':'')+'>中</button>'
+  +'<button data-l="en"'+(lang==="en"?' class="active"':'')+'>EN</button></div></div>';
+}
+function wireToolbar(el){
+ var m=el.querySelector(".mutebtn"); if(m) m.addEventListener("click",function(){ setMuted(!state.muted); });
+ var mp=el.querySelector(".mapbtn"); if(mp) mp.addEventListener("click",openRelMap);
+ el.querySelectorAll(".lang button").forEach(function(b){ b.addEventListener("click",function(){ setLang(b.dataset.l); }); });
+}
+
+/* pinEl(p,opts) —— 板上一枚图钉。opts:{cls, badge, onTap, keyboard} */
+function pinEl(p,opts){
+ opts=opts||{};
+ var d=document.createElement("div");
+ d.className="pin "+p.kind+(opts.cls?" "+opts.cls:"");
+ d.dataset.pin=p.id;
+ d.style.left=p.x+"%"; d.style.top=p.y+"%";
+ d.style.transform="translate(-50%,-50%) rotate("+p.rot+"deg)";
+ d.innerHTML='<span class="tack" style="background:'+p.tack+'"></span>'+(opts.badge||"")+pinInner(p);
+ if(opts.onTap){
+  d.addEventListener("click",opts.onTap);
+  if(opts.keyboard){
+   d.tabIndex=0; d.setAttribute("role","button");
+   d.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); opts.onTap(); } });
+  }
+ }
+ return d;
+}
+
+/* paintStrings(lines,svg,w) —— 把 [{a,b,color,sw,cls}](a/b 为图钉 id)画成毛线。
+   自由板的暗线与案件板的连线都收敛到这一条路径。 */
+function paintStrings(lines,svg,w){
+ if(!svg||!w) return;
+ svg.setAttribute("viewBox","0 0 "+w.clientWidth+" "+w.clientHeight);
+ svg.innerHTML=lines.map(function(Ln){
+  var A=pinById(Ln.a),B=pinById(Ln.b); if(!A||!B) return "";
+  return yarnPath(A.x/100*w.clientWidth, A.y/100*w.clientHeight,
+                  B.x/100*w.clientWidth, B.y/100*w.clientHeight,
+                  Ln.color, Ln.sw, Ln.cls);
+ }).join("");
+}
+
+/* 语言切换:改语言 → 重绘当前 route。不再按可见段落分支。 */
+function setLang(l){ lang=l; state.lang=l; save(); render(route); }
 
 /* == src/ui/scene-ui.js == */
-var curBeat=null;
+/* 真相回放的载荷(剩余幕 + 收尾回调)。route 只记 sceneMode:"reveal",
+   队列本身是运行时数据,留在这里。 */
+var revealQ={remaining:[],done:null};
+function clearReveal(){ revealQ={remaining:[],done:null}; }
 function playReveal(seq,done){
   if(!seq||!seq.length){ if(done)done(); return; }
   var id=seq.shift();
-  sceneCtx={mode:"reveal", remaining:seq, done:done};
-  curBeat=id; state.visited[id]=1; var sc=sceneById(id); startAmbient(sc?sc.season:0); sfx("enter"); save();
-  showOnly("scene"); view="scene"; renderScene(id);
+  revealQ={remaining:seq, done:done};
+  state.visited[id]=1; var sc=sceneById(id); startAmbient(sc?sc.season:0); sfx("enter"); save();
+  go({screen:"scene", sceneId:id, sceneMode:"reveal"});
 }
 function propSvg(k){
  if(k=="cap") return '<polygon points="5,30 5,25 16,16 33,16 40,23 40,30" fill="#2e2620"/><rect x="3" y="30" width="38" height="4" fill="#15100a"/><rect x="29" y="20" width="9" height="3" fill="#e3bb50"/>';
@@ -2335,18 +2488,26 @@ function propSvg(k){
  if(k=="phone") return '<rect x="18" y="26" width="8" height="12" fill="#2a2a30"/><rect x="20" y="12" width="4" height="16" fill="#2a2a30"/><circle cx="22" cy="11" r="5" fill="#2a2a30"/><rect x="27" y="14" width="11" height="4" rx="2" fill="#3a3a40"/>';
  return '<circle cx="22" cy="22" r="10" fill="#e3bb50"/>';
 }
+/* 季名是定长中/英数组(不是 *Zh/*En 字段对),按 Task 4 决议原样保留 */
 function seasonLabel(s){var z=["序幕","第一季","第二季","第三季","第四季","第五季","第六季","终幕"][s];
  var e=["Prologue","Series 1","Series 2","Series 3","Series 4","Series 5","Series 6","Finale"][s];
  return (lang==="zh"?z:e);}
-function openScene(sceneId){ sceneCtx=null; curBeat=sceneId; state.lastBeat=sceneId; state.visited[sceneId]=1; save();
+function openScene(sceneId){
+ clearReveal();
+ state.lastBeat=sceneId; state.visited[sceneId]=1; save();
  var _sc=sceneById(sceneId); startAmbient(_sc?_sc.season:0); sfx("enter");
- setView("scene"); renderScene(sceneId); }
-function renderScene(sceneId){
+ go({screen:"scene", sceneId:sceneId, sceneMode:"browse"});
+}
+function renderScene(rt){
+ rt=rt||route;
+ var sceneId=rt.sceneId, mode=rt.sceneMode||"browse";
  var s=sceneById(sceneId),el=document.getElementById("scene");
+ if(!s)return;
+ /* PROP_MAP 的 lz/le 是逐幕手写的道具动词,不入 T 词表(Task 4 决议) */
  var pm=PROP_MAP[sceneId]||{kind:"cap",x:50,y:66,lz:"继续",le:"continue"};
- var o=currentOrder(),i=o.indexOf(curBeat),hasPrev=i>0,last=(i>=o.length-1);
+ var o=currentOrder(),i=o.indexOf(sceneId),hasPrev=i>0,last=(i>=o.length-1);
  var prog=lens.label?(lens.label+' · '+(i+1)+'/'+o.length):s.no;
- var propLab=last?(lang==="zh"?"读完 · 回到卷宗":"done — to the board"):(lang==="zh"?pm.lz:pm.le);
+ var propLab=last?t("propDone"):(lang==="zh"?pm.lz:pm.le);
  el.classList.remove("in");
  var fx='<div class="fx-dust">'+(function(){var r=idRand(sceneId),ds='';for(var k=0;k<12;k++){ds+='<i style="left:'+(r()*100).toFixed(1)+'%;top:'+(r()*100).toFixed(1)+'%;animation-delay:-'+(r()*14).toFixed(1)+'s;animation-duration:'+(11+r()*9).toFixed(1)+'s"></i>';}return ds;})()+'</div>'
   +(RAIN[sceneId]?'<div class="fx-rain"></div>':'');
@@ -2356,7 +2517,7 @@ function renderScene(sceneId){
    +'%;--scr-t:'+(7.4+r()*5.2).toFixed(1)+'s;--scr-d:-'+(r()*7).toFixed(1)+'s;--scr-w:'+(r()>0.62?2:1)+'px';})();
  el.innerHTML='<div class="sc-art">'+s.art+'</div>'+fx+'<div class="fx-scratch" style="'+scr+'"></div><div class="fx-burn"></div><div class="sc-scrim"></div><div class="sc-lb t"></div><div class="sc-lb b"></div>'
   +'<div class="sc-tag">'+seasonLabel(s.season)+' · '+s.year+'</div><div class="sc-num">'+prog+'</div>'
-  +'<div class="sc-cap"><p class="sc-big">'+(lang==="zh"?s.titleZh:s.titleEn)+'</p><p class="sc-small">'+(lang==="zh"?s.taleZh:s.taleEn)+'</p></div>'
+  +'<div class="sc-cap"><p class="sc-big">'+L(s,"title")+'</p><p class="sc-small">'+L(s,"tale")+'</p></div>'
   +'<button class="sc-back">&#9664; '+t("backBoard")+'</button>'
   +(hasPrev?'<button class="sc-prev2" aria-label="prev">&#8249;</button>':'')
   +'<div class="sc-prop" style="left:'+pm.x+'%;top:'+pm.y+'%"><div class="halo"></div><svg viewBox="0 0 44 44">'+propSvg(pm.kind)+'</svg><div class="lab">'+propLab+' &#8594;</div></div>'
@@ -2364,18 +2525,18 @@ function renderScene(sceneId){
  el.querySelector(".sc-back").onclick=function(){backToBoard();};
  var pv=el.querySelector(".sc-prev2"); if(pv)pv.onclick=function(){stepScene(-1);};
  el.querySelector(".sc-prop").onclick=function(){sfx(pm.kind);stepScene(1);};
- if(sceneCtx){
+ if(mode!=="browse"){
    var _prop=el.querySelector(".sc-prop"), _lab=_prop?_prop.querySelector(".lab"):null, _back=el.querySelector(".sc-back"), _pv=el.querySelector(".sc-prev2");
    if(_pv) _pv.style.display="none";
-   if(sceneCtx.mode==="evidence"){
-     if(_lab)_lab.innerHTML=(lang==="zh"?"返回案卷":"back to the case")+' &#8594;';
+   if(mode==="scout"){
+     if(_lab)_lab.innerHTML=t("backToCase")+' &#8594;';
      if(_prop)_prop.onclick=function(){ sfx("tick"); backToCaseBoard(); };
      if(_back)_back.onclick=function(){ backToCaseBoard(); };
-   } else if(sceneCtx.mode==="reveal"){
-     var _more=sceneCtx.remaining&&sceneCtx.remaining.length;
-     if(_lab)_lab.innerHTML=(lang==="zh"?(_more?"继续":"结案归档"):(_more?"go on":"file the case"))+' &#8594;';
-     if(_prop)_prop.onclick=function(){ var rem=sceneCtx.remaining, dn=sceneCtx.done; sceneCtx=null; sfx("tick"); playReveal(rem,dn); };
-     if(_back)_back.onclick=function(){ var dn=sceneCtx?sceneCtx.done:null; sceneCtx=null; if(dn)dn(); };
+   } else if(mode==="reveal"){
+     var _more=revealQ.remaining&&revealQ.remaining.length;
+     if(_lab)_lab.innerHTML=(_more?t("goOn"):t("fileCase"))+' &#8594;';
+     if(_prop)_prop.onclick=function(){ var rem=revealQ.remaining, dn=revealQ.done; clearReveal(); sfx("tick"); playReveal(rem,dn); };
+     if(_back)_back.onclick=function(){ var dn=revealQ.done; clearReveal(); if(dn)dn(); };
    }
  }
  if(window.matchMedia&&!window.matchMedia("(pointer:coarse)").matches){
@@ -2385,23 +2546,16 @@ function renderScene(sceneId){
  }
  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add("in");});});
 }
-var view="board";
-function setView(v){
- view=v;
- var b=document.getElementById("board"),s=document.getElementById("scene");
- if(v==="scene"){ b.classList.add("hidden"); s.classList.remove("hidden"); }
- else { s.classList.add("hidden"); s.classList.remove("in"); b.classList.remove("hidden"); }
-}
 function beatsInOrder(){ return SCENES.map(function(s){return s.id;}); }
 function threadOrder(thId){ var th=THREADS.filter(function(x){return x.id===thId;})[0]; return th?th.beatIds.slice():[]; }
 var lens={order:[],label:""};
 function currentOrder(){ return lens.order.length? lens.order : beatsInOrder(); }
 function playLens(order,label){ if(!order||!order.length)return; lens={order:order.slice(),label:label||""}; openScene(order[0]); }
 function stepScene(d){
- var o=lens.order.length?lens.order:beatsInOrder(),i=o.indexOf(curBeat),n=i+d;
+ var o=currentOrder(),i=o.indexOf(route.sceneId),n=i+d;
  if(n<0)return; if(n>=o.length){ backToBoard(); return; } openScene(o[n]);
 }
-function backToBoard(){ stopAmbient(); var sc=document.getElementById("scene"); sc.classList.add("hidden"); sc.classList.remove("in"); lens={order:[],label:""}; renderBoard(); document.getElementById("board").classList.remove("hidden"); view="board"; }
+function backToBoard(){ stopAmbient(); clearReveal(); lens={order:[],label:""}; go({screen:"board", sceneId:null, sceneMode:null}); }
 
 /* == src/ui/board.js == */
 function pinsForThread(thId){
@@ -2411,43 +2565,40 @@ function pinsForThread(thId){
 }
 function pinInner(p){
  if(p.kind==="photo"){var c=charById(p.ref);
-  return '<div class="frame"><svg viewBox="0 0 86 84">'+portraitSvg(c.id)+'</svg><div class="cap">'+(lang==="zh"?c.nameZh:c.nameEn)+'</div></div>';}
+  return '<div class="frame"><svg viewBox="0 0 86 84">'+portraitSvg(c.id)+'</svg><div class="cap">'+L(c,"name")+'</div></div>';}
  var s=sceneById(p.ref);
- return '<div class="card"><div class="ev-k">'+s.year+' · '+t("caseFile")+' '+s.no+'</div><div class="ev-h">'+(lang==="zh"?s.titleZh:s.titleEn)+'</div></div>';
+ return '<div class="card"><div class="ev-k">'+s.year+' · '+t("caseFile")+' '+s.no+'</div><div class="ev-h">'+L(s,"title")+'</div></div>';
 }
 function pinRefScene(p){
  if(p.kind==="event")return p.ref;
  for(var i=0;i<SCENES.length;i++)if((SCENES[i].cast||[]).indexOf(p.ref)>-1)return SCENES[i].id;
  return SCENES[0].id;
 }
-function renderBoard(){
+function renderBoard(r){
+ r=r||route;
  var el=document.getElementById("board");
- if(boardMode==="case"&&activeCaseData){ renderCaseBoard(el); return; }
+ if(r.caseId&&activeCaseData){ renderCaseBoard(el,r); return; }
  var thbtns='<button class="thb" data-th="all">'+t("allThreads")+'</button>'+THREADS.map(function(th){
   var done=th.beatIds.every(function(x){return state.visited[x];});
-  return '<button class="thb" data-th="'+th.id+'"><span class="dot" style="background:'+th.color+'"></span>'+(lang==="zh"?th.nameZh:th.nameEn)+(done?' <span class="seen">✓</span>':'')+'</button>';
+  return '<button class="thb" data-th="'+th.id+'"><span class="dot" style="background:'+th.color+'"></span>'+L(th,"name")+(done?' <span class="seen">✓</span>':'')+'</button>';
  }).join("");
  var sgbtns=[1,2,3,4,5,6].map(function(n){return '<button class="sgb" data-s="'+n+'">S'+n+'</button>';}).join("");
- el.innerHTML='<div class="cb"><div class="threads">'+thbtns+'</div>'
-  +'<div style="display:flex;gap:8px;align-items:center"><button class="mutebtn" aria-label="mute">'+(state.muted?"🔇":"🔊")+'</button><button class="mapbtn">'+(lang==="zh"?"关系图谱":"The web")+'</button><div class="lang"><button data-l="zh"'+(lang==="zh"?' class="active"':'')+'>中</button><button data-l="en"'+(lang==="en"?' class="active"':'')+'>EN</button></div></div></div>'
-  +'<div class="sb"><span class="sblab">'+(lang==="zh"?"按季":"By series")+'</span>'+sgbtns+'</div>'
+ el.innerHTML='<div class="cb"><div class="threads">'+thbtns+'</div>'+toolbar({map:true})+'</div>'
+  +'<div class="sb"><span class="sblab">'+t("bySeries")+'</span>'+sgbtns+'</div>'
   +'<div class="bwrap" id="bwrap"><div class="bframe"></div>'+boardDecor()+'<svg class="strings" id="strings"></svg><div id="pinlayer"></div><button class="lensplay hidden" id="lensplay"></button></div>';
  var pl=el.querySelector("#pinlayer");
  BOARD_PINS.forEach(function(p){
-  var d=document.createElement("div");d.className="pin "+p.kind;d.dataset.pin=p.id;
-  d.style.left=p.x+"%";d.style.top=p.y+"%";d.style.transform="translate(-50%,-50%) rotate("+p.rot+"deg)";
   var seenB=""; if(p.kind==="photo"){ var bb=beatsForChar(p.ref); if(bb.length&&bb.every(function(x){return state.visited[x];})) seenB='<span class="seen">✓</span>'; }
-  d.innerHTML='<span class="tack" style="background:'+p.tack+'"></span>'+seenB+pinInner(p);
-  d.addEventListener("click",function(){ if(p.kind==="photo") openCharFile(p.ref); else openDossier(p.ref); });
-  pl.appendChild(d);
+  pl.appendChild(pinEl(p,{badge:seenB,onTap:function(){ if(p.kind==="photo") openCharFile(p.ref); else openDossier(p.ref); }}));
  });
  el.querySelectorAll(".thb").forEach(function(b){b.addEventListener("click",function(){filterThread(b.dataset.th);});});
- el.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){setLang(b.dataset.l);});});
- el.querySelector(".mapbtn").addEventListener("click",openRelMap);
- el.querySelector(".mutebtn").addEventListener("click",function(){setMuted(!state.muted);});
  el.querySelectorAll(".sgb").forEach(function(b){b.addEventListener("click",function(){filterSeason(parseInt(b.dataset.s,10));});});
+ wireToolbar(el);
  wireResize();
- filterThread(state.lastThread||"all");
+ /* 存档回放:季筛选优先于暗线筛选(二者互斥,写入时互相清空)。
+    两者都对存档值做有效性校验 —— 老存档里的暗线 id 可能已经不存在了。 */
+ if(state.season>=1&&state.season<=6) filterSeason(state.season);
+ else filterThread(THREADS.some(function(x){return x.id===state.lastThread;})?state.lastThread:"all");
 }
 function yarnPath(ax,ay,bx,by,color,sw,cls){ /* 毛线:阴影底线+主线+受光边 */
  var sag=Math.min(34,Math.hypot(bx-ax,by-ay)*0.09)+14, mx=(ax+bx)/2, my=(ay+by)/2+sag;
@@ -2469,20 +2620,14 @@ function renderStrings(thId){
  var w=document.getElementById("bwrap"),svg=document.getElementById("strings");
  if(!w||!svg)return;
  if(w.clientWidth===0){ requestAnimationFrame(function(){renderStrings(thId);}); return; }
- svg.setAttribute("viewBox","0 0 "+w.clientWidth+" "+w.clientHeight);
  var lines=[];
  THREADS.forEach(function(th){ if(thId!=="all"&&th.id!==thId)return;
-  for(var i=0;i<th.pinIds.length-1;i++)lines.push({a:th.pinIds[i],b:th.pinIds[i+1],c:th.color});
+  for(var i=0;i<th.pinIds.length-1;i++)lines.push({a:th.pinIds[i],b:th.pinIds[i+1],color:th.color,sw:thId==="all"?1.8:2.6});
  });
- var h=lines.map(function(L){var A=pinById(L.a),B=pinById(L.b);if(!A||!B)return"";
-  var ax=A.x/100*w.clientWidth,ay=A.y/100*w.clientHeight,bx=B.x/100*w.clientWidth,by=B.y/100*w.clientHeight;
-  var sw=thId==="all"?1.8:2.6;
-  return yarnPath(ax,ay,bx,by,L.c,sw);
- }).join("");
- svg.innerHTML=h;
+ paintStrings(lines,svg,w);
 }
 var _resizeWired=false;
-function wireResize(){ if(_resizeWired)return; _resizeWired=true; window.addEventListener("resize",function(){ if(!document.getElementById("bwrap"))return; if(boardMode==="case") paintCaseStrings(); else renderStrings(state.lastThread||"all"); }); }
+function wireResize(){ if(_resizeWired)return; _resizeWired=true; window.addEventListener("resize",function(){ if(!document.getElementById("bwrap"))return; if(route.caseId) paintCaseStrings(); else renderStrings(state.lastThread||"all"); }); }
 function filterThread(thId){
  state.lastThread=thId; state.season=null; save();
  document.querySelectorAll(".thb").forEach(function(b){b.classList.toggle("active",b.dataset.th===thId);});
@@ -2492,7 +2637,7 @@ function filterThread(thId){
   el.classList.toggle("dim",thId!=="all"&&!on);el.classList.toggle("act",thId!=="all"&&!!on);});
  renderStrings(thId);
  var lp=document.getElementById("lensplay");
- if(lp){ if(thId==="all"){ lp.classList.add("hidden"); } else { var th=THREADS.filter(function(x){return x.id===thId;})[0]; var n=th.beatIds.length; lp.innerHTML="▶ "+(lang==="zh"?("追这条线 · "+n+" 幕"):("Follow this thread · "+n)); lp.onclick=function(){playLens(threadOrder(thId),(lang==="zh"?th.nameZh:th.nameEn));}; lp.classList.remove("hidden"); } }
+ if(lp){ if(thId==="all"){ lp.classList.add("hidden"); } else { var th=THREADS.filter(function(x){return x.id===thId;})[0]; lp.innerHTML="▶ "+t("followThread",{n:th.beatIds.length}); lp.onclick=function(){playLens(threadOrder(thId),L(th,"name"));}; lp.classList.remove("hidden"); } }
 }
 function filterSeason(sn){
  state.season=sn; state.lastThread=null; save();
@@ -2503,12 +2648,7 @@ function filterSeason(sn){
   el.classList.toggle("dim",!inS); el.classList.remove("act"); });
  renderStrings("none");
  var lp=document.getElementById("lensplay");
- if(lp){ var n=beatsForSeason(sn).length; lp.innerHTML="▶ "+(lang==="zh"?("看 S"+sn+" · "+n+" 幕"):("Watch S"+sn+" · "+n)); lp.onclick=function(){playLens(beatsForSeason(sn),"S"+sn);}; lp.classList.remove("hidden"); }
-}
-function setLang(l){lang=l;state.lang=l;save();
- var cb=document.getElementById("casebook");
- if(cb&&!cb.classList.contains("hidden")){ if(state.cases.solved["c7-fog"]&&!state.cases.current) renderFinalVerdict(); else renderCasebook(); }
- else renderBoard();
+ if(lp){ var n=beatsForSeason(sn).length; lp.innerHTML="▶ "+t("watchSeries",{s:sn,n:n}); lp.onclick=function(){playLens(beatsForSeason(sn),"S"+sn);}; lp.classList.remove("hidden"); }
 }
 function threadsForScene(id){ var r=[]; THREADS.forEach(function(t){ if(t.beatIds.indexOf(id)>-1) r.push(t.id); }); return r; }
 function openCharFile(cid){
@@ -2516,102 +2656,88 @@ function openCharFile(cid){
  var beats=beatsForChar(cid);
  var seen=beats.filter(function(b){return state.visited[b];}).length;
  var ths=THREADS.filter(function(th){ return th.beatIds.some(function(bid){ var sc=sceneById(bid); return sc&&(sc.cast||[]).indexOf(cid)>-1; }); });
- var thChips=ths.map(function(th){return '<span class="chip" style="background:'+th.color+';color:#fff;border-color:'+th.color+'">'+(lang==="zh"?th.nameZh:th.nameEn)+'</span>';}).join("");
+ var thChips=ths.map(function(th){return '<span class="chip" style="background:'+th.color+';color:#fff;border-color:'+th.color+'">'+L(th,"name")+'</span>';}).join("");
  var d=document.getElementById("dossier");
  d.innerHTML='<div class="cf"><div class="cf-top"><div class="cf-pic"><svg viewBox="0 0 86 84">'+portraitSvg(cid)+'</svg></div>'
-  +'<div><p class="cf-nm">'+(lang==="zh"?c.nameZh:c.nameEn)+'</p><div class="cf-ro">'+(lang==="zh"?c.roleZh:c.roleEn)+'</div></div>'
+  +'<div><p class="cf-nm">'+L(c,"name")+'</p><div class="cf-ro">'+L(c,"role")+'</div></div>'
   +'<button class="cf-x" aria-label="close">&times;</button></div>'
-  +'<div class="cf-b"><p class="cf-bio">'+(lang==="zh"?c.bioZh:c.bioEn)+'</p>'
-  +'<div class="cf-meta"><span>'+(lang==="zh"?("出现在 "+beats.length+" 幕 · 已读 "+seen+"/"+beats.length):(beats.length+" scenes · "+seen+"/"+beats.length+" seen"))+'</span>'+thChips+'</div>'
-  +'<button class="cf-go">'+(lang==="zh"?("跟随 "+c.nameZh+" 的故事"):("Follow "+c.nameEn))+' &#9656;</button></div></div>';
+  +'<div class="cf-b"><p class="cf-bio">'+L(c,"bio")+'</p>'
+  +'<div class="cf-meta"><span>'+t("charScenes",{n:beats.length,seen:seen})+'</span>'+thChips+'</div>'
+  +'<button class="cf-go">'+t("followChar",{name:L(c,"name")})+' &#9656;</button></div></div>';
  d.classList.remove("hidden");
  d.onclick=function(e){if(e.target===d)closeDossier();};
  d.querySelector(".cf-x").onclick=closeDossier;
- d.querySelector(".cf-go").onclick=function(){ var lb=(lang==="zh"?c.nameZh:c.nameEn); closeDossier(); playLens(beats,lb); };
+ d.querySelector(".cf-go").onclick=function(){ var lb=L(c,"name"); closeDossier(); playLens(beats,lb); };
 }
 function openDossier(sceneId){
- var s=sceneById(sceneId); if(!s)return; curBeat=sceneId;
- var cast=(s.cast||[]).map(function(id){var c=charById(id);return '<span class="chip">'+(lang==="zh"?c.nameZh:c.nameEn)+'</span>';}).join("");
+ var s=sceneById(sceneId); if(!s)return;
+ var cast=(s.cast||[]).map(function(id){var c=charById(id);return '<span class="chip">'+L(c,"name")+'</span>';}).join("");
  var ths=threadsForScene(sceneId).map(function(id){var th=THREADS.filter(function(x){return x.id===id;})[0];
-  return th? '<span class="chip" style="background:'+th.color+';color:#fff;border-color:'+th.color+'">'+(lang==="zh"?th.nameZh:th.nameEn)+'</span>':"";}).join("");
+  return th? '<span class="chip" style="background:'+th.color+';color:#fff;border-color:'+th.color+'">'+L(th,"name")+'</span>':"";}).join("");
  var d=document.getElementById("dossier");
  d.innerHTML='<div class="dz"><div class="dz-top"><span class="dz-no">'+t("caseFile")+' '+s.no+'</span>'
   +'<span class="dz-season">S'+s.season+' · '+s.year+'</span><button class="dz-x" aria-label="close">&times;</button></div>'
   +'<div class="dz-b"><div class="dz-y">'+s.year+'</div>'
-  +'<p class="dz-tz">'+(lang==="zh"?s.titleZh:s.titleEn)+'</p>'
-  +'<div class="dz-te">'+(lang==="zh"?s.titleEn:s.titleZh)+'</div>'
-  +'<p class="dz-tx">'+(lang==="zh"?s.taleZh:s.taleEn)+'</p>'
+  +'<p class="dz-tz">'+L(s,"title")+'</p>'
+  +'<div class="dz-te">'+LAlt(s,"title")+'</div>'
+  +'<p class="dz-tx">'+L(s,"tale")+'</p>'
   +'<div class="dz-meta"><span class="chip" style="background:none;border:none;color:#5a4326">'+t("appears")+':</span>'+cast+ths+'</div>'
   +'<button class="dz-go">'+t("openScene")+' &#9656;</button></div></div>';
  d.classList.remove("hidden");
  d.onclick=function(e){if(e.target===d)closeDossier();};
  d.querySelector(".dz-x").onclick=closeDossier;
- d.querySelector(".dz-go").onclick=function(){closeDossier();playLens([curBeat],(lang==="zh"?s.titleZh:s.titleEn));};
+ d.querySelector(".dz-go").onclick=function(){closeDossier();playLens([sceneId],L(s,"title"));};
 }
 function closeDossier(){document.getElementById("dossier").classList.add("hidden");}
-function renderCaseBoard(el){
+function renderCaseBoard(el,r){
   var c=activeCaseData, st=c.steps[state.cases.step]||c.steps[c.steps.length-1];
   var evChips=c.evidence.map(function(e){
     var seen=state.cases.examined[e.scene]?" seen":"";
     return '<button class="evchip'+seen+'" data-ev="'+e.scene+'">'+(state.cases.examined[e.scene]?"✓ ":"")+sceneById(e.scene).no+'</button>';
   }).join("");
   var stepHint = st.kind==="accuse"? t("accuseHint") : st.kind==="connect"? t("connectHintT") : t("callIt");
-  var prompt = lang==="zh"? st.promptZh : st.promptEn;
-  el.innerHTML='<div class="cb"><button class="case-back">&#9664; '+t("casebook")+'</button>'
-   +'<div style="display:flex;gap:8px;align-items:center"><button class="mutebtn" aria-label="mute">'+(state.muted?"🔇":"🔊")+'</button><div class="lang"><button data-l="zh"'+(lang==="zh"?' class="active"':'')+'>中</button><button data-l="en"'+(lang==="en"?' class="active"':'')+'>EN</button></div></div></div>'
-   +'<div class="casehead"><div class="case-title">'+c.no+' · '+(lang==="zh"?c.titleZh:c.titleEn)+'</div>'
-   +'<div class="case-brief">'+(lang==="zh"?c.briefZh:c.briefEn)+'</div>'
+  el.innerHTML='<div class="cb"><button class="case-back">&#9664; '+t("casebook")+'</button>'+toolbar({})+'</div>'
+   +'<div class="casehead"><div class="case-title">'+c.no+' · '+L(c,"title")+'</div>'
+   +'<div class="case-brief">'+L(c,"brief")+'</div>'
    +'<div class="case-ev"><span class="lab">'+t("evidenceLab")+'</span>'+evChips+'</div>'
-   +'<div class="case-prompt">'+prompt+'</div><div class="case-stephint">'+stepHint+'</div>'
+   +'<div class="case-prompt">'+L(st,"prompt")+'</div><div class="case-stephint">'+stepHint+'</div>'
    +'<button class="case-hunch">'+t("hunch")+' ✦</button></div>'
    +'<div class="bwrap" id="bwrap"><div class="bframe"></div>'+boardDecor()+'<svg class="strings" id="strings"></svg><div id="pinlayer"></div></div>';
   paintCasePins(c,st); paintCaseStrings();
   el.querySelector(".case-back").onclick=function(){ exitToCasebook(); };
   el.querySelectorAll(".evchip").forEach(function(b){ b.onclick=function(){ examineEvidence(b.dataset.ev); }; });
   el.querySelector(".case-hunch").onclick=function(){ useHunch(); };
-  el.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){setLang(b.dataset.l);});});
-  el.querySelector(".mutebtn").addEventListener("click",function(){setMuted(!state.muted);});
+  wireToolbar(el);
   wireResize();
 }
 function paintCasePins(c,st){
   var pl=document.getElementById("pinlayer"); if(!pl)return; pl.innerHTML="";
   var active={};
   if(st.kind==="accuse") st.suspects.forEach(function(p){active[p]=1;});
-  else if(st.kind==="connect") st.links.forEach(function(L){active[L[0]]=1;active[L[1]]=1;});
+  else if(st.kind==="connect") st.links.forEach(function(Ln){active[Ln[0]]=1;active[Ln[1]]=1;});
   BOARD_PINS.forEach(function(p){
-    var d=document.createElement("div");
-    d.className="pin "+p.kind+(active[p.id]?" suspect":" dim");
-    d.dataset.pin=p.id; d.style.left=p.x+"%"; d.style.top=p.y+"%";
-    d.style.transform="translate(-50%,-50%) rotate("+p.rot+"deg)";
-    d.innerHTML='<span class="tack" style="background:'+p.tack+'"></span>'+pinInner(p);
-    if(active[p.id]){ d.tabIndex=0; d.setAttribute("role","button");
-      d.addEventListener("click",function(){ onCasePinTap(p.id); });
-      d.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onCasePinTap(p.id); } });
-    }
-    pl.appendChild(d);
+    pl.appendChild(pinEl(p,{
+      cls: active[p.id]?"suspect":"dim",
+      onTap: active[p.id]? function(){ onCasePinTap(p.id); } : null,
+      keyboard: !!active[p.id]
+    }));
   });
-}
-function linkPath(aId,bId,color,sw,w){
-  var A=pinById(aId),B=pinById(bId); if(!A||!B)return"";
-  var ax=A.x/100*w.clientWidth,ay=A.y/100*w.clientHeight,bx=B.x/100*w.clientWidth,by=B.y/100*w.clientHeight;
-  return yarnPath(ax,ay,bx,by,color,sw,"caseline");
 }
 function paintCaseStrings(){
   var w=document.getElementById("bwrap"),svg=document.getElementById("strings");
   if(!w||!svg)return;
   if(w.clientWidth===0){ requestAnimationFrame(paintCaseStrings); return; }
-  svg.setAttribute("viewBox","0 0 "+w.clientWidth+" "+w.clientHeight);
-  var html="";
+  var lines=[];
   litThreads().forEach(function(thId){
     var th=THREADS.filter(function(x){return x.id===thId;})[0];
-    for(var i=0;i<th.pinIds.length-1;i++) html+=linkPath(th.pinIds[i],th.pinIds[i+1],th.color,2.4,w);
+    for(var i=0;i<th.pinIds.length-1;i++) lines.push({a:th.pinIds[i],b:th.pinIds[i+1],color:th.color,sw:2.4,cls:"caseline"});
   });
-  caseLinks.forEach(function(L){ html+=linkPath(L[0],L[1],"#c0352a",2.6,w); });
-  svg.innerHTML=html;
+  caseLinks.forEach(function(Ln){ lines.push({a:Ln[0],b:Ln[1],color:"#c0352a",sw:2.6,cls:"caseline"}); });
+  paintStrings(lines,svg,w);
 }
 function onCasePinTap(pinId){
   var st=activeCaseData.steps[state.cases.step];
-  if(!evidenceGateOK()){ caseToast(lang==="zh"?("先查阅证物再下结论 · 还差 "+(evidenceNeed()-evidenceSeen())+" 条"):("Examine the evidence first · "+(evidenceNeed()-evidenceSeen())+" to go")); return; }
+  if(!evidenceGateOK()){ caseToast(t("evGate",{n:evidenceNeed()-evidenceSeen()})); return; }
   if(st.kind==="accuse") doAccuse(pinId);
   else if(st.kind==="connect") doConnectTap(pinId);
 }
@@ -2622,19 +2748,19 @@ function clearPending(){ var p=document.getElementById("pendline"); if(p&&p.pare
 function startPending(fromPin){ var bw=document.getElementById("bwrap"); if(!bw)return; connMoveHandler=function(ev){ drawPendingLine(fromPin,ev); }; bw.addEventListener("mousemove",connMoveHandler); }
 function drawPendingLine(fromPin,ev){ var bw=document.getElementById("bwrap"),svg=document.getElementById("strings"); if(!bw||!svg)return; var A=pinById(fromPin); if(!A)return; var ax=A.x/100*bw.clientWidth,ay=A.y/100*bw.clientHeight; var r=bw.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top; var p=document.getElementById("pendline"); if(!p){ p=document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("id","pendline"); p.setAttribute("stroke","#c0352a"); p.setAttribute("stroke-width","2"); p.setAttribute("stroke-dasharray","5 5"); p.setAttribute("fill","none"); p.setAttribute("opacity","0.75"); svg.appendChild(p); } p.setAttribute("d","M"+ax+" "+ay+" L"+mx+" "+my); }
 function renderFamilyNode(node){
- var c=charById(node.c); var nm=c?(lang==="zh"?c.nameZh:c.nameEn):node.c;
- var rel=node.rel?(' <span class="rel">'+(lang==="zh"?node.rel.zh:node.rel.en)+'</span>'):'';
+ var c=charById(node.c); var nm=c?L(c,"name"):node.c;
+ var rel=node.rel?(' <span class="rel">'+(node.rel[lang]||node.rel.zh)+'</span>'):'';
  var subs=node.sub&&node.sub.length? '<ul>'+node.sub.map(renderFamilyNode).join("")+'</ul>':'';
  return '<li><span class="fnode">'+nm+rel+'</span>'+subs+'</li>';
 }
 function openRelMap(){
- var fam='<ul class="ftree"><li><span class="fnode froot">'+(lang==="zh"?"谢尔比家":"The Shelbys")+'</span><ul>'+FAMILY.map(renderFamilyNode).join("")+'</ul></li></ul>';
+ var fam='<ul class="ftree"><li><span class="fnode froot">'+t("shelbys")+'</span><ul>'+FAMILY.map(renderFamilyNode).join("")+'</ul></li></ul>';
  var facs=FACTIONS.map(function(f){ var ms=CHARACTERS.filter(function(c){return c.faction===f.id;}); if(!ms.length)return"";
-  return '<div class="facgrp"><div class="fachd" style="color:'+f.color+'">'+(lang==="zh"?f.nameZh:f.nameEn)+'</div><div class="facmem">'+ms.map(function(c){return '<span class="facm" style="border-color:'+f.color+'">'+(lang==="zh"?c.nameZh:c.nameEn)+'</span>';}).join("")+'</div></div>'; }).join("");
+  return '<div class="facgrp"><div class="fachd" style="color:'+f.color+'">'+L(f,"name")+'</div><div class="facmem">'+ms.map(function(c){return '<span class="facm" style="border-color:'+f.color+'">'+L(c,"name")+'</span>';}).join("")+'</div></div>'; }).join("");
  var d=document.getElementById("dossier");
- d.innerHTML='<div class="rm"><div class="rm-top"><span>'+(lang==="zh"?"关系图谱":"The web")+'</span><button class="rm-x" aria-label="close">&times;</button></div>'
-  +'<div class="rm-b"><div class="rm-h">'+(lang==="zh"?"谢尔比家族树":"Shelby family tree")+'</div>'+fam
-  +'<div class="rm-h" style="margin-top:16px">'+(lang==="zh"?"帮派势力":"Factions")+'</div>'+facs+'</div></div>';
+ d.innerHTML='<div class="rm"><div class="rm-top"><span>'+t("relMap")+'</span><button class="rm-x" aria-label="close">&times;</button></div>'
+  +'<div class="rm-b"><div class="rm-h">'+t("familyTree")+'</div>'+fam
+  +'<div class="rm-h" style="margin-top:16px">'+t("factionsLab")+'</div>'+facs+'</div></div>';
  d.classList.remove("hidden");
  d.onclick=function(e){if(e.target===d)closeDossier();};
  d.querySelector(".rm-x").onclick=closeDossier;
@@ -2649,54 +2775,59 @@ function beatsForSeason(n){ return SCENES.filter(function(s){return s.season===n
 /* v4: ledger page — implemented in Task 9 */
 
 /* == src/ui/screens.js == */
-/* === 推理玩法:案件流程 (Task C/D) === */
-var boardMode="free", activeCase=null, activeCaseData=null, sceneCtx=null;
+/* === 推理玩法:案件流程 (Task C/D) ===
+   v4:流程屏切换全部走 go({...})/render(route)。这里只剩「案件运行时草稿」——
+   activeCaseData 是 caseById() 的可变深拷贝(useHunch 会删 suspects),
+   connTap/caseLinks/stepProgress/caseCost/connMoveHandler 是单步内的临时量,
+   都不是路由的一部分,所以留作模块级变量。当前案件 id 看 route.caseId。 */
+var activeCaseData=null;
 var connTap=null, caseLinks=[], stepProgress=0, caseCost={wrong:0,hints:0}, connMoveHandler=null;
-function showOnly(id){ ["title","casebook","board","scene"].forEach(function(x){ var e=document.getElementById(x); if(!e)return; if(x===id){ e.classList.remove("hidden"); } else { e.classList.add("hidden"); if(x==="scene") e.classList.remove("in"); } }); }
+function resetCaseScratch(){ connTap=null; caseLinks=[]; stepProgress=0; caseCost={wrong:0,hints:0}; connMoveHandler=null; }
 function openCase(id){
   if(caseStatus(id)==="locked")return;
-  activeCase=id; activeCaseData=JSON.parse(JSON.stringify(caseById(id)));
-  boardMode="case"; state.cases.current=id; state.cases.step=0;
-  connTap=null; caseLinks=[]; stepProgress=0; caseCost={wrong:0,hints:0}; save();
-  showOnly("board"); view="board"; enterStep();
-  if(!state.cases.onboarded){ state.cases.onboarded=1; save(); caseToast(lang==="zh"?"玩法:先点上方证物看线索,再在板上点照片指认 / 按顺序连线":"How to play: examine the evidence chips above, then tap photos to accuse / pins in order to connect", 5200); }
+  activeCaseData=JSON.parse(JSON.stringify(caseById(id)));
+  state.cases.current=id; state.cases.step=0;
+  resetCaseScratch(); save();
+  enterStep();
+  if(!state.cases.onboarded){ state.cases.onboarded=1; save(); caseToast(t("caseOnboard"), 5200); }
 }
-function exitToCasebook(){ stopAmbient(); boardMode="free"; activeCase=null; activeCaseData=null; sceneCtx=null; lens={order:[],label:""}; renderCasebook(); }
+function exitToCasebook(){ stopAmbient(); activeCaseData=null; resetCaseScratch(); lens={order:[],label:""};
+  go({screen:"casebook", caseId:null, sceneId:null, sceneMode:null}); }
 function enterStep(){
   var c=activeCaseData; if(!c)return;
   if(state.cases.step>=c.steps.length){ solveCase(); return; }
   var st=c.steps[state.cases.step]; connTap=null; connMoveHandler=null; stepProgress=0;
-  showOnly("board"); renderBoard();
+  go({screen:"board", caseId:c.id, sceneId:null, sceneMode:null});
   if(st.kind==="predict"){ doPredict(st); }
 }
 function advanceStep(){ state.cases.step++; save(); enterStep(); }
-function caseLabel(pinId){ var p=pinById(pinId); if(!p)return""; if(p.kind==="photo"){ var c=charById(p.ref); return c?(lang==="zh"?c.nameZh:c.nameEn):""; } var s=sceneById(p.ref); return s?(lang==="zh"?s.titleZh:s.titleEn):""; }
+function caseLabel(pinId){ var p=pinById(pinId); if(!p)return""; if(p.kind==="photo"){ var c=charById(p.ref); return c?L(c,"name"):""; } var s=sceneById(p.ref); return s?L(s,"title"):""; }
 function evidenceNeed(){ return Math.ceil(activeCaseData.evidence.length/2); }
 function evidenceSeen(){ return activeCaseData.evidence.filter(function(e){return state.cases.examined[e.scene];}).length; }
 function evidenceGateOK(){ return !!state.cases.solved[activeCaseData.id] || evidenceSeen()>=evidenceNeed(); }
 function registerWrong(){ caseCost.wrong++; sfx("buzz");
-  if(caseCost.wrong>=3){ verdictOverlay(false,(lang==="zh"?"线索不足以定案——看看到底发生了什么。":"Not enough to charge — see what actually happened."),true,null); return true; }
+  if(caseCost.wrong>=3){ verdictOverlay(false,t("notEnough"),true,null); return true; }
   return false;
 }
 function doAccuse(pinId){
   var st=activeCaseData.steps[state.cases.step];
-  if(accuseCorrect(st,pinId)){ sfx("stamp"); verdictOverlay(true,(lang==="zh"?st.becauseZh:st.becauseEn),false,advanceStep); }
-  else { flashWrongPin(pinId); if(!registerWrong()) caseToast(lang==="zh"?"不对——再想想谁有动机":"Not them — think about the motive"); }
+  if(accuseCorrect(st,pinId)){ sfx("stamp"); verdictOverlay(true,L(st,"because"),false,advanceStep); }
+  else { flashWrongPin(pinId); if(!registerWrong()) caseToast(t("wrongAccuse")); }
 }
 function doConnectTap(pinId){
   var st=activeCaseData.steps[state.cases.step];
-  if(connTap===null){ connTap=pinId; markPinSelected(pinId,true); startPending(pinId); caseToast(lang==="zh"?("已选「"+caseLabel(pinId)+"」· 再点下一个图钉"):("Picked “"+caseLabel(pinId)+"” · tap the next pin")); return; }
+  if(connTap===null){ connTap=pinId; markPinSelected(pinId,true); startPending(pinId); caseToast(t("pickedPin",{n:caseLabel(pinId)})); return; }
   if(connTap===pinId){ markPinSelected(pinId,false); connTap=null; clearPending(); return; }
   var from=connTap,to=pinId; markPinSelected(from,false); connTap=null; clearPending();
   if(linkExpectedAt(st,stepProgress,from,to)){
     caseLinks.push([from,to]); stepProgress++; sfx("pluck"); paintCaseStrings();
-    if(stepProgress>=st.links.length){ verdictOverlay(true,(lang==="zh"?st.becauseZh:st.becauseEn),false,advanceStep); }
-  } else { flashWrongPin(from); flashWrongPin(to); if(!registerWrong()) caseToast(lang==="zh"?"顺序不对——从最早的那一环连起":"Wrong order — start from the earliest link"); }
+    if(stepProgress>=st.links.length){ verdictOverlay(true,L(st,"because"),false,advanceStep); }
+  } else { flashWrongPin(from); flashWrongPin(to); if(!registerWrong()) caseToast(t("wrongOrder")); }
 }
 function doPredict(st){
   var d=document.getElementById("dossier");
-  var opts=st.options.map(function(o,i){return '<button class="predopt" data-i="'+i+'">'+(lang==="zh"?o.labelZh:o.labelEn)+'</button>';}).join("");
-  d.innerHTML='<div class="predict"><div class="predq">'+(lang==="zh"?st.promptZh:st.promptEn)+'</div><div class="predopts">'+opts+'</div><div class="predtag">'+t("callIt")+'</div></div>';
+  var opts=st.options.map(function(o,i){return '<button class="predopt" data-i="'+i+'">'+L(o,"label")+'</button>';}).join("");
+  d.innerHTML='<div class="predict"><div class="predq">'+L(st,"prompt")+'</div><div class="predopts">'+opts+'</div><div class="predtag">'+t("callIt")+'</div></div>';
   d.onclick=null; d.classList.remove("hidden");
   d.querySelectorAll(".predopt").forEach(function(b){ b.onclick=function(){
     var i=+b.dataset.i, okFlag=(i===st.answer); recordInstinct(okFlag); b.classList.add(okFlag?"good":"bad");
@@ -2721,22 +2852,21 @@ function solveCase(){
   var rating=ratingFromCost(caseCost.wrong,caseCost.hints); if(prev&&prev.rating>rating)rating=prev.rating;
   state.cases.solved[id]={rating:rating,wrong:caseCost.wrong,hints:caseCost.hints};
   state.cases.current=null; state.cases.justSolved=id; save();
-  playReveal((c.revealSeq||[]).slice(), function(){ if(id==="c7-fog") renderFinalVerdict(); else exitToCasebook(); });
+  playReveal((c.revealSeq||[]).slice(), function(){ if(id==="c7-fog") go({screen:"ending",caseId:null,sceneId:null,sceneMode:null}); else exitToCasebook(); });
 }
 function softSolveAndReveal(){
   var c=activeCaseData, id=c.id, prev=state.cases.solved[id];
   var rating=prev?Math.max(prev.rating,1):1;
   state.cases.solved[id]={rating:rating,wrong:caseCost.wrong,hints:caseCost.hints};
   state.cases.current=null; save();
-  playReveal((c.revealSeq||[]).slice(), function(){ if(id==="c7-fog") renderFinalVerdict(); else exitToCasebook(); });
+  playReveal((c.revealSeq||[]).slice(), function(){ if(id==="c7-fog") go({screen:"ending",caseId:null,sceneId:null,sceneMode:null}); else exitToCasebook(); });
 }
 function examineEvidence(sceneId){
   state.cases.examined[sceneId]=1; save();
-  sceneCtx={mode:"evidence"};
-  curBeat=sceneId; var sc=sceneById(sceneId); startAmbient(sc?sc.season:0); sfx("enter");
-  showOnly("scene"); view="scene"; renderScene(sceneId);
+  var sc=sceneById(sceneId); startAmbient(sc?sc.season:0); sfx("enter");
+  go({screen:"scene", sceneId:sceneId, sceneMode:"scout"});
 }
-function backToCaseBoard(){ stopAmbient(); sceneCtx=null; showOnly("board"); view="board"; renderBoard(); }
+function backToCaseBoard(){ stopAmbient(); go({screen:"board", sceneId:null, sceneMode:null}); }
 function useHunch(){
   var c=activeCaseData, st=c.steps[state.cases.step]; if(!st)return; caseCost.hints++;
   if(st.kind==="accuse"){
@@ -2746,17 +2876,16 @@ function useHunch(){
   } else if(st.kind==="connect"){ var next=st.links[stepProgress]; if(next) markPinSelected(next[0],true); }
   sfx("tick");
 }
-function renderCasebook(){
-  showOnly("casebook");
+function renderCasebook(r){
   var inst=state.instinct.total?(t("instinctLab")+" "+state.instinct.correct+"/"+state.instinct.total):"";
   var cards=CASES.map(function(c){
     var stt=caseStatus(c.id), sv=state.cases.solved[c.id];
     var stars=sv?("★★★".slice(0,sv.rating)+"☆☆☆".slice(0,3-sv.rating)):"";
     var fresh=(state.cases.justSolved===c.id)?" justsolved":"";
-    var inner='<span class="fo-tab">'+c.no+'</span><span class="fo-ttl">'+(lang==="zh"?c.titleZh:c.titleEn)+'</span>';
+    var inner='<span class="fo-tab">'+c.no+'</span><span class="fo-ttl">'+L(c,"title")+'</span>';
     if(stt==="locked") inner+='<span class="fo-rope"></span><span class="fo-seal">SEALED</span>';
     else if(stt==="solved") inner+='<span class="fo-stamp">CASE CLOSED</span><span class="fo-stars">'+stars+(sv.wrong?'<i>✕'+sv.wrong+'</i>':'')+'</span>';
-    else inner+='<span class="fo-open"></span><span class="fo-hint">'+(lang==="zh"?"侦办中":"open file")+'</span>';
+    else inner+='<span class="fo-open"></span><span class="fo-hint">'+t("openFile")+'</span>';
     return '<button class="ccard fo '+stt+fresh+'" data-c="'+c.id+'"'+(stt==="locked"?" disabled":"")+'>'+inner+'</button>';
   }).join("");
   var el=document.getElementById("casebook");
@@ -2764,19 +2893,18 @@ function renderCasebook(){
    +'<div class="cb-grid">'+cards+'</div>';
   if(state.cases.justSolved){ state.cases.justSolved=null; save(); }
   el.querySelectorAll(".ccard:not(.locked)").forEach(function(b){ b.onclick=function(){ openCase(b.dataset.c); }; });
-  el.querySelector(".cb-back").onclick=function(){ enterBoard(); };
+  el.querySelector(".cb-back").onclick=function(){ go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
 }
-function renderFinalVerdict(){
-  showOnly("casebook"); var el=document.getElementById("casebook");
+function renderFinalVerdict(r){
+  var el=document.getElementById("casebook");
   var solved=Object.keys(state.cases.solved).length;
   var totRating=CASES.reduce(function(a,c){var s=state.cases.solved[c.id];return a+(s?s.rating:0);},0);
-  var line=lang==="zh"?"卷宗已满,指控却终未落槌。Tommy Shelby——那个不朽之人——骑马遁入晨雾,逍遥法外。":"The file is full, yet the charge never lands. Tommy Shelby — the Immortal Man — rides into the mist, and walks free.";
   el.innerHTML='<div class="final"><h2>'+t("finalVerdict")+'</h2>'
    +'<div class="final-stats">'+solved+'/7 · ★ '+totRating+'/21 · '+t("instinctLab")+' '+state.instinct.correct+'/'+state.instinct.total+'</div>'
-   +'<p class="final-line">'+line+'</p><button class="vbtn" id="final-done">'+t("casebook")+'</button></div>';
-  el.querySelector("#final-done").onclick=function(){ renderCasebook(); };
+   +'<p class="final-line">'+t("finalLine")+'</p><button class="vbtn" id="final-done">'+t("casebook")+'</button></div>';
+  el.querySelector("#final-done").onclick=function(){ go({screen:"casebook"}); };
 }
-function renderTitle(){
+function renderTitle(r){
  var el=document.getElementById("title");
  var canResume=state.cases.current||state.lastBeat;
  var resume=canResume? '<button class="t-resume">'+t("resume")+' &#8250;</button>':'';
@@ -2788,12 +2916,14 @@ function renderTitle(){
   +'<button class="t-start">'+t("investigate")+' &#9656;</button>'
   +'<button class="t-free">'+t("freeBrowse")+'</button>'+resume
   +'<div class="lang" style="margin-top:22px"><button data-l="zh"'+(lang==="zh"?' class="active"':'')+'>中</button><button data-l="en"'+(lang==="en"?' class="active"':'')+'>EN</button></div></div>';
- el.querySelector(".t-start").onclick=function(){renderCasebook();};
- var fb=el.querySelector(".t-free"); if(fb)fb.onclick=function(){enterBoard();};
- var rb=el.querySelector(".t-resume"); if(rb)rb.onclick=function(){ if(state.cases.current) openCase(state.cases.current); else { enterBoard(); openScene(state.lastBeat); } };
- el.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){lang=b.dataset.l;state.lang=lang;save();renderTitle();});});
+ el.querySelector(".t-start").onclick=function(){ go({screen:"casebook", caseId:null, sceneId:null, sceneMode:null}); };
+ var fb=el.querySelector(".t-free"); if(fb)fb.onclick=function(){ go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
+ var rb=el.querySelector(".t-resume"); if(rb)rb.onclick=function(){
+   if(state.cases.current) openCase(state.cases.current);
+   else { go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); openScene(state.lastBeat); }
+ };
+ el.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){ setLang(b.dataset.l); });});
 }
-function enterBoard(){ boardMode="free"; activeCase=null; activeCaseData=null; sceneCtx=null; showOnly("board"); renderBoard(); view="board"; }
 
 /* == src/ui/boot.js == */
 function __selftest(){
@@ -2813,9 +2943,12 @@ function __selftest(){
   if(_bk===null) localStorage.removeItem("pbd"); else localStorage.setItem("pbd",_bk);
   ok(typeof portraitSvg("tommy")==="string"&&portraitSvg("tommy").length>0,"portraitSvg 可执行");
   ok(t("start")!=="start"&&t("start").length>0,"t(start) 应返回译文");
+  ok(L({nameZh:"波莉",nameEn:"Polly"},"name").length>0,"L() 可执行");
+  ok(nextRoute({screen:"title"},{screen:"board"}).screen==="board","nextRoute 合并");
+  ok(nextRoute({screen:"board",caseId:"x"},{caseId:null}).caseId===undefined,"nextRoute null 删键");
   return fails.length? ("FAIL("+fails.length+"): "+fails.join(" | ")) : "PASS";
 }
-function boot(){ load(); injectGDefs(); console.assert(__selftest()==="PASS","selftest"); renderTitle(); }
+function boot(){ load(); injectGDefs(); console.assert(__selftest()==="PASS","selftest"); go({screen:"title"}); }
 boot();
 
 </script>
