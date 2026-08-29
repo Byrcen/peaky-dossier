@@ -89,16 +89,20 @@ function trFlush(){
  for(var i=0;i<q.length;i++){ clearTimeout(q[i].h); try{ q[i].fn(); }catch(e){} }
 }
 
-/* 过渡覆盖层(闸门黑/灼烧环/夜牌)都挂在 #app 下,带 .tr 记号,统一收。 */
+/* 过渡覆盖层(闸门黑/灼烧环/夜牌)都挂在 #app 下,带 .trx 记号,统一收。
+   命名要 namespaced:命运签卡角落装饰的顶右标记也叫 .tr(见 market-ui.js 的
+   .fate-orn.tr),若这里仍用裸 .tr,trClearLayers() 的 querySelectorAll(".tr")
+   会把它一并当过渡层删掉 —— 每次离开带命运签的板都会早一帧摘掉那枚角饰
+   (review 报的 collision,可复现)。.trx 与站内任何既有类名都不重名。 */
 function trLayer(cls,html){
  var host=document.getElementById("app")||document.body;
  var e=document.createElement("div");
- e.className="tr "+cls; e.setAttribute("aria-hidden","true");
+ e.className="trx "+cls; e.setAttribute("aria-hidden","true");
  if(html) e.innerHTML=html;
  host.appendChild(e); return e;
 }
 function trClearLayers(){
- var ns=document.querySelectorAll(".tr");
+ var ns=document.querySelectorAll(".trx");
  for(var i=0;i<ns.length;i++) if(ns[i].parentNode) ns[i].parentNode.removeChild(ns[i]);/*motion-ok:过渡层自身,不是内容*/
 }
 

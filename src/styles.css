@@ -954,7 +954,7 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes secInBurn{0%{opacity:.34}40%{opacity:.66}100%{opacity:1}}
 
 /* —— 过渡覆盖层 —— */
-.tr{position:fixed;left:0;top:0;right:0;bottom:0;z-index:46;pointer-events:none}
+.trx{position:fixed;left:0;top:0;right:0;bottom:0;z-index:46;pointer-events:none}
 
 /* 闸门:2–3 帧真黑(24–70ms)+ 一道划痕 + 一帧亮度顶。把原本"事故性"的 30ms 闪黑
    改写成这个游戏自己的标点。i = 划痕,b = 过片时的亮度顶。 */
@@ -1018,9 +1018,9 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
  0%{opacity:0;transform:translateY(9px)}
  100%{opacity:1;transform:none}}
 .tr-card-no{font-family:var(--stencil);font-size:11.5px;letter-spacing:.42em;color:var(--amber)}
-.tr-card-rule{width:0;height:1px;background:linear-gradient(90deg,transparent,rgba(202,166,74,.85),transparent);
+.tr-card-rule{width:210px;height:1px;transform-origin:center;background:linear-gradient(90deg,transparent,rgba(202,166,74,.85),transparent);
  animation:trCardRule .46s .16s cubic-bezier(.3,.7,.35,1) both}
-@keyframes trCardRule{from{width:0}to{width:210px}}
+@keyframes trCardRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .tr-card-t{font-family:var(--disp);font-weight:700;font-size:27px;line-height:1.2;color:#f2e6c8;max-width:20ch}
 .tr-card-y{font-family:var(--type);font-size:12.5px;letter-spacing:.16em;color:#9a8a68}
 
@@ -1115,7 +1115,7 @@ svg.strings.pulling path{animation:yarnPull .22s cubic-bezier(.5,0,.8,.5) both}
  .sec-in-paper,.sec-in-gate,.sec-in-iris,.sec-in-burn{animation:none!important;
   opacity:1!important;transform:none!important;clip-path:none!important}
  /* 过渡覆盖层:reduced 下不该有黑闸门/火口/底片挡在内容前面 */
- .tr,.tr-gate,.tr-gate i,.tr-gate b,.tr-burn,.tr-burn i,.tr-burn u,.tr-burn b,.tr-plate,.tr-plate.out,
+ .trx,.tr-gate,.tr-gate i,.tr-gate b,.tr-burn,.tr-burn i,.tr-burn u,.tr-burn b,.tr-plate,.tr-plate.out,
  .tr-card,.tr-card-rule{animation:none!important;display:none!important}
  /* 固定层的进出场 */
  .ledger-page,.ending-letter,.lg-out,.el-out,.slip-out,.gong-out,.toast-out,.remark-out,.dz-out,.fx-out

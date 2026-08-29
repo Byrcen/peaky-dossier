@@ -56,10 +56,16 @@ function flushNotices(host){
  var q=nightNotice.slice(); nightNotice.length=0;
  /* T18 #4:第一条原来 t≈0 就弹 —— 和整屏的进场、板上六个数字的粉笔擦出叠在同一
     250ms 里,三件事一件都读不清。让屏先落定、粉笔先写完,提示条最后进来。
-    夜界那一档还要再等日期字卡的底片化开(trContentDelay),否则它会弹在底片背面。 */
- var d=900+(typeof trContentDelay==="function"?trContentDelay():0);
+    夜界那一档还要再等日期字卡的底片化开(trContentDelay),否则它会弹在底片背面。
+    reduced-motion 下没有进场动画、也没有粉笔擦出可等 —— 板在渲染那一帧就已经
+    落定,900ms 的等待纯粹是延迟,违反"即时但正确"的硬性红线(review Important 2)。
+    第一条改 d=0 立即弹;后面几条仍按固定小间距(600ms)顺序进,只是不再互相
+    延迟第一条,也不会因为 0ms 同时弹出而叠成读不清的一坨。 */
+ var reduced=trReduced();
+ var d=reduced?0:900+(typeof trContentDelay==="function"?trContentDelay():0);
  q.forEach(function(m,i){
-  noticeTimers.push(setTimeout(function(){ mktToast(host||document.body,m,4600); }, d+i*3600));
+  var delay=reduced?i*600:d+i*3600;
+  noticeTimers.push(setTimeout(function(){ mktToast(host||document.body,m,4600); }, delay));
  });
 }
 function cancelNotices(){

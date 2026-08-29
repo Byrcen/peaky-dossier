@@ -90,7 +90,9 @@ function fxLeaves(host, n){
   }
   host.appendChild(layer);
   fx(layer, "fx-leaves");
-  var life = fxReduced() ? 1400 : (FX_MS["fx-leaves"] + 420);
+  /* reduced 下 fx() 已经立刻置终态类,没有 2.6s 的旋落可等 —— 之前仍套用满額 1400ms
+     才收,是纯粹的延迟(review minor c)。改成短促的 200ms,只留够一帧收尾用。 */
+  var life = fxReduced() ? 200 : (FX_MS["fx-leaves"] + 420);
   /* T18:落叶层也走统一的淡出(fadeOutAndRemove 排在 render.js,调用期一定在) */
   setTimeout(function(){
     if (typeof fadeOutAndRemove === 'function') fadeOutAndRemove(layer, 'fx-out', 260);

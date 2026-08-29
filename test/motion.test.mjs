@@ -96,7 +96,12 @@ for (const n of used) ok(defined.has(n), 'animation 引用的 ' + n + ' 有定�
 
 /* ---------- 2. 每个会动的选择器都在 reduced-motion 块里被点过名 ---------- */
 /* 判据:该选择器里出现的 .class / #id 记号,至少有一个也出现在某条 reduced 规则的
-   选择器里。这比"逐字相同"宽,但足以抓住"新加了一条动画,忘了配兜底"这件事。 */
+   选择器里。这比"逐字相同"宽,但足以抓住"新加了一条动画,忘了配兜底"这件事。
+   已知盲区(review 记录在案,未来在这修):这一节只交叉核对 `animation:` 规则 ——
+   靠 `transition:` 驱动的动效(比如某个状态类切换时触发的 transition)不在
+   RULES/animatedSels 的收集范围内,少配一条 reduced-motion 兜底不会被这里抓到。
+   目前站内动效都走 animation(§12 的规矩),但以后如果有人加 transition 型动效,
+   这道检查不会报警 —— 需要单独补一节扫 `transition:` 才能补上。 */
 const rmTokens = new Set([...rmSelText.matchAll(/[.#][\w-]+/g)].map(m => m[0]));
 const animatedSels = [];
 for (const r of RULES) {

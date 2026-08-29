@@ -608,8 +608,9 @@ function mktToast(host, text, ms){
    都长在同一个位置),这样换屏不会把玩家读到一半的一句家人评语连根拔掉 ——
    揭晓幕的那一刀正好压在最后一条评语弹出来的 200ms 之后,原来是必删。
    现在它靠自己的 5s 计时器淡出,clearOverlays() 不碰它(见 render.js 的 ROUTE_OVERLAYS)。
-   timers(可选):runSettle 传自己的表进来,中途 cancel() 才收得掉。 */
-function mktRemarkToast(host, text, ms, timers){
+   timers(可选):runSettle 传自己的表进来,中途 cancel() 才收得掉。
+   host 形参已随 T18 #15 那次改动(纸条固定挂 document.body)退役,已移除。 */
+function mktRemarkToast(text, ms, timers){
   var col = document.querySelector('body > .mkt-remarks');
   if (!col){ col = _mkEl('div', 'mkt-remarks'); document.body.appendChild(col); }
   var t = _mkEl('div', 'mkt-remark');
@@ -723,7 +724,7 @@ function runSettle(caseData, seatState, betsWithResults, hooks){
       var remark = (typeof hooks.remarkFor === 'function') ? hooks.remarkFor(m, !!res.won) : null;
       /* 评语条自己的自动关闭计时器也报到 timers 里 —— 中途 cancel() 要能一并收掉,
          不然切屏之后它还会在后台空转再摸一次(已摘除的)DOM */
-      if (remark){ mktRemarkToast(host, remark, 5000, timers); lastRemarkAt = Date.now(); }
+      if (remark){ mktRemarkToast(remark, 5000, timers); lastRemarkAt = Date.now(); }
     }, Math.min(620, beat - 90));
 
     later(step, beat);
