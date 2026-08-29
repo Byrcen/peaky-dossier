@@ -92,19 +92,6 @@ function runSuite(){
   G.CASES.forEach(function(c){
     ok(!caseIds.has(c.id), 'CASE id 重复:' + c.id); caseIds.add(c.id);
     (c.evidence || []).forEach(function(e){ ok(sceneIds.has(e.scene), 'case ' + c.id + ' 证物场景无效:' + e.scene); });
-    ok((c.steps || []).length >= 1, 'case ' + c.id + ' 至少 1 步');
-    (c.steps || []).forEach(function(st, i){
-      if (st.kind === 'accuse') {
-        ok(st.suspects.indexOf(st.answer) > -1, 'case ' + c.id + ' step' + i + ' answer 不在 suspects 内');
-        st.suspects.forEach(function(p){ ok(pinIds.has(p), 'case ' + c.id + ' suspect 图钉无效:' + p); });
-      } else if (st.kind === 'connect') {
-        ok(st.links && st.links.length >= 1, 'case ' + c.id + ' connect 应有 links');
-        st.links.forEach(function(L){ ok(pinIds.has(L[0]) && pinIds.has(L[1]), 'case ' + c.id + ' connect 图钉无效:' + L); });
-      } else if (st.kind === 'predict') {
-        ok(sceneIds.has(st.beforeScene), 'case ' + c.id + ' predict beforeScene 无效:' + st.beforeScene);
-        ok(st.options.length >= 2 && st.options[st.answer], 'case ' + c.id + ' predict 选项/答案无效');
-      } else ok(false, 'case ' + c.id + ' step' + i + ' 未知 kind:' + st.kind);
-    });
     (c.revealSeq || []).forEach(function(id){ ok(sceneIds.has(id), 'case ' + c.id + ' revealSeq 场景无效:' + id); });
     (c.seeds || []).concat(c.closes || []).forEach(function(th){
       ok(G.THREADS.some(function(t){ return t.id === th; }), 'case ' + c.id + ' 暗线 id 无效:' + th);

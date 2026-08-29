@@ -42,16 +42,6 @@ var CASES=[
     settleZh:"血亲不会替王权当眼线,外来的歌女才会——Grace 在警方最需要内线时'恰好'出现。",
     settleEn:"Blood doesn't inform for the Crown; the newcomer does — Grace appears just when the police need eyes."}
   ],
-  steps:[
-   {kind:"accuse",
-    promptZh:"坎贝尔安插在谢尔比家的眼线是谁?",promptEn:"Who is Campbell's informant inside the Shelby world?",
-    suspects:["pin-grace","pin-ada","pin-polly","pin-john"],answer:"pin-grace",
-    becauseZh:"Grace 在警方正需要内线时'恰好'出现,打听家事、又被见进出警局——血亲不会替王权当眼线,外来者才会。",
-    becauseEn:"Grace appears just as the police need eyes, asks about the family, and is seen at the station. Blood wouldn't inform for the Crown — the newcomer would."},
-   {kind:"predict",beforeScene:"s1-showdown",
-    promptZh:"赛道摊牌,Kimber 开枪——谁替 Tommy 挡下这一枪?",promptEn:"At the showdown Kimber fires — who takes the bullet meant for Tommy?",
-    options:[{labelZh:"Tommy 自己中枪",labelEn:"Tommy is hit"},{labelZh:"Danny 替他挡枪",labelEn:"Danny shields him"},{labelZh:"无人中枪",labelEn:"No one is hit"}],answer:1}
-  ],
   seeds:["bullet"],closes:[],revealSeq:["s1-showdown"]},
 
  {id:"c2-bullet",season:2,no:"02",
@@ -92,13 +82,6 @@ var CASES=[
     answer:1,supports:["s2-garrison","s2-epsom"],requires:["s2-garrison"],
     settleZh:"他谁也不拒绝。刀递到手上就先接着,让每一边都以为他是自己那把刀,再由他挑捅谁——最后他从别人替他挖的坟坑里爬出来,还让王权欠了一份人情。",
     settleEn:"He refuses no one. He takes the knife when it's offered and lets every side believe he's their blade, then picks the throat himself — and climbs out of the grave they dug for him with the Crown owing him a favour."}
-  ],
-  steps:[
-   {kind:"accuse",
-    promptZh:"坟边枪杀坎贝尔的是谁?",promptEn:"Who shoots Campbell dead at the graveside?",
-    suspects:["pin-polly","pin-tommy","pin-arthur","pin-michael"],answer:"pin-polly",
-    becauseZh:"动机最私人的人是波莉——坎贝尔施暴于她;Tommy 此刻正被丘吉尔的人放过、留作他用,亚瑟与迈克尔虽也恨坎贝尔,却没有这般切肤之仇。",
-    becauseEn:"The most personal motive is Polly's — Campbell assaulted her. Tommy is being spared by Churchill's man for a later use; Arthur and Michael hate Campbell too, but none carries a wound this personal."}
   ],
   seeds:[],closes:["bullet"],revealSeq:["s2-polly"]},
 
@@ -141,16 +124,6 @@ var CASES=[
     answer:1,supports:["s3-wedding","s3-russia","s3-tunnel"],
     settleZh:"婚礼上那一枪是症状,隧道是 Tommy 的反手。真正拽着这家人走的是休斯的那只手——被逼着替王权办事,后面每一步才有理由发生。",
     settleEn:"The gun at the wedding is a symptom, the tunnel is Tommy's counter-move. What drags this family along is Hughes's hand — forced to work for the Crown, and every step afterwards follows from it."}
-  ],
-  steps:[
-   {kind:"predict",beforeScene:"s3-grace",
-    promptZh:"枪声响起,射向 Tommy 的子弹会打中谁?",promptEn:"A shot rings out. Who does the bullet meant for Tommy hit?",
-    options:[{labelZh:"Tommy",labelEn:"Tommy"},{labelZh:"Grace",labelEn:"Grace"},{labelZh:"Arthur",labelEn:"Arthur"}],answer:1},
-   {kind:"connect",
-    promptZh:"把今晚的线索钉进案卷:Grace 当晚戴着那条会要命的项链——连出这条因果。",promptEn:"Pin tonight's clue: Grace was wearing the necklace that will kill — draw the link.",
-    links:[["pin-grace","pin-sapphire"]],
-    becauseZh:"Grace 戴着那条蓝宝石。这条'被诅咒'的线从今夜起,会一路走到鲁比。",
-    becauseEn:"Grace wears the sapphire. From tonight, this 'cursed' thread runs all the way to Ruby."}
   ],
   seeds:["sapphire"],closes:[],revealSeq:["s3-grace"]},
 
@@ -199,14 +172,6 @@ var CASES=[
     settleZh:"金家的枪只是场面,警察从头到尾没进过场。Tommy 谈的是纽约:靠谁吃饭的人就替谁转身,卢卡一个人被留在了英格兰——这才轮到诈死的亚瑟收尾。",
     settleEn:"The Golds' guns are only the show, and the police never set foot in it. Tommy deals with New York: men turn for whoever feeds them, and Luca is left alone in England — only then does a faked-dead Arthur finish it."}
   ],
-  steps:[
-   {kind:"connect",
-    promptZh:"按因果顺序依次连线,排出整条血仇(起因:John 弄瞎了 Angel):维森特→Grace、亚瑟→维森特、卢卡→John、亚瑟→卢卡。",
-    promptEn:"Connect the pins in causal order (origin: John blinded Angel): Vicente→Grace, Arthur→Vicente, Luca→John, Arthur→Luca.",
-    links:[["pin-vicente","pin-grace"],["pin-arthur","pin-vicente"],["pin-luca","pin-john"],["pin-arthur","pin-luca"]],
-    becauseZh:"John 弄瞎 Angel → 维森特派人杀了 Grace → 亚瑟杀维森特 → 卢卡为父杀 John → 诈死的亚瑟终结卢卡。一报还一报。",
-    becauseEn:"John blinds Angel → Vicente's men kill Grace → Arthur kills Vicente → Luca kills John for his father → a faked-dead Arthur ends Luca. Blood for blood."}
-  ],
   seeds:["changretta"],closes:["changretta"],revealSeq:["s4-mp"]},
 
  {id:"c5-leak",season:5,no:"05",
@@ -254,16 +219,6 @@ var CASES=[
     settleZh:"电话一拨出去,站在行动里的人就被卖了:阿贝拉马与巴尼先付了这笔账。莫斯利毫发无损,Tommy 活着站在雾里——账没结清,后面还有人要付。",
     settleEn:"The moment that call goes out, the men in the field are sold: Aberama and Barney settle first. Mosley walks away untouched, Tommy is left standing alive in the fog — and the account stays open for whoever pays next."}
   ],
-  steps:[
-   {kind:"connect",
-    promptZh:"连出泄密的链子:谁先走漏 → 谁告密 IRA。(别被迈克尔的夺权带偏。)",promptEn:"Draw the leak: who lets it slip → who tips the IRA. (Don't be misled by Michael's power grab.)",
-    links:[["pin-finn","pin-billygrade"],["pin-billygrade","pin-swing"]],
-    becauseZh:"芬恩嘴快,把计划说给了 Billy Grade;Billy Grade 转手告密 IRA(斯温)。迈克尔的背叛是商业夺权,与这次泄密无关——他是障眼法。",
-    becauseEn:"Finn lets it slip to Billy Grade; Billy Grade tips the IRA (Swing). Michael's betrayal is a commercial power grab — a red herring, not this leak."},
-   {kind:"predict",beforeScene:"s5-fog",
-    promptZh:"行刺崩盘,Tommy 独立雾中,枪口抵住自己太阳穴——他开枪了吗?",promptEn:"The plot collapses; alone in the fog, Tommy lifts the pistol to his own temple — does he fire?",
-    options:[{labelZh:"开枪了",labelEn:"He fires"},{labelZh:"没有(黑屏,四年后)",labelEn:"No — cut to black, four years on"}],answer:1}
-  ],
   seeds:["leak"],closes:[],revealSeq:["s5-fog"]},
 
  {id:"c6-curse",season:6,no:"06",
@@ -305,21 +260,6 @@ var CASES=[
     settleZh:"枪举起来了,又放下了。那张纸是假的——他没病。他去点了一把火,然后骑马走了。",
     settleEn:"The gun comes up, and goes down again. The paper is a lie — he isn't ill. He goes and lights a fire instead, and rides away."}
   ],
-  steps:[
-   {kind:"predict",beforeScene:"s6-ruby",
-    promptZh:"诅咒点名一个七岁的孩子。它会带走谁?",promptEn:"The curse names a child of seven. Who does it take?",
-    options:[{labelZh:"查理",labelEn:"Charlie"},{labelZh:"鲁比",labelEn:"Ruby"},{labelZh:"无人,只是迷信",labelEn:"No one — just superstition"}],answer:1},
-   {kind:"connect",
-    promptZh:"把诅咒的最后一环连上:蓝宝石→鲁比。",promptEn:"Draw the curse's final link: the sapphire → Ruby.",
-    links:[["pin-sapphire","pin-ruby"]],
-    becauseZh:"那条从 Grace 起的蓝宝石,辗转克死康妮,终于应验在七岁的鲁比身上。诅咒收口。",
-    becauseEn:"The sapphire that began with Grace, having killed Connie, comes due at last on seven-year-old Ruby. The curse closes."},
-   {kind:"accuse",
-    promptZh:"有人在 Tommy 的'死讯'背后操盘。是谁?",promptEn:"Someone is behind Tommy's 'death sentence'. Who?",
-    suspects:["pin-mosley","pin-holford","pin-michael","pin-tommy"],answer:"pin-mosley",
-    becauseZh:"诊断对莫斯利太'方便'了——他买通霍尔福德谎称 Tommy 将死,诱他自尽。霍尔福德只是工具,迈克尔的恨另有出口,Tommy 并非真病。",
-    becauseEn:"The diagnosis is far too convenient for Mosley — he bought Holford to tell Tommy he's dying and nudge him to end himself. Holford is the tool; Michael's hate runs elsewhere; Tommy isn't truly ill."}
-  ],
   seeds:[],closes:["sapphire","leak"],revealSeq:["s6-ruby","s6-diagnosis"]},
 
  {id:"c7-fog",season:7,no:"07",
@@ -352,13 +292,6 @@ var CASES=[
     answer:1,supports:["s6-finale","finale-end"],
     settleZh:"账本还在,这本案卷也还在,烧掉的是他自己那一份。火里留下的是'Tommy·Shelby'这个名字,和跟着这个名字的每一个鬼——骑马走出去的那个人,不再需要它了。",
     settleEn:"The ledgers survive; so does this dossier. What burns is his own share of it — the name 'Tommy Shelby', and every ghost that came with it. The man who rides out has no more use for it."}
-  ],
-  steps:[
-   {kind:"connect",
-    promptZh:"把两片雾连成镜像:Grace 的幻影(崩溃)↔ 鲁比的鬼魂(重生)。",promptEn:"Mirror the two fogs: Grace's phantom (collapse) ↔ Ruby's ghost (rebirth).",
-    links:[["pin-grace","pin-ruby"]],
-    becauseZh:"同一片田野,同一场雾。一次让他想死,一次让他活下去——首尾呼应,Tommy·Shelby 还活着。",
-    becauseEn:"The same field, the same fog. One nearly kills him, one keeps him alive — bookends. Tommy Shelby is still alive."}
   ],
   seeds:[],closes:["ghosts"],revealSeq:["s6-finale","finale-end"]}
 ];

@@ -104,21 +104,6 @@ ok(G.ROUTE_SECTIONS.join(",")==="title,board,scene,casebook", 'ROUTE_SECTIONS ma
   ok(allFields, 'L() resolves non-empty for every SCENES/CHARACTERS field the UI renders, both langs');
   G.lang = "zh";
 }
-// case step fields the UI reads through L (prompt / because / option labels)
-{
-  let stepFields = true;
-  G.CASES.forEach(c => (c.steps||[]).forEach(st => {
-    ["zh","en"].forEach(l => {
-      G.lang = l;
-      if(!G.L(st,"prompt")) stepFields = false;
-      if(st.kind!=="predict" && !G.L(st,"because")) stepFields = false;
-      (st.options||[]).forEach(o => { if(!G.L(o,"label")) stepFields = false; });
-    });
-  }));
-  ok(stepFields, 'L() resolves prompt/because/option labels for every case step, both langs');
-  G.lang = "zh";
-}
-
 // === nT()/nZH(): the one inline-bilingual helper ===
 // Was four byte-identical copies (nT / _mkT / _ssT / _lgT, each with its own *ZH
 // predicate) across render/market-ui/seat-screens/ledger. Now one definition in the
