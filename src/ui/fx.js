@@ -42,6 +42,19 @@ function fx(el, name, ms){
   return el;
 }
 
+/* 挂在同一张定时器表上的延时器 —— 换屏时跟 fx 一起被 fxCancelAll 收掉。
+   粉笔逐个写下来的错拍、结算节拍里的等待都走它,不走裸 setTimeout:
+   裸的那种在切屏之后还会摸一次已经卸载的 DOM。 */
+function fxLater(fn, ms){
+  if (fxReduced()){ fn(); return null; }
+  var h = setTimeout(function(){
+    var i = _fxTimers.indexOf(h); if (i > -1) _fxTimers.splice(i, 1);
+    fn();
+  }, ms || 0);
+  _fxTimers.push(h);
+  return h;
+}
+
 /* 清掉某元素上的动效类(含终态),用于卡片复用前复位 */
 function fxClear(el, name){
   if (!el || !el.classList) return el;
@@ -78,7 +91,11 @@ function fxLeaves(host, n){
   host.appendChild(layer);
   fx(layer, "fx-leaves");
   var life = fxReduced() ? 1400 : (FX_MS["fx-leaves"] + 420);
-  setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, life);
+  /* T18:落叶层也走统一的淡出(fadeOutAndRemove 排在 render.js,调用期一定在) */
+  setTimeout(function(){
+    if (typeof fadeOutAndRemove === 'function') fadeOutAndRemove(layer, 'fx-out', 260);
+    else if (layer.parentNode) layer.parentNode.removeChild(layer);/*motion-ok:独立预览页没有过渡层时的兜底*/
+  }, life);
   return layer;
 }
 

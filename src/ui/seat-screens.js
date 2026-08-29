@@ -113,9 +113,11 @@ function seatHall(seatsState, onEnter){
     +   '<svg viewBox="-14 -22 28 44"><use href="#orn-cat"/></svg>'
     + '</footer>';
 
+  /* T18:入席 = 划一根火柴(原来是 196→294Hz 的三角扫,和"坐下开盘"没有关系)。
+     声音交给过渡层在画面开始那一帧打(trSound),不是在点击那一帧。 */
   el.querySelectorAll('.seat-enter').forEach(function(b){
     b.addEventListener('click', function(){
-      _mkSfx('enter');
+      if (typeof trSound === 'function') trSound('strike'); else _mkSfx('strike');
       if (typeof onEnter === 'function') onEnter(b.dataset.seat);
     });
   });
@@ -162,10 +164,16 @@ function trackSelect(onPick){
     + '<p class="track-note">' + nT('之后在席位厅的「换轨」还能改 —— 但要等这一夜的注都结完。',
                                     'You can switch later from “Track” at the table — once the night’s stakes have settled.') + '</p>';
 
+  /* T18 #3:这里一直在放 `stamp`(橡皮章砸下来的声音),画面上却什么都没盖 ——
+     全建构最刺耳的一处声画错位。现在让这张牌**真的被盖一下**:压下去 + 一枚
+     朱红戳记落上来,180ms 之后才换屏。声音没改,是画面追上了声音。 */
   el.querySelectorAll('.track-card').forEach(function(b){
     b.addEventListener('click', function(){
       _mkSfx('stamp');
-      if (typeof onPick === 'function') onPick(b.dataset.track);
+      var go2 = function(){ if (typeof onPick === 'function') onPick(b.dataset.track); };
+      if (typeof fxReduced === 'function' && fxReduced()){ go2(); return; }
+      b.classList.add('stamped');
+      setTimeout(go2, 190);
     });
   });
   return el;
@@ -277,14 +285,17 @@ function endingLetter(letterDef, seatState, computed, onClose){
     + '</div>';
 
   /* review fix:焦点管理走 market-ui.js 的共用助手(它排在本文件前,直接当全局函数用) */
+  /* T18 #21/#22:全游戏的最后一个动作原来是"让一封信零帧消失",而且整封信从头到尾
+     没有声音。现在:摊开时一声翻页,合上时按同一条弧荡回去。 */
   var teardownFocus = _modalFocus(el, function(){
-    if (el.parentNode) el.parentNode.removeChild(el);
+    if (typeof fadeOutAndRemove === 'function') fadeOutAndRemove(el, 'el-out', 400);
+    else if (el.parentNode) el.parentNode.removeChild(el);/*motion-ok:预览页无过渡层时的兜底*/
   });
   var x = el.querySelector('.el-close');
   if (x) x.addEventListener('click', function(){
     teardownFocus();
     if (typeof onClose === 'function') onClose();
   });
-  fxOnMountSafe(el, function(){ _mkFx(el.querySelector('.el-sheet'), 'fx-page'); });
+  fxOnMountSafe(el, function(){ _mkSfx('page'); _mkFx(el.querySelector('.el-sheet'), 'fx-page'); });
   return el;
 }
