@@ -156,12 +156,55 @@ function mktCard(m, odds, st){
 
   var btn = el.querySelector('.mkt-bet');
   if (btn && typeof st.onBet === 'function'){
-    btn.addEventListener('click', function(){ st.onBet(m); });
+    btn.addEventListener('click', function(){ st.onBet(m, el); });
   }
-  /* 赔率数字:粉笔手写擦出(每次重建卡片都写一次,查证降赔率时视觉上"改写了板") */
+  /* 赔率数字:粉笔手写擦出。
+     T18(audit #6/#12/#26):原来**每次重建卡片**都写一遍 —— 关掉账页、取消一张
+     落注单、切一次中英文,板上每个数字都会被重新"写"一次。于是"庄家刚改了赔率"
+     这句话在不该说的时候一直在说,粉笔动效本身就成了谎。现在只在赔率**真的变了**
+     (或这一夜第一次见到这张牌)时才写,其余情况直接落终态。 */
   var oddsEl = el.querySelector('.mkt-odds');
-  if (oddsEl && !settled) fxOnMountSafe(oddsEl, function(){ _mkFx(oddsEl, 'fx-chalk'); });
+  if (oddsEl && !settled){
+    if (_mktOddsChanged(m.id, odds)) _mktChalkWrite(oddsEl, st.chalkDelay || 0);
+    else oddsEl.classList.add('fx-chalk-end');
+  }
   return el;
+}
+
+/* 写一个数字。delay>0 时先把它按在"还没写"的状态上(见 §12 的 .fx-chalk-wait),
+   到点再擦出来 —— 整块板一次性齐刷刷地写完是机器,一个一个写下来才是人。 */
+function _mktChalkWrite(oddsEl, delay){
+  if (typeof fxReduced === 'function' && fxReduced()){ oddsEl.classList.add('fx-chalk-end'); return; }
+  if (!delay){ fxOnMountSafe(oddsEl, function(){ mktChalkVoice(); _mkFx(oddsEl, 'fx-chalk'); }); return; }
+  oddsEl.classList.add('fx-chalk-wait');
+  fxOnMountSafe(oddsEl, function(){
+    (typeof fxLater === 'function' ? fxLater : setTimeout)(function(){
+      oddsEl.classList.remove('fx-chalk-wait');
+      mktChalkVoice(); _mkFx(oddsEl, 'fx-chalk');
+    }, delay);
+  });
+}
+
+/* 赔率差分表:key = 盘口 id,value = 上一次画在板上的赔率。
+   夜与夜之间要清(新的一夜整块板都是新写的),清空由 mktOddsEpoch() 负责。 */
+var _mktOddsSeen = {}, _mktOddsEpoch = null, _mktChalkPending = 0;
+function mktOddsEpoch(key){
+  if (_mktOddsEpoch === key) return;
+  _mktOddsEpoch = key; _mktOddsSeen = {};
+}
+function _mktOddsChanged(id, odds){
+  if (!id) return true;
+  var prev = _mktOddsSeen[id];
+  _mktOddsSeen[id] = odds;
+  if (prev === undefined) return true;             /* 这一夜第一次画这张牌 */
+  return Math.round(prev * 10) !== Math.round(odds * 10);
+}
+/* 板上有数字被改写时,给一声粉笔 —— 整批只响一次(六张牌不该响六下)。 */
+function mktChalkVoice(){
+  if (_mktChalkPending) return;
+  _mktChalkPending = 1;
+  setTimeout(function(){ _mktChalkPending = 0; }, 260);
+  _mkSfx('chalk');
 }
 
 function fxOnMountSafe(el, fn){
@@ -312,8 +355,11 @@ function _modalFocus(dlg, onTeardown){
    全部禁用时给"家底不够,先去跑趟腿"提示且确认键不可点。
    onConfirm(choiceIdx, stake) —— 梭哈判定(applyResult 需要的 bet.allin)由调用方
    用 stake === seatMoney 得出,组件不碰引擎。
-   浮层自身处理:遮罩点击 / × / Esc → 自摘除后回调 onCancel。 */
-function betSlip(m, odds, seatMoney, onConfirm, onCancel){
+   浮层自身处理:遮罩点击 / × / Esc → 自摘除后回调 onCancel。
+   originEl(T18):被点的那张盘口卡。给了就让单子从它的矩形上"撕"下来、摆到桌面
+   中间(slipLay),关掉时飘回去(slipLift);牌本身留在底下看得见。不给就退回
+   原地摆放 —— 组件不依赖调用方一定传得出这个矩形。 */
+function betSlip(m, odds, seatMoney, onConfirm, onCancel, originEl){
   var money = Math.max(0, Math.round(Number(seatMoney) || 0));
   var choice = null, stake = null;
   var TIERS = [
@@ -371,10 +417,27 @@ function betSlip(m, odds, seatMoney, onConfirm, onCancel){
 
   var okBtn   = ov.querySelector('.slip-ok');
   var payoutEl= ov.querySelector('.slip-payout');
+  var sheetEl = ov.querySelector('.mkt-slip');
   var closed  = false;
 
+  /* 从牌的矩形长出来:量出牌心与单子心的差,写进 --slip-dx/dy/k,由 slipLay 用。
+     必须等挂载之后再量 —— 纯构造器返回时 .mkt-slip 还没有布局。 */
+  fxOnMountSafe(ov, function(){
+    if (!originEl || !originEl.getBoundingClientRect || !sheetEl) return;
+    try {
+      var a = originEl.getBoundingClientRect(), b = sheetEl.getBoundingClientRect();
+      if (!a.width || !b.width) return;
+      sheetEl.style.setProperty('--slip-dx', Math.round((a.left + a.width / 2) - (b.left + b.width / 2)) + 'px');
+      sheetEl.style.setProperty('--slip-dy', Math.round((a.top + a.height / 2) - (b.top + b.height / 2)) + 'px');
+      sheetEl.style.setProperty('--slip-k', Math.max(0.5, Math.min(1, a.width / b.width)).toFixed(3));
+    } catch(e){}
+  });
+  fxOnMountSafe(ov, function(){ _mkSfx('slip'); });
+
   var teardownFocus = _modalFocus(ov, function(){
-    if (ov.parentNode) ov.parentNode.removeChild(ov);
+    /* T18 #10:原来是零帧 removeChild。现在整层带着单子飘回牌上去。 */
+    if (typeof fadeOutAndRemove === 'function') fadeOutAndRemove(ov, 'slip-out', 240);
+    else if (ov.parentNode) ov.parentNode.removeChild(ov);/*motion-ok:预览页无过渡层时的兜底*/
   });
   function close(){
     if (closed) return; closed = true;
@@ -401,7 +464,7 @@ function betSlip(m, odds, seatMoney, onConfirm, onCancel){
   ov.querySelectorAll('.slip-opt').forEach(function(b){
     b.addEventListener('click', function(){
       ov.querySelectorAll('.slip-opt').forEach(function(x){ x.classList.remove('on'); });
-      b.classList.add('on'); choice = +b.dataset.i; _mkSfx('tick'); refresh();
+      b.classList.add('on'); choice = +b.dataset.i; _mkSfx('pluck'); refresh();   /* was: tick(880Hz 方波) */
     });
   });
   ov.querySelectorAll('.slip-tier').forEach(function(b){
@@ -527,31 +590,46 @@ function fateSlipCard(thread, st, onWager){
 }
 
 /* ---------- 通用提示条 ---------- */
+function _mktGone(el, cls, ms){
+  if (typeof fadeOutAndRemove === 'function') fadeOutAndRemove(el, cls, ms);
+  else if (el && el.parentNode) el.parentNode.removeChild(el);/*motion-ok:预览页无过渡层时的兜底*/
+}
 function mktToast(host, text, ms){
   host = host || document.body;
   var t = _mkEl('div', 'mkt-toast', _mkEsc(text));
   host.appendChild(t);
-  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, ms || 3200);
+  /* T18 #23:原来是裸 setTimeout(removeChild) —— 出现有 240ms,消失零帧 */
+  setTimeout(function(){ _mktGone(t, 'toast-out', 240); }, ms || 3200);
   return t;
 }
 
 /* 家人评语 toast:纸条质感 + 可手动关掉,默认 5s。
-   timers(可选):自动关闭的 setTimeout 句柄会顺带 push 进这个数组 —— runSettle 传自己的
-   timers 表进来,这样中途 cancel() 能把它跟翻牌节拍的其它计时器一起收掉。不传就是原来的
-   独立行为,不影响其它调用方。 */
-function mktRemarkToast(host, text, ms, timers){
-  host = host || document.body;
-  var col = host.querySelector(':scope > .mkt-remarks');
-  if (!col){ col = _mkEl('div', 'mkt-remarks'); host.appendChild(col); }
+   T18 #15:纸条列改挂在 **document.body** 上(它本来就是 position:fixed,挂在谁身上
+   都长在同一个位置),这样换屏不会把玩家读到一半的一句家人评语连根拔掉 ——
+   揭晓幕的那一刀正好压在最后一条评语弹出来的 200ms 之后,原来是必删。
+   现在它靠自己的 5s 计时器淡出,clearOverlays() 不碰它(见 render.js 的 ROUTE_OVERLAYS)。
+   timers(可选):runSettle 传自己的表进来,中途 cancel() 才收得掉。
+   host 形参已随 T18 #15 那次改动(纸条固定挂 document.body)退役,已移除。 */
+function mktRemarkToast(text, ms, timers){
+  var col = document.querySelector('body > .mkt-remarks');
+  if (!col){ col = _mkEl('div', 'mkt-remarks'); document.body.appendChild(col); }
   var t = _mkEl('div', 'mkt-remark');
   t.innerHTML = '<p>' + _mkEsc(text) + '</p>'
     + '<button class="mkt-remark-x" type="button" aria-label="' + nT('知道了', 'Dismiss') + '">×</button>';
-  function kill(){ if (t.parentNode) t.parentNode.removeChild(t); }
+  function kill(){
+    _mktGone(t, 'remark-out', 300);
+    setTimeout(function(){ if (col && !col.children.length) _mktGone(col, 'remark-out', 0); }, 340);
+  }
   t.querySelector('.mkt-remark-x').addEventListener('click', kill);
   col.appendChild(t);
   var h = setTimeout(kill, ms || 5000);
   if (timers) timers.push(h);
   return t;
+}
+/* 新一轮结算开始前把上一夜漏下的纸条收干净(它们挂在 body 上,不随换屏消失) */
+function mktClearRemarks(){
+  var ns = document.querySelectorAll('body > .mkt-remarks');
+  for (var i = 0; i < ns.length; i++) _mktGone(ns[i], 'remark-out', 300);
 }
 
 /* ---------- 结算序列 ----------
@@ -588,18 +666,21 @@ function runSettle(caseData, seatState, betsWithResults, hooks){
     return host.querySelector('[data-mid="' + id + '"]') || document.querySelector('[data-mid="' + id + '"]');
   }
 
-  /* 1) 封盘锣 + 封盘章砸下 */
+  /* 1) 封盘锣 + 封盘章砸下。
+     T18 #13:砸下这一记是全建构最像"真东西"的一帧(保留原样)。改的只是它的死法:
+     原来章在 1050ms 被 removeChild 干掉,而锣声还有 1.1s 的尾巴在响 —— 声音比画面
+     多活了一秒多。现在 750ms 起化开 480ms,收在 ~1230ms,正好落进衰减尾里;
+     第一张牌 1010ms 就开始翻,和章的消散是叠着的,不是排队的。 */
+  mktClearRemarks();
   _mkSfx('gong');
   var gong = _mkEl('div', 'mkt-gong');
   gong.innerHTML = '<span class="mkt-gong-seal">' + nT('封盘', 'BOARD CLOSED') + '</span>';
   host.appendChild(gong);
   _mkFx(gong, 'fx-gong');
-  later(function(){
-    if (gong.parentNode) gong.parentNode.removeChild(gong);
-    step();
-  }, 1050);
+  later(function(){ _mktGone(gong, 'gong-out', 480); }, 750);
+  later(step, 1010);
 
-  /* 2) 逐张翻牌,700ms 节拍 */
+  /* 2) 逐张翻牌。节拍不再是平的 700ms —— 大盘与最后一张要压得住(见 _settleBeat)。 */
   function step(){
     if (idx >= list.length){ finish(); return; }
     var it = list[idx++] || {};
@@ -607,6 +688,7 @@ function runSettle(caseData, seatState, betsWithResults, hooks){
     var bet = it.bet || null;
     var res = it.res || { won:false, payout:0 };
     var card = cardFor(m.id || (bet && bet.marketId));
+    var beat = _settleBeat(m, idx >= list.length);
 
     if (card){ _mkFx(card, 'fx-flip'); }
     _mkSfx('flip');
@@ -642,16 +724,18 @@ function runSettle(caseData, seatState, betsWithResults, hooks){
       var remark = (typeof hooks.remarkFor === 'function') ? hooks.remarkFor(m, !!res.won) : null;
       /* 评语条自己的自动关闭计时器也报到 timers 里 —— 中途 cancel() 要能一并收掉,
          不然切屏之后它还会在后台空转再摸一次(已摘除的)DOM */
-      if (remark){ mktRemarkToast(host, remark, 5000, timers); lastRemarkAt = Date.now(); }
-    }, 620);
+      if (remark){ mktRemarkToast(remark, 5000, timers); lastRemarkAt = Date.now(); }
+    }, Math.min(620, beat - 90));
 
-    later(step, 700);
+    later(step, beat);
   }
 
   function finish(){
-    /* 最后一条评语刚弹出来就切屏会读不完 —— 留一口气(最多 2.6s) */
-    var wait = 420;
-    if (lastRemarkAt) wait = Math.max(wait, Math.min(2600, 2600 - (Date.now() - lastRemarkAt)));
+    /* 最后一条评语刚弹出来就切屏会读不完 —— 留一口气(最多 2.6s)。
+       T18:纸条现在挂在 body 上、换屏也不会被删,这口气可以收紧一点(2.6→1.9s):
+       灼烧显影本身还有半秒,评语在新屏上照样读得完。 */
+    var wait = 460;
+    if (lastRemarkAt) wait = Math.max(wait, Math.min(1900, 1900 - (Date.now() - lastRemarkAt)));
     later(function(){
       if (hooks.pageEl) _mkFx(hooks.pageEl, 'fx-page');
       if (typeof hooks.done === 'function') hooks.done();
@@ -665,9 +749,22 @@ function runSettle(caseData, seatState, betsWithResults, hooks){
       timers.length = 0;
       /* 收掉所有挂起的 fx(翻牌翻到一半时切屏,不该让回调再摸已卸载的卡) */
       if (typeof fxCancelAll === 'function') fxCancelAll();
-      if (gong && gong.parentNode) gong.parentNode.removeChild(gong);
+      _mktGone(gong, 'gong-out', 480);
     }
   };
+}
+
+/* 结算节拍。原来是平的 700ms —— 七张牌一个节拍器,大盘和小盘一样重,最后一张
+   翻完就走。现在:小盘 620(比原来还快一点,碎的更碎),大盘/命运签压到 860–900
+   (这一夜真正的赌注该有停顿),最后一张至少 980(收势)。
+   翻面点仍锁在 fx-flip 的 350ms 90° 处 —— 那个 trick 是对的,不动。 */
+function _settleBeat(m, isLast){
+  var b = 620;
+  /* 命运签在 closeNight 里是以 THREADS 原对象入列的(没有 .kind),按 wagerOptions 认 */
+  if (m && (m.kind === 'thread' || m.wagerOptions)) b = 860;
+  else if (m && m.big) b = 900;
+  if (isLast) b = Math.max(b, 980);
+  return b;
 }
 
 /* 命运签的"翻正/翻逆"面(与 mktApplySettled 对称,但用 omenHit/omenMiss 的口吻) */

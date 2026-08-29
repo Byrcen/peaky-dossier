@@ -27,6 +27,7 @@ const SUITES = [
   { file: 'test/route.test.mjs',      label: '路由状态机 + i18n',       slow: false },
   { file: 'test/cases-data.test.mjs', label: '盘口 / 命运签 / 结局信数据', slow: false },
   { file: 'test/engrave.test.mjs',    label: '铜版场景 + 热点 schema',   slow: false },
+  { file: 'test/motion.test.mjs',     label: '过渡材质 / reduced-motion', slow: false },
   { file: 'test/build.test.mjs',      label: '构建 + minify 安全 + 体积', slow: true  },
   { file: 'test/sim.mjs',             label: '千局经济仿真(验收门)',     slow: true  },
 ];

@@ -8,7 +8,11 @@
 html,body{margin:0;height:100%;background:#0c0a08;color:#e9dcc3;font-family:var(--serif)}
 #app{max-width:none;width:100%;margin:0;position:relative;min-height:100vh}
 .hidden{display:none!important}
-#board{padding:0;height:100vh;display:flex;flex-direction:column}
+/* T18:#board 原本没有自己的底 —— 卡列下方那块空白露的是 body 的 #0c0a08。
+   平时看不出来(颜色一样),但它意味着这一屏**不是不透明的**:灼烧过渡把火口
+   垫在离场屏底下时,火光会从这些窟窿里整片透上来。补一层同色底,观感零变化,
+   但这一屏从此是一块实的板子。 */
+#board{padding:0;height:100vh;display:flex;flex-direction:column;background:#0c0a08}
 .cb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;background:#17120d;border:none;border-bottom:1px solid var(--frame);border-radius:0}
 .threads{display:flex;flex-wrap:wrap;gap:6px}
 .thb{font-family:var(--stencil);font-size:12px;color:#cdbfa3;background:#241b12;border:1px solid #4a3a28;border-radius:6px;padding:5px 9px;cursor:pointer;display:flex;align-items:center;gap:6px}
@@ -151,13 +155,14 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .vbecause{color:#d9c8a4;max-width:560px;margin:20px 0;line-height:1.7;font-size:15px}
 .vbtn{font-family:var(--stencil);background:#2a1a12;color:var(--amber);border:1px solid #4a3a24;border-radius:5px;padding:9px 22px;cursor:pointer;font-size:15px}
 #casebook{position:relative;height:100vh;background:var(--soot);border:none;border-radius:0;padding:20px;overflow:auto}
-#board:not(.hidden),#casebook:not(.hidden){animation:paperin .38s cubic-bezier(.2,.7,.3,1)}
-#title:not(.hidden),#scene:not(.hidden){animation:vfade .3s ease}
+/* T18:段落的进/出场不再挂在 `:not(.hidden)` 上 —— 那条规则只要 .hidden 一摘就播,
+   路由完全指挥不动它(原地重绘也会闪一次,离场则根本没有机会)。现在由
+   render.js 的 showSection() 显式加 .sec-in-* / .sec-out-*,见 §12。
+   #dossier 仍走 sheetin,但加了"从被点的那枚图钉长出来"的起点(见 §12)。 */
 #dossier:not(.hidden){animation:sheetin .3s cubic-bezier(.2,.7,.3,1)}
-@keyframes paperin{from{opacity:0;transform:translateY(14px) rotate(.4deg)}to{opacity:1;transform:none}}
-@keyframes sheetin{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-@keyframes vfade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion: reduce){#title:not(.hidden),#board:not(.hidden),#casebook:not(.hidden),#dossier:not(.hidden),#scene:not(.hidden){animation:none}}
+@keyframes sheetin{from{opacity:0;transform:translate(var(--dz-dx,0),var(--dz-dy,26px)) scale(var(--dz-k,1))}
+ to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){#dossier:not(.hidden){animation:none}}
 @media (max-width:640px){
  .case-title{font-size:14px}.case-brief{font-size:12px}
  .stamp{font-size:32px}
@@ -219,9 +224,14 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes rainfall{from{background-position:0 0}to{background-position:-14px 52px}}
 @media (prefers-reduced-motion: reduce){.fx-fire,.fx-fire .fx-fi2,.fx-fire .fx-fi3,.fx-smoke,.fx-dust i,.fx-rain{animation:none!important}}
 @media (max-width:640px){.fx-dust i:nth-child(n+7){display:none}}
-/* 场景:胶片语言 */
+/* 场景:胶片语言
+   T18 修:reelin 原来同时动 opacity 与 transform,而 .sc-art 自己还挂着
+   `transition:transform 1.4s ease`(1.08→1 的落定)。450ms 动画一结束,transform
+   的控制权交回给那条还在半途的 transition —— 画面会往回跳一格(audit #17 的
+   "micro-jump" 实锤)。现在 reelin 只管亮度(steps(3) 的过片感原样保住),
+   transform 单独归那条 1.4s 落定管,两条线不再抢同一个属性。 */
 #scene.in .sc-art{animation:reelin .45s steps(3) 1}
-@keyframes reelin{0%{opacity:.4;transform:scale(1.004) translateY(2px)}60%{opacity:.85;transform:scale(1) translateY(-1px)}100%{opacity:1;transform:none}}
+@keyframes reelin{0%{opacity:.4}60%{opacity:.85}100%{opacity:1}}
 /* 划痕位置/时长由 renderScene 按 sceneId 用 idRand 派生写入 --scr-*(见 scene-ui.js),此处只给回退值 */
 .fx-scratch{position:absolute;top:0;bottom:0;width:var(--scr-w,1px);z-index:6;pointer-events:none;background:rgba(240,230,208,.14);opacity:0;left:var(--scr-x1,22%);
  animation:scratchpop var(--scr-t,9s) var(--scr-d,0s) steps(1) infinite}
@@ -417,12 +427,14 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mkt-snip i:nth-child(2){right:0;transform-origin:right center}
 
 /* —— §2 落注浮层 —— */
+/* T18 §5:罩子放浅到 .58 —— 落注单是从**那张牌**上撕下来的,牌得留在底下看得见。
+   .mkt-slip 的进场动效已让位给 §12 的 slipLay(从牌的矩形长出来)。 */
 .mkt-slip-ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
- padding:18px;background:rgba(9,7,5,.8);animation:slipFade .22s ease both}
+ padding:18px;background:rgba(9,7,5,.58);animation:slipFade .22s ease both}
 .mkt-slip{position:relative;width:520px;max-width:100%;max-height:92vh;overflow:auto;border-radius:7px;
  padding:16px 20px 18px;color:var(--seat-ink);border:1px solid #9a7f4e;
  background:linear-gradient(166deg,var(--seat-paper),var(--seat-paper-2));
- box-shadow:0 22px 54px rgba(0,0,0,.72);animation:slipIn .26s cubic-bezier(.2,.7,.3,1) both}
+ box-shadow:0 22px 54px rgba(0,0,0,.72)}
 .mkt-slip::before{border-radius:7px}
 .slip-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .slip-odds{font-family:var(--stencil);font-size:26px;line-height:1;color:var(--seat-red)}
@@ -561,7 +573,10 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
  animation:toastIn .24s ease both}
 
 /* —— §5 账页(牛皮账本纸) —— */
-.ledger-page{position:fixed;inset:0;z-index:65;overflow:auto;padding:24px 18px 44px;background:#100c07;
+/* T18 §4:原来是 #100c07 不透明底 —— 第 0 帧就把桌子抹掉了,于是那记漂亮的翻页
+   变成"书浮在虚空里"。改成半透的桌面罩:板/席位厅还在底下透着,书是摊在**桌上**的。 */
+.ledger-page{position:fixed;inset:0;z-index:65;overflow:auto;padding:24px 18px 44px;
+ background:radial-gradient(ellipse 84% 70% at 50% 30%,rgba(16,12,7,.78),rgba(9,7,4,.93));
  display:flex;justify-content:center;align-items:flex-start}
 .lg-sheet{position:relative;width:min(920px,100%);border-radius:3px;padding:24px 30px 20px;color:var(--seat-ink);
  border:1px solid #9a7f4e;box-shadow:0 26px 60px rgba(0,0,0,.72);
@@ -671,7 +686,9 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .track-note{margin:22px 0 0;font-family:var(--type);font-size:12px;color:#8b8069}
 
 /* —— §8 结局信 —— */
-.ending-letter{position:fixed;inset:0;z-index:66;overflow:auto;padding:26px 18px 48px;background:#0d0a07;
+/* T18 §4:同账页 —— 半透桌面罩,席位厅在底下透着(结局信是摆上桌的,不是空降的) */
+.ending-letter{position:fixed;inset:0;z-index:66;overflow:auto;padding:26px 18px 48px;
+ background:radial-gradient(ellipse 84% 72% at 50% 26%,rgba(13,10,7,.8),rgba(8,6,4,.94));
  display:flex;justify-content:center;align-items:flex-start}
 .el-sheet{position:relative;width:min(720px,100%);padding:36px 42px 28px;border-radius:2px;color:#2b2015;
  border:1px solid #9a865d;background:linear-gradient(172deg,#f0e4c3,#ddcaa1 66%,#cfba8d);
@@ -700,6 +717,8 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .el-close{min-height:48px;padding:0 28px}
 
 /* —— §9 动效 keyframes(每条与 src/ui/fx.js 的 FX_MS 一一对应) —— */
+/* 错拍等待位:轮到它之前,这个数字还没被写上去(不是先显示再擦一遍) */
+.fx-chalk-wait{clip-path:inset(0 100% 0 0);opacity:.15}
 .fx-chalk{animation:fxChalk .56s cubic-bezier(.3,.7,.4,1) both}
 @keyframes fxChalk{
  0%{clip-path:inset(0 100% 0 0);opacity:.15;transform:rotate(-1.7deg) translateY(2px)}
@@ -777,7 +796,7 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .fx-leaves-end .fx-leaf{opacity:.42;transform:translate(10px,58px) rotate(22deg)}
 
 @keyframes slipFade{from{opacity:0}to{opacity:1}}
-@keyframes slipIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+/* slipIn(居中模态 translateY(22px) scale(.98))已退役 —— 见 §12 的 slipLay */
 @keyframes remarkIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* toastIn:与 remarkIn 同一条曲线,但终态保住 .mkt-toast 的水平居中 */
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
@@ -873,4 +892,251 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
  /* 交互 transition / hover 位移 */
  .track-card,.track-card:hover{transition:none!important;transform:none!important}
  .mkt-bet:active,.seat-enter:active,.fate-bet:active{transform:none!important}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   §12 过渡材质(T18)—— 屏与屏之间的那一刀
+   规矩:动的只有 transform / opacity / clip-path / stroke-dashoffset,
+   一条会触发布局的属性都不进关键帧。时长与 render.js 的 TR_MS 一一对应
+   (test/motion.test.mjs 逐条比对)。§12 每一条 keyframes 在 §13 里都被关掉。
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* —— 离场的那一屏:提成 fixed 的"鬼影",脱离文档流,压在新屏之上演退场 —— */
+.sec-out{position:fixed!important;left:0;top:0;right:0;bottom:0;height:auto!important;
+ z-index:40;pointer-events:none;overflow:hidden;will-change:opacity,transform}
+
+/* paper:旧的那张被从桌面上揭走,新的那张已经在底下摊平。
+   两条曲线故意交叠 —— 进场 opacity 在 ~80ms 就满,鬼影这时还有 .85,全程无黑帧。 */
+.sec-out-paper{animation:secOutPaper .17s cubic-bezier(.4,0,.85,.6) both}
+@keyframes secOutPaper{
+ 0%{opacity:1;transform:none}
+ 40%{opacity:.9;transform:translateY(-5px) scale(.993)}
+ 100%{opacity:0;transform:translateY(-15px) scale(.981)}}
+.sec-in-paper{animation:secInPaper .3s cubic-bezier(.2,.7,.3,1) both}
+@keyframes secInPaper{
+ 0%{opacity:0;transform:translateY(12px) rotate(.32deg)}
+ 60%{opacity:1}
+ 100%{opacity:1;transform:none}}
+
+/* gate:过片。交接必须整个发生在闸门黑**底下** —— 第一版闸门只黑到 69ms,而旧屏
+   的鬼影活到 150ms、光圈才开了两成,于是黑完之后旧的盘口板又露了一下脸,读起来
+   像卡帧。现在:旧屏 80ms 内死透(100ms 收),闸门黑压住 20–90ms,光圈从 80ms 起
+   在还没散尽的闸门黑底下张开 —— 黑场 → 一汪越开越大的光 → 整幕。这才是过片。 */
+.sec-out-gate{animation:secOutGate .08s cubic-bezier(.5,0,.9,.5) both}
+@keyframes secOutGate{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.008)}}
+.sec-in-gate{animation:secInGate .34s .08s cubic-bezier(.25,.7,.35,1) both}
+@keyframes secInGate{0%{opacity:.25}26%{opacity:.45}100%{opacity:1}}
+/* 光圈:新帧从"被点的那个东西"所在的位置张开(共享元素的最便宜版本) */
+.sec-in-iris{animation:secInIris .34s .08s cubic-bezier(.4,.35,.35,1) both}
+@keyframes secInIris{
+ 0%{opacity:.3;clip-path:circle(3% at var(--tr-ox,50%) var(--tr-oy,50%))}
+ 24%{opacity:.62}
+ 100%{opacity:1;clip-path:circle(150% at var(--tr-ox,50%) var(--tr-oy,50%))}}
+
+/* burn:灼烧显影。
+   三层同心的 clip-path 椭圆(比例照抄 .fx-burn 的 `ellipse 120% 105% at 50% 46%`,
+   火口就是这张暗角本身的形状),从外到内、从下到上依次是:
+     u 焦边(136%→0)   最外,炭黑
+     i 火口(132%→0)   中间,橙红 —— 只有 u 与 i 之间那一圈露得出来
+     鬼影(128%→0)     最上,还没烧到的那部分画面
+   于是可见结构 = 洞 | 炭 | 火 | 纸,和纸真正烧穿时的层序一致。用"三个环各自收缩"
+   而不是"画一圈渐变",是因为渐变的半径追不上 clip 的半径 —— 追不上就会露馅成"擦除"。
+   两个环都用 --noise-fine 当蒙版(mask-size 拉到 340px,噪点被撑成块状),
+   所以火口的边是毛的:圆规画出来的那一圈会立刻读成转场特效,不是烧穿。
+   动的只有 clip-path 与 opacity,一条触发布局的属性都没有。 */
+.sec-out-burn{animation:secOutBurn .52s cubic-bezier(.32,.28,.5,1) both}
+@keyframes secOutBurn{
+ 0%{clip-path:ellipse(80% 72% at 50% 46%)}
+ 100%{clip-path:ellipse(0% 0% at 50% 46%)}}
+/* 新帧在火口背后显影 —— 从 .34 起而不是 0:烧穿露出来的第一眼就该有画面,
+   不然那个洞里是黑的,又变回"闪黑"了,只是形状好看一点。 */
+.sec-in-burn{animation:secInBurn .56s cubic-bezier(.3,.7,.35,1) both}
+@keyframes secInBurn{0%{opacity:.34}40%{opacity:.66}100%{opacity:1}}
+
+/* —— 过渡覆盖层 —— */
+.trx{position:fixed;left:0;top:0;right:0;bottom:0;z-index:46;pointer-events:none}
+
+/* 闸门:2–3 帧真黑(24–70ms)+ 一道划痕 + 一帧亮度顶。把原本"事故性"的 30ms 闪黑
+   改写成这个游戏自己的标点。i = 划痕,b = 过片时的亮度顶。 */
+.tr-gate{background:#000;animation:trGate .32s steps(1,end) both}
+@keyframes trGate{
+ 0%{opacity:0}6%{opacity:1}28%{opacity:1}      /* 20–90ms:三帧真黑 */
+ 34%{opacity:.78}44%{opacity:.84}              /* 一记颤片 */
+ 62%{opacity:.34}82%{opacity:.1}100%{opacity:0}}
+/* 幕→幕:片门第 0 帧就合上(换面在黑底下发生),其余节拍与上面一致 */
+.tr-gate.hot{animation:trGateHot .32s steps(1,end) both}
+@keyframes trGateHot{
+ 0%{opacity:1}28%{opacity:1}
+ 34%{opacity:.78}44%{opacity:.84}
+ 62%{opacity:.34}82%{opacity:.1}100%{opacity:0}}
+.tr-gate i{position:absolute;top:0;bottom:0;left:38%;width:2px;background:rgba(240,230,208,.5);
+ opacity:0;animation:trGateScr .32s steps(1,end) both}
+@keyframes trGateScr{0%,32%{opacity:0;left:38%}33%,39%{opacity:1;left:63%}40%,100%{opacity:0}}
+.tr-gate b{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(255,244,214,.5);
+ opacity:0;animation:trGateFlash .32s steps(1,end) both}
+@keyframes trGateFlash{0%,31%{opacity:0}32%,35%{opacity:.4}36%,100%{opacity:0}}
+
+/* 灼烧的三个环。z-index 39:压在段落之上、鬼影(40)之下 —— 正因为在鬼影底下,
+   露出来的才只有鬼影没盖住的那一圈,火口边缘与画面边缘天然严丝合缝,不用对齐。
+   三个环各自的半径按比例收缩,所以火线是**随洞口一起变细**的,和纸真的烧穿一样。
+   b 焰光(134%) → u 焦边(131%) → i 火线(129.4%) → 鬼影(128%)
+   相邻两层的比差只有 1–2%,换算到屏上是 8–17px 的一条边:够细,才像火线,
+   不像一道橙色描边。u/i 用 --noise-fine 当蒙版(mask-size 220px,噪点被撑成块状),
+   火口的边因此是毛的 —— 圆规画出来的那一圈一眼就是转场特效,不是烧穿。 */
+.tr-burn{z-index:39}
+.tr-burn b,.tr-burn u,.tr-burn i{position:absolute;left:0;top:0;right:0;bottom:0;display:block}
+.tr-burn u,.tr-burn i{-webkit-mask-image:var(--noise-fine);mask-image:var(--noise-fine);
+ -webkit-mask-size:420px;mask-size:420px}
+.tr-burn b{background:rgba(226,124,44,.3);animation:trBurnGlow .52s cubic-bezier(.32,.28,.5,1) both}
+.tr-burn u{background:#1b0e06;animation:trBurnChar .52s cubic-bezier(.32,.28,.5,1) both}
+.tr-burn i{background:#f0912c;animation:trBurnEmber .52s cubic-bezier(.32,.28,.5,1) both}
+.tr-burn.night b,.tr-burn.night u,.tr-burn.night i{animation-duration:.46s}
+@keyframes trBurnGlow{
+ 0%{opacity:0;clip-path:ellipse(87% 78.3% at 50% 46%)}
+ 12%{opacity:1}
+ 100%{opacity:1;clip-path:ellipse(0% 0% at 50% 46%)}}
+@keyframes trBurnChar{
+ 0%{opacity:0;clip-path:ellipse(85% 76.5% at 50% 46%)}
+ 12%{opacity:1}
+ 100%{opacity:1;clip-path:ellipse(0% 0% at 50% 46%)}}
+@keyframes trBurnEmber{
+ 0%{opacity:0;clip-path:ellipse(82.5% 74.2% at 50% 46%)}
+ 12%{opacity:1}
+ 88%{opacity:1}
+ 100%{opacity:.7;clip-path:ellipse(0% 0% at 50% 46%)}}
+
+/* 夜界底片 + 日期字卡:烧完之后压一拍黑,把这一夜的号码写上去再化开。
+   全游戏最大的结构断点,值这 1.4 秒 —— 别的缝一律不许用它。 */
+.tr-plate{z-index:48;display:grid;place-items:center;background:#0b0806;
+ animation:trPlateIn .26s ease both}
+.tr-plate.out{animation:trPlateOut .36s ease both}
+@keyframes trPlateIn{from{opacity:0}to{opacity:1}}
+@keyframes trPlateOut{from{opacity:1}to{opacity:0}}
+.tr-card{display:flex;flex-direction:column;align-items:center;gap:9px;padding:0 26px;text-align:center;
+ animation:trCardIn .5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes trCardIn{
+ 0%{opacity:0;transform:translateY(9px)}
+ 100%{opacity:1;transform:none}}
+.tr-card-no{font-family:var(--stencil);font-size:11.5px;letter-spacing:.42em;color:var(--amber)}
+.tr-card-rule{width:210px;height:1px;transform-origin:center;background:linear-gradient(90deg,transparent,rgba(202,166,74,.85),transparent);
+ animation:trCardRule .46s .16s cubic-bezier(.3,.7,.35,1) both}
+@keyframes trCardRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tr-card-t{font-family:var(--disp);font-weight:700;font-size:27px;line-height:1.2;color:#f2e6c8;max-width:20ch}
+.tr-card-y{font-family:var(--type);font-size:12.5px;letter-spacing:.16em;color:#9a8a68}
+
+/* —— 固定层的退场:全站每一个可见节点都有一条自己的出场路 —— */
+/* 账页 / 结局信:进场是 fx-page 的 −34° 翻正,出场就得是它反着荡回去再抬走。
+   底片也从"不透明黑板"改成半透的桌面罩 —— 书是**摊在桌上**的,不是浮在虚空里。 */
+.lg-out,.el-out{animation:trScrimOut .4s ease both}
+.lg-out .lg-sheet,.el-out .el-sheet{animation:fxPageOut .4s cubic-bezier(.4,.1,.7,1) both;
+ transform-origin:left center}
+@keyframes trScrimOut{from{opacity:1}to{opacity:0}}
+@keyframes fxPageOut{
+ 0%{opacity:1;transform:perspective(1300px) rotateY(0) translateX(0)}
+ 100%{opacity:0;transform:perspective(1300px) rotateY(-30deg) translateX(-16px)}}
+.ledger-page,.ending-letter{animation:trScrimIn .22s ease both}
+@keyframes trScrimIn{from{opacity:0}to{opacity:1}}
+
+/* 落注单:不再是"居中模态从下面浮上来",而是一张从被点那张牌上撕下来、
+   摆到桌面中间的纸。牌本身留在底下看得见(所以罩子只压到 .58)。 */
+.mkt-slip{animation:slipLay .34s cubic-bezier(.2,.72,.28,1) both;transform-origin:50% 50%}
+@keyframes slipLay{
+ 0%{opacity:0;transform:translate(var(--slip-dx,0),var(--slip-dy,22px)) scale(var(--slip-k,.72)) rotate(-3.4deg)}
+ 34%{opacity:1}
+ 78%{transform:translate(0,0) scale(1) rotate(.5deg)}
+ 100%{opacity:1;transform:none}}
+.slip-out{animation:trScrimOut .24s ease both}
+.slip-out .mkt-slip{animation:slipLift .24s cubic-bezier(.5,0,.8,.6) both}
+@keyframes slipLift{
+ 0%{opacity:1;transform:none}
+ 100%{opacity:0;transform:translate(var(--slip-dx,0),var(--slip-dy,16px)) scale(var(--slip-k,.86)) rotate(-2deg)}}
+/* 正在下注的那张牌:底下亮一道铜边,把浮层和它的来处系在一起 */
+.mkt-card.picking{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(194,146,47,.3),0 10px 24px rgba(0,0,0,.5)}
+
+/* 封盘章:化进锣声的衰减尾里(锣是 2.2s,原来这枚章 1050ms 就被删掉了)。 */
+.gong-out{animation:gongOut .48s cubic-bezier(.3,.4,.6,1) both}
+@keyframes gongOut{
+ 0%{opacity:1}
+ 100%{opacity:0}}
+.gong-out .mkt-gong-seal{animation:gongSealOut .48s cubic-bezier(.3,.4,.6,1) both}
+@keyframes gongSealOut{
+ 0%{opacity:1;transform:rotate(-8deg) scale(1)}
+ 100%{opacity:0;transform:rotate(-8deg) scale(1.14)}}
+
+/* 提示条 / 家人评语:进来有 24–300ms,出去也得有 */
+.toast-out{animation:toastOut .24s ease both}
+@keyframes toastOut{from{opacity:1;transform:translateX(-50%)}to{opacity:0;transform:translate(-50%,10px)}}
+.remark-out{animation:remarkOut .3s cubic-bezier(.4,0,.8,.6) both}
+@keyframes remarkOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(11px) scale(.985)}}
+
+/* fadeOutAndRemove 不带 cls 时的默认退场 */
+.fx-out{animation:trFadeOut .26s ease both}
+@keyframes trFadeOut{from{opacity:1}to{opacity:0}}
+
+/* 卷宗弹层(自由板 图钉→卷宗)出场 */
+.dz-out{animation:trScrimOut .22s ease both}
+
+/* 选轨:声音说"盖章了",画面就得真盖一下(audit #3) */
+.track-card.stamped{animation:trackPress .19s cubic-bezier(.5,0,.6,1) both}
+@keyframes trackPress{0%{transform:none}42%{transform:scale(.972)}100%{transform:scale(.986)}}
+.track-card.stamped::after{content:"";position:absolute;left:50%;top:50%;width:132px;height:132px;
+ margin:-66px 0 0 -66px;pointer-events:none;border-radius:5px;
+ border:6px solid var(--blood);opacity:0;
+ -webkit-mask-image:var(--noise-seal);mask-image:var(--noise-seal);
+ animation:trackStamp .19s cubic-bezier(.5,0,.6,1) both}
+@keyframes trackStamp{
+ 0%{opacity:0;transform:rotate(-19deg) scale(2.6)}
+ 62%{opacity:.9;transform:rotate(-9deg) scale(.94)}
+ 100%{opacity:.85;transform:rotate(-9deg) scale(1)}}
+.track-card{position:relative;overflow:hidden}
+
+/* 红线:signature object 不该 innerHTML 一下就到位。按自己的路径抽出来 / 收回去。 */
+svg.strings path{stroke-dasharray:var(--yl,0);stroke-dashoffset:0}
+svg.strings.drawing path{animation:yarnDraw .46s cubic-bezier(.3,.7,.35,1) both;
+ animation-delay:var(--yd,0s)}
+svg.strings.pulling path{animation:yarnPull .22s cubic-bezier(.5,0,.8,.5) both}
+@keyframes yarnDraw{from{stroke-dashoffset:var(--yl,0)}to{stroke-dashoffset:0}}
+@keyframes yarnPull{from{stroke-dashoffset:0}to{stroke-dashoffset:var(--yl,0)}}
+
+/* —— #28 按下/悬停/按灭不再是一帧到位 —— */
+.thb,.sgb,.vbtn,.evchip,.mkt-bet,.fate-bet,.seat-enter,.sc-back,.sc-nav button,
+.lg-x,.el-close,.slip-ok,.slip-cancel,.slip-opt,.slip-tier,.cb-back,.mapbtn,.mutebtn,
+.lang button,.t-start,.t-free,.t-resume,.mkt-remark-x,.slip-x,.cf-go,.dz-go
+ {transition:opacity .2s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
+/* 敲锣封盘:十枚按钮一起按灭,原来是同一帧 snap 到 .4 —— 现在是被熄下去的 */
+#board.sealed .mkt-bet,#board.sealed .fate-bet,#board.sealed .evchip,#board.sealed .vbtn,
+#board.sealed .cb-back,#board.sealed .thb,#board.sealed .mutebtn,#board.sealed .lang button
+ {opacity:.4;pointer-events:none;transition:opacity .34s cubic-bezier(.4,0,.7,.6)}
+
+/* ═══ §13 §12 的 reduced-motion 兜底:一帧不播,内容立刻到位,且不留黑场 ═══ */
+@media (prefers-reduced-motion: reduce){
+ /* 段落进出场:showSection 在 reduced 下根本不会加这些类,这里是第二道保险 */
+ .sec-out,.sec-out-paper,.sec-out-gate,.sec-out-burn{animation:none!important;display:none!important}
+ .sec-in-paper,.sec-in-gate,.sec-in-iris,.sec-in-burn{animation:none!important;
+  opacity:1!important;transform:none!important;clip-path:none!important}
+ /* 过渡覆盖层:reduced 下不该有黑闸门/火口/底片挡在内容前面 */
+ .trx,.tr-gate,.tr-gate i,.tr-gate b,.tr-burn,.tr-burn i,.tr-burn u,.tr-burn b,.tr-plate,.tr-plate.out,
+ .tr-card,.tr-card-rule{animation:none!important;display:none!important}
+ /* 固定层的进出场 */
+ .ledger-page,.ending-letter,.lg-out,.el-out,.slip-out,.gong-out,.toast-out,.remark-out,.dz-out,.fx-out
+  {animation:none!important;opacity:1!important}
+ .lg-out .lg-sheet,.el-out .el-sheet,.slip-out .mkt-slip,.gong-out .mkt-gong-seal
+  {animation:none!important;opacity:1!important;transform:none!important}
+ .mkt-slip{animation:none!important;opacity:1!important;transform:none!important}
+ /* 红线:直接画到位,不抽 */
+ svg.strings.drawing path,svg.strings.pulling path{animation:none!important;stroke-dashoffset:0!important}
+ /* 选轨的盖章 */
+ .track-card.stamped,.track-card.stamped::after{animation:none!important;transform:none!important}
+ .track-card.stamped::after{opacity:0!important}
+ /* 粉笔错拍等待位:reduced 下不排队,直接写好 */
+ .fx-chalk-wait{clip-path:none!important;opacity:1!important}
+ /* 按钮 transition */
+ .thb,.sgb,.vbtn,.evchip,.mkt-bet,.fate-bet,.seat-enter,.sc-back,.sc-nav button,
+ .lg-x,.el-close,.slip-ok,.slip-cancel,.slip-opt,.slip-tier,.cb-back,.mapbtn,.mutebtn,
+ .lang button,.t-start,.t-free,.t-resume,.mkt-remark-x,.slip-x,.cf-go,.dz-go,
+ #board.sealed .mkt-bet{transition:none!important}
+}
+@media (max-width:720px){
+ .tr-card-t{font-size:21px}
+ .tr-card-no{letter-spacing:.3em}
 }

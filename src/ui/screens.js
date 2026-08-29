@@ -4,13 +4,16 @@
    函数,所以它们留在这里的最前面:查证一幕(scout)与从幕里退回盘口板。 */
 
 /* 查证一幕:标记已查证(赔率梯度与落注窗口都吃这个计数),进 scout 模式播这一幕。 */
-function examineEvidence(sceneId){
+/* origin:被点的那枚证物 chip(可选)。幕从它所在的位置开光圈 —— 点下去的东西
+   被带过这一刀,而不是被删掉(audit 修复方向 6 的最便宜版本)。 */
+function examineEvidence(sceneId,origin){
   state.cases.examined[sceneId]=1; save();
-  var sc=sceneById(sceneId); startAmbient(sc?sc.season:0); sfx("enter");
+  var sc=sceneById(sceneId); startAmbient(sc?sc.season:0);
+  if(origin) trFrom(origin);
   go({screen:"scene", sceneId:sceneId, sceneMode:"scout"});
 }
 /* scout 幕里那颗"回案子"的按钮:route.caseId 没动过,回去还是同一夜的盘口板。 */
-function backToCaseBoard(){ stopAmbient(); go({screen:"board", sceneId:null, sceneMode:null}); }
+function backToCaseBoard(){ trSound("drawer"); stopAmbient(); go({screen:"board", sceneId:null, sceneMode:null}); }
 
 /* ---------- 标题页 ---------- */
 function renderTitle(r){
@@ -26,9 +29,12 @@ function renderTitle(r){
   +'<button class="t-start">'+nT("入席","Take a seat")+' &#9656;</button>'
   +'<button class="t-free">'+t("freeBrowse")+'</button>'+resume
   +'<div class="lang" style="margin-top:22px"><button data-l="zh"'+(lang==="zh"?' class="active"':'')+'>中</button><button data-l="en"'+(lang==="en"?' class="active"':'')+'>EN</button></div></div>';
- el.querySelector(".t-start").onclick=function(){ enterSeats(); };
- var fb=el.querySelector(".t-free"); if(fb)fb.onclick=function(){ go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
+ /* T18:标题页的三个入口原来全是哑巴(audit #1/#2)。入席 = 划一根火柴;
+    进档案室 / 继续 = 拉开抽屉。声音由过渡层在画面开始那一帧打出去。 */
+ el.querySelector(".t-start").onclick=function(){ trSound("strike"); enterSeats(); };
+ var fb=el.querySelector(".t-free"); if(fb)fb.onclick=function(){ trSound("drawer"); go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
  var rb=el.querySelector(".t-resume"); if(rb)rb.onclick=function(){
+   trSound("drawer");
    if(state.track) go({screen:"hall", caseId:null, sceneId:null, sceneMode:null});
    else { go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); openScene(state.lastBeat); }
  };
@@ -48,8 +54,18 @@ function notice(msg){ nightNotice.push(msg); }
 function flushNotices(host){
  if(!nightNotice.length) return;
  var q=nightNotice.slice(); nightNotice.length=0;
+ /* T18 #4:第一条原来 t≈0 就弹 —— 和整屏的进场、板上六个数字的粉笔擦出叠在同一
+    250ms 里,三件事一件都读不清。让屏先落定、粉笔先写完,提示条最后进来。
+    夜界那一档还要再等日期字卡的底片化开(trContentDelay),否则它会弹在底片背面。
+    reduced-motion 下没有进场动画、也没有粉笔擦出可等 —— 板在渲染那一帧就已经
+    落定,900ms 的等待纯粹是延迟,违反"即时但正确"的硬性红线(review Important 2)。
+    第一条改 d=0 立即弹;后面几条仍按固定小间距(600ms)顺序进,只是不再互相
+    延迟第一条,也不会因为 0ms 同时弹出而叠成读不清的一坨。 */
+ var reduced=trReduced();
+ var d=reduced?0:900+(typeof trContentDelay==="function"?trContentDelay():0);
  q.forEach(function(m,i){
-  noticeTimers.push(setTimeout(function(){ mktToast(host||document.body,m,4600); }, i*3600));
+  var delay=reduced?i*600:d+i*3600;
+  noticeTimers.push(setTimeout(function(){ mktToast(host||document.body,m,4600); }, delay));
  });
 }
 function cancelNotices(){
@@ -87,6 +103,7 @@ function cancelSettle(){
 
 function enterSeats(){
  if(!state.track){ go({screen:"track", caseId:null, sceneId:null, sceneMode:null}); return; }
+ trSound("chair");                       /* 入席位厅 = 拉开椅子 + 一块呢子落桌 */
  go({screen:"hall", caseId:null, sceneId:null, sceneMode:null});
 }
 
@@ -99,7 +116,7 @@ function renderTrack(r){
   var bar=document.createElement("div");
   bar.className="cb";
   bar.innerHTML='<button class="cb-back track-back">&#9664; '+nT("席位厅","The table")+'</button>';
-  bar.querySelector(".track-back").onclick=function(){ go({screen:"hall", caseId:null}); };
+  bar.querySelector(".track-back").onclick=function(){ trSound("chair"); go({screen:"hall", caseId:null}); };
   host.appendChild(bar);
  }
  host.appendChild(trackSelect(function(tr){
@@ -110,6 +127,7 @@ function renderTrack(r){
     ? nT("换到暗盘。陷阱盘开出来了,成败盘折成 ×1.0。","Switched to the insiders' board: the trap markets open, outcome bets fold to ×1.0.")
     : nT("换到明盘。陷阱盘收起来了,成败盘恢复真悬念。","Switched to the open board: the trap markets close, outcome bets are real suspense again."));
   }
+  trSound("chair");
   go({screen:"hall", caseId:null, sceneId:null, sceneMode:null});
  }));
 }
@@ -140,9 +158,9 @@ function hallBar(){
    +(state.track==="veteran"?nT("暗盘","Insiders"):nT("明盘","Open"))
    +(gated?' &#128274;':'')+'</button></div>'
   +toolbar({});
- b.querySelector(".hall-title").onclick=function(){ go({screen:"title", caseId:null, sceneId:null, sceneMode:null}); };
- b.querySelector(".hall-ledger").onclick=function(){ go({screen:"ledger", caseId:null}); };
- b.querySelector(".hall-archive").onclick=function(){ go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
+ b.querySelector(".hall-title").onclick=function(){ trSound("drawer"); go({screen:"title", caseId:null, sceneId:null, sceneMode:null}); };
+ b.querySelector(".hall-ledger").onclick=function(){ trSound("page"); go({screen:"ledger", caseId:null}); };
+ b.querySelector(".hall-archive").onclick=function(){ trSound("drawer"); go({screen:"board", caseId:null, sceneId:null, sceneMode:null}); };
  /* 上锁时按钮**照样可点** —— 真 disabled 的按钮点了没反应,触屏上连 title 提示都看不到,
     玩家只会以为坏了。点一下弹一条说明,比闷着强。 */
  b.querySelector(".hall-track").onclick=function(){
@@ -172,13 +190,15 @@ function renderHall(r){
  flushNotices(host);
 }
 
-/* ---------- 账页(浮在盘口板 / 席位厅之上) ---------- */
-function renderLedgerScreen(r){
- if(r.caseId){ showSection("board"); renderBoard(r); }
- else { showSection("casebook"); renderHall(r); }
+/* ---------- 账页(浮在盘口板 / 席位厅之上) ----------
+   底下那一屏本来就是可见的(账页是浮层,不是换屏),所以 showSection 走"原地重绘"
+   这条路,不再多播一次段落过渡 —— 玩家看到的应该只有那本书翻上来。 */
+function renderLedgerScreen(r,k){
+ if(r.caseId){ showSection("board",k); renderBoard(r); }
+ else { showSection("casebook",k); renderHall(r); }
  var back=r.caseId?"board":"hall";
  document.getElementById("app").appendChild(
-  ledgerPage(clerkSeat(), { onClose:function(){ go({screen:back}); } })
+  ledgerPage(clerkSeat(), { onClose:function(){ trSound("page"); go({screen:back}); } })
  );
 }
 
@@ -284,17 +304,24 @@ function clerkConfirm(title,body,okLab,cancelLab,onOk,onCancel){
   +'<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">'
   +'<button class="vbtn" data-a="ok">'+_mkEsc(okLab)+'</button>'
   +'<button class="vbtn" data-a="no">'+_mkEsc(cancelLab)+'</button></div></div></div>';
- d.onclick=null; d.classList.remove("hidden");
- var fin=function(fn){ d.classList.add("hidden"); d.innerHTML=""; if(typeof fn==="function") fn(); };
+ d.onclick=null; d.classList.remove("hidden"); d.style.removeProperty("--dz-dx");
+ d.style.removeProperty("--dz-dy"); d.style.removeProperty("--dz-k");
+ /* T18:关掉时不再是零帧消失 —— 判决纸淡出 220ms 之后才跑回调 */
+ var fin=function(fn){ closeDossier(function(){ if(typeof fn==="function") fn(); }); };
  d.querySelector('[data-a="ok"]').onclick=function(){ sfx("stamp"); fin(onOk); };
- d.querySelector('[data-a="no"]').onclick=function(){ sfx("tick"); fin(onCancel); };
+ d.querySelector('[data-a="no"]').onclick=function(){ sfx("pluck"); fin(onCancel); };  /* was: tick(880Hz 方波) */
 }
 
 /* ---------- 开盘夜:落注 ---------- */
 /* m 可以是真盘口,也可以是 fateMarket() 包出来的命运签;两者走同一条路。 */
-function openBetSlip(m,odds){
+/* origin:被点的那张盘口卡 / 命运签。落注单从**它**的矩形上撕下来,而不是从
+   屏幕正中央浮上来(audit #9:全建构里最"框架自带"的一段动效)。 */
+function openBetSlip(m,odds,origin){
  var seat=clerkSeat(), pre=seat.wealth;
+ if(origin&&origin.classList) origin.classList.add("picking");
+ var unpick=function(){ if(origin&&origin.classList) origin.classList.remove("picking"); };
  document.body.appendChild(betSlip(m, odds, pre, function(choice,stake){
+  unpick();
   var bet;
   try{ bet=placeBet(seat,"wealth",m,choice,stake,odds); }
   catch(e){
@@ -306,7 +333,7 @@ function openBetSlip(m,odds){
   bet.allin=(stake===pre);
   nightRuntime().bets[m.id]=bet; save();
   render(route);
- }));
+ }, unpick, origin));
 }
 
 /* ---------- 开盘夜:封盘结算 ---------- */
@@ -364,9 +391,13 @@ function closeNight(){
    把翻牌序列拦腰打断、揭晓幕直接跳过。落注键与导航键是同一类风险,不是两件事。 */
 function sealBoardUi(){
  var el=document.getElementById("board"); if(!el) return;
+ /* T18 #28:原来是行内 style 一帧 snap 到 .4 —— 十枚按钮同时"啪"地变淡,是全屏
+    最显眼的一次硬切。改成给 #board 挂 .sealed,由 §12 的 .34s 曲线把它们熄下去;
+    disabled/pointerEvents 仍旧同步设,那是功能,不是外观。 */
+ el.classList.add("sealed");
  el.querySelectorAll(".mkt-bet,.fate-bet,.evchip,.night-close,.night-errand,"
   +".night-back,.night-ledger,.mutebtn,.lang button").forEach(function(b){
-  b.disabled=true; b.style.opacity=".4"; b.style.pointerEvents="none";
+  b.disabled=true; b.style.pointerEvents="none";
  });
 }
 function afterSettle(c){ playReveal((c.revealSeq||[]).slice(), function(){ postNight(c); }); }

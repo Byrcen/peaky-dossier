@@ -134,8 +134,11 @@ function ledgerPage(seatState, opts){
   el.innerHTML = '<div class="lg-sheet">' + head + body + foot + '</div>';
 
   /* review fix:焦点管理走 market-ui.js 的共用助手(它排在本文件前,直接当全局函数用) */
+  /* T18 #12:进场有 680ms 的翻页,出场原来是零帧 removeChild —— 一本书翻得开、
+     合不上,读起来像 bug 不像风格。现在按同一条弧反着荡回去(fxPageOut)。 */
   var teardownFocus = _modalFocus(el, function(){
-    if (el.parentNode) el.parentNode.removeChild(el);
+    if (typeof fadeOutAndRemove === 'function') fadeOutAndRemove(el, 'lg-out', 400);
+    else if (el.parentNode) el.parentNode.removeChild(el);/*motion-ok:预览页无过渡层时的兜底*/
   });
   var x = el.querySelector('.lg-x');
   if (x) x.addEventListener('click', function(){
@@ -143,6 +146,6 @@ function ledgerPage(seatState, opts){
     if (typeof opts.onClose === 'function') opts.onClose();
   });
 
-  fxOnMountSafe(el, function(){ _mkFx(el.querySelector('.lg-sheet'), 'fx-page'); });
+  fxOnMountSafe(el, function(){ _mkSfx('page'); _mkFx(el.querySelector('.lg-sheet'), 'fx-page'); });
   return el;
 }
