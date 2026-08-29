@@ -32,14 +32,18 @@ function renderBoard(r){
  var pl=el.querySelector("#pinlayer");
  BOARD_PINS.forEach(function(p){
   var seenB=""; if(p.kind==="photo"){ var bb=beatsForChar(p.ref); if(bb.length&&bb.every(function(x){return state.visited[x];})) seenB='<span class="seen">✓</span>'; }
-  pl.appendChild(pinEl(p,{badge:seenB,onTap:function(){ if(p.kind==="photo") openCharFile(p.ref); else openDossier(p.ref); }}));
+  /* T18 #24:被点的那枚图钉不再是"被销毁",卷宗从它所在的位置长出来 */
+  pl.appendChild(pinEl(p,{badge:seenB,onTap:function(e){
+   var el=(e&&e.currentTarget)||document.querySelector('.pin[data-pin="'+p.id+'"]');
+   if(p.kind==="photo") openCharFile(p.ref,el); else openDossier(p.ref,el);
+  }}));
  });
  el.querySelector(".arch-back").addEventListener("click",function(){
-  stopAmbient(); lens={order:[],label:""};
+  trSound("drawer"); stopAmbient(); lens={order:[],label:""};
   go({screen: state.track?"hall":"title", caseId:null, sceneId:null, sceneMode:null});
  });
- el.querySelectorAll(".thb").forEach(function(b){b.addEventListener("click",function(){filterThread(b.dataset.th);});});
- el.querySelectorAll(".sgb").forEach(function(b){b.addEventListener("click",function(){filterSeason(parseInt(b.dataset.s,10));});});
+ el.querySelectorAll(".thb").forEach(function(b){b.addEventListener("click",function(){sfx("pluck");filterThread(b.dataset.th);});});
+ el.querySelectorAll(".sgb").forEach(function(b){b.addEventListener("click",function(){sfx("pluck");filterSeason(parseInt(b.dataset.s,10));});});
  wireToolbar(el);
  wireResize();
  /* 存档回放:季筛选优先于暗线筛选(二者互斥,写入时互相清空)。
@@ -107,7 +111,20 @@ function filterSeason(sn){
  if(lp){ var n=beatsForSeason(sn).length; lp.innerHTML="▶ "+t("watchSeries",{s:sn,n:n}); lp.onclick=function(){playLens(beatsForSeason(sn),"S"+sn);}; lp.classList.remove("hidden"); }
 }
 function threadsForScene(id){ var r=[]; THREADS.forEach(function(t){ if(t.beatIds.indexOf(id)>-1) r.push(t.id); }); return r; }
-function openCharFile(cid){
+/* T18:卷宗/人物卡的弹层从被点的那枚图钉长出来 —— 量出钉心与视口中心的差,
+   写进 --dz-dx/dy/k,由 sheetin 用(见 §12 上方 sheetin 的改写)。 */
+function dossierOrigin(el){
+ var d=document.getElementById("dossier");
+ d.style.removeProperty("--dz-dx"); d.style.removeProperty("--dz-dy"); d.style.removeProperty("--dz-k");
+ if(!el||!el.getBoundingClientRect||(typeof trReduced==="function"&&trReduced())) return;
+ try{
+  var r=el.getBoundingClientRect(); if(!r.width) return;
+  d.style.setProperty("--dz-dx", Math.round(r.left+r.width/2-window.innerWidth/2)+"px");
+  d.style.setProperty("--dz-dy", Math.round(r.top+r.height/2-window.innerHeight/2)+"px");
+  d.style.setProperty("--dz-k", "0.72");
+ }catch(e){}
+}
+function openCharFile(cid,origin){
  var c=charById(cid); if(!c)return;
  var beats=beatsForChar(cid);
  var seen=beats.filter(function(b){return state.visited[b];}).length;
@@ -120,12 +137,15 @@ function openCharFile(cid){
   +'<div class="cf-b"><p class="cf-bio">'+L(c,"bio")+'</p>'
   +'<div class="cf-meta"><span>'+t("charScenes",{n:beats.length,seen:seen})+'</span>'+thChips+'</div>'
   +'<button class="cf-go">'+t("followChar",{name:L(c,"name")})+' &#9656;</button></div></div>';
+ dossierOrigin(origin);
  d.classList.remove("hidden");
  d.onclick=function(e){if(e.target===d)closeDossier();};
- d.querySelector(".cf-x").onclick=closeDossier;
- d.querySelector(".cf-go").onclick=function(){ var lb=L(c,"name"); closeDossier(); playLens(beats,lb); };
+ d.querySelector(".cf-x").onclick=function(){ closeDossier(); };
+ /* 卷宗 → 幕:两刀叠着切(audit #24)。现在卷宗自己淡出,幕再从卷宗刚才占的位置开光圈。 */
+ d.querySelector(".cf-go").onclick=function(){ var lb=L(c,"name"), pnl=d.querySelector(".cf");
+  trFrom(pnl); closeDossier(function(){ playLens(beats,lb); }); };
 }
-function openDossier(sceneId){
+function openDossier(sceneId,origin){
  var s=sceneById(sceneId); if(!s)return;
  var cast=(s.cast||[]).map(function(id){var c=charById(id);return '<span class="chip">'+L(c,"name")+'</span>';}).join("");
  var ths=threadsForScene(sceneId).map(function(id){var th=THREADS.filter(function(x){return x.id===id;})[0];
@@ -139,12 +159,28 @@ function openDossier(sceneId){
   +'<p class="dz-tx">'+L(s,"tale")+'</p>'
   +'<div class="dz-meta"><span class="chip" style="background:none;border:none;color:#5a4326">'+t("appears")+':</span>'+cast+ths+'</div>'
   +'<button class="dz-go">'+t("openScene")+' &#9656;</button></div></div>';
+ dossierOrigin(origin);
  d.classList.remove("hidden");
  d.onclick=function(e){if(e.target===d)closeDossier();};
- d.querySelector(".dz-x").onclick=closeDossier;
- d.querySelector(".dz-go").onclick=function(){closeDossier();playLens([sceneId],L(s,"title"));};
+ d.querySelector(".dz-x").onclick=function(){ closeDossier(); };
+ d.querySelector(".dz-go").onclick=function(){ var pnl=d.querySelector(".dz");
+  trFrom(pnl); closeDossier(function(){ playLens([sceneId],L(s,"title")); }); };
 }
-function closeDossier(){document.getElementById("dossier").classList.add("hidden");}
+/* T18 #20/#24:关掉不再是 classList.add("hidden") 一帧到位。判决纸/卷宗淡出 220ms,
+   done 在它真的走完之后才跑 —— "关掉这一层"和"去下一屏"从此是两拍,不是同一帧。
+   #dossier 是 shell 里的常驻容器,只能藏,不能摘;所以这里不走 fadeOutAndRemove。 */
+function closeDossier(done){
+ var d=document.getElementById("dossier");
+ if(!d||d.classList.contains("hidden")){ if(done)done(); return; }
+ var fin=function(){
+  d.classList.remove("dz-out"); d.classList.add("hidden"); d.onclick=null; d.innerHTML="";
+  d.style.removeProperty("--dz-dx"); d.style.removeProperty("--dz-dy"); d.style.removeProperty("--dz-k");
+  if(done)done();
+ };
+ if(typeof trReduced==="function"&&trReduced()){ fin(); return; }
+ d.classList.add("dz-out"); d.style.pointerEvents="none";
+ setTimeout(function(){ d.style.removeProperty("pointer-events"); fin(); },220);
+}
 function renderFamilyNode(node){
  var c=charById(node.c); var nm=c?L(c,"name"):node.c;
  var rel=node.rel?(' <span class="rel">'+(node.rel[lang]||node.rel.zh)+'</span>'):'';
@@ -248,6 +284,14 @@ function renderNightBoard(el,r){
   +'<div style="flex:1;overflow:auto;padding:16px 14px 34px"><div class="mkt-list" id="mktlist"></div></div>';
 
  var list=el.querySelector("#mktlist");
+ /* T18:粉笔差分表按"哪一夜 + 哪条轨"分代。换夜换轨 = 整块板重写(该写);同一夜里
+    关账页、取消落注单、切中英文 = 数字没动(不该重写)。见 market-ui 的 mktOddsEpoch。 */
+ mktOddsEpoch(c.id+"|"+state.track);
+ /* 一张牌一张牌地写下去,不是齐刷刷一次性刷出来(audit #4:板/粉笔/提示条三样
+    挤在 250ms 里,一样都读不清)。已经写过、数字没变的牌 chalkDelay 用不上。
+    trContentDelay():夜界那一档,板子是在日期字卡的底片背面渲染出来的 ——
+    粉笔要等底片化开之后再写,否则整块板的数字全写在玩家看不见的地方。 */
+ var _ci=0, _cd=(typeof trContentDelay==="function"?trContentDelay():0);
  /* 长线仓的中途持仓条(建仓案与平仓案之间的那几夜):横贯整行,不可押,只是提醒
     "你还压着一张签"。整张牌只在建仓/平仓那两夜出。 */
  fateHoldingsFor(c.id).forEach(function(h){ list.appendChild(fateHoldChip(h)); });
@@ -263,23 +307,26 @@ function renderNightBoard(el,r){
    bet: bet, settled: settled,
    windowClosed: wclosed,
    locked: !wclosed && !marketOpen(m, state.cases.examined||{}),
-   onBet: done? null : function(mm){ openBetSlip(mm, odds); }
+   chalkDelay: _cd + 200 + (_ci++)*90,
+   onBet: done? null : function(mm,card){ openBetSlip(mm, odds, card); }
   }));
  });
  slips.forEach(function(th){
   var w=th.stakeWindow||{}, bet=rt.bets[th.id]||null, settled=rt.settled[th.id]||null;
   var mk=fateMarket(th);
   var odds=bet? bet.odds : FATE_ODDS;
-  list.appendChild(fateSlipCard(th, {
+  var fc=fateSlipCard(th, {
    odds: odds, bet: bet, settled: settled,
    open: (w.openCase===c.id) && !bet && !settled && !done,
    closed: (w.openCase!==c.id) && !bet
-  }, function(){ openBetSlip(mk, odds); }));
+  }, function(){ openBetSlip(mk, odds, fc); });
+  list.appendChild(fc);
  });
 
- el.querySelector(".night-back").onclick=function(){ go({screen:"hall", caseId:null, sceneId:null, sceneMode:null}); };
- el.querySelector(".night-ledger").onclick=function(){ go({screen:"ledger"}); };
- el.querySelectorAll(".evchip").forEach(function(b){ b.onclick=function(){ examineEvidence(b.dataset.ev); }; });
+ el.querySelector(".night-back").onclick=function(){ trSound("drawer"); go({screen:"hall", caseId:null, sceneId:null, sceneMode:null}); };
+ el.querySelector(".night-ledger").onclick=function(){ trSound("page"); go({screen:"ledger"}); };
+ /* 证物 chip 是进幕那一刀的"来处":幕从它所在的位置开光圈(audit 修复方向 6) */
+ el.querySelectorAll(".evchip").forEach(function(b){ b.onclick=function(){ examineEvidence(b.dataset.ev, b); }; });
  var er=el.querySelector(".night-errand"); if(er) er.onclick=function(){ runErrand(); };
  var cl=el.querySelector(".night-close"); if(cl&&ready) cl.onclick=function(){ closeNight(); };
  var nx=el.querySelector(".night-next"); if(nx) nx.onclick=function(){ postNight(c); };

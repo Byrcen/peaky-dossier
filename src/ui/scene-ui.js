@@ -6,7 +6,9 @@ function playReveal(seq,done){
   if(!seq||!seq.length){ if(done)done(); return; }
   var id=seq.shift();
   revealQ={remaining:seq, done:done};
-  state.visited[id]=1; var sc=sceneById(id); startAmbient(sc?sc.season:0); sfx("enter"); save();
+  /* T18:sfx 不再在 go() 这一帧打 —— 交给过渡层,让它落在画面真正开始的那一帧
+     (灼烧的第 0 帧 / 闸门压到最深那一帧)。声音的默认值由过渡档次自己决定。 */
+  state.visited[id]=1; var sc=sceneById(id); startAmbient(sc?sc.season:0); save();
   go({screen:"scene", sceneId:id, sceneMode:"reveal"});
 }
 function propSvg(k){
@@ -35,8 +37,8 @@ function seasonLabel(s){var z=["序幕","第一季","第二季","第三季","第
 function openScene(sceneId){
  clearReveal();
  state.lastBeat=sceneId; state.visited[sceneId]=1; save();
- var _sc=sceneById(sceneId); startAmbient(_sc?_sc.season:0); sfx("enter");
- go({screen:"scene", sceneId:sceneId, sceneMode:"browse"});
+ var _sc=sceneById(sceneId); startAmbient(_sc?_sc.season:0);
+ go({screen:"scene", sceneId:sceneId, sceneMode:"browse"});   /* 过片声由过渡层在 gate 帧上打 */
 }
 function renderScene(rt){
  rt=rt||route;
@@ -83,19 +85,24 @@ function renderScene(rt){
   +'<div class="sc-hint">'+t("propHint")+'</div>';
  el.querySelector(".sc-back").onclick=function(){backToBoard();};
  var pv=el.querySelector(".sc-prev2"); if(pv)pv.onclick=function(){stepScene(-1);};
- el.querySelector(".sc-prop").onclick=function(){sfx(pm.kind);stepScene(1);};
+ /* 道具声(物件)先响,34ms 后过渡层补上过片的片门声 —— 一二拍,不是两个叠在一起的哔。
+    trFrom:下一幕的光圈从**刚才点的那件道具**上张开(幕→幕的共享元素)。 */
+ el.querySelector(".sc-prop").onclick=function(ev){sfx(pm.kind);trFrom(ev&&ev.currentTarget);stepScene(1);};
  if(mode!=="browse"){
    var _prop=el.querySelector(".sc-prop"), _lab=_prop?_prop.querySelector(".lab"):null, _back=el.querySelector(".sc-back"), _pv=el.querySelector(".sc-prev2");
    if(_pv) _pv.style.display="none";
    if(mode==="scout"){
      if(_lab)_lab.innerHTML=t("backToCase")+' &#8594;';
-     if(_prop)_prop.onclick=function(){ sfx("tick"); backToCaseBoard(); };
+     if(_prop)_prop.onclick=function(){ backToCaseBoard(); };
      /* 查证模式下这颗按钮回的是盘口板,不是红线板 —— 标签跟着改,别骗人 */
      if(_back){ _back.innerHTML='&#9664; '+t("backToCase"); _back.onclick=function(){ backToCaseBoard(); }; }
    } else if(mode==="reveal"){
      var _more=revealQ.remaining&&revealQ.remaining.length;
      if(_lab)_lab.innerHTML=(_more?t("goOn"):t("fileCase"))+' &#8594;';
-     if(_prop)_prop.onclick=function(){ var rem=revealQ.remaining, dn=revealQ.done; clearReveal(); sfx("tick"); playReveal(rem,dn); };
+     /* 原来这里是 sfx("tick") 紧接着 playReveal 里的 sfx("enter") —— 两声叠在一起,
+        而且都早于画面。现在只留过渡层在过片帧上的那一下。 */
+     if(_prop)_prop.onclick=function(ev){ var rem=revealQ.remaining, dn=revealQ.done; clearReveal();
+       trFrom(ev&&ev.currentTarget); playReveal(rem,dn); };
      if(_back)_back.onclick=function(){ var dn=revealQ.done; clearReveal(); if(dn)dn(); };
    }
  }
@@ -124,4 +131,6 @@ function stepScene(d){
  var o=currentOrder(),i=o.indexOf(route.sceneId),n=i+d;
  if(n<0)return; if(n>=o.length){ backToBoard(); return; } openScene(o[n]);
 }
-function backToBoard(){ stopAmbient(); clearReveal(); lens={order:[],label:""}; go({screen:"board", sceneId:null, sceneMode:null}); }
+/* T18:出幕回板是"把抽屉推回去"。声音挂在函数里而不是某个按钮上 ——
+   .sc-back、翻过最后一幕、道具键回案,三条路都该是同一个动作(audit #25/#6/#7)。 */
+function backToBoard(){ trSound("drawer"); stopAmbient(); clearReveal(); lens={order:[],label:""}; go({screen:"board", sceneId:null, sceneMode:null}); }
