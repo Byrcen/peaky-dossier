@@ -2,6 +2,15 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { JS_ORDER } from './build-manifest.mjs';
 
+/* --require-minify(亦认 CI 环境变量,任意非空值即视为"在 CI 里"):
+   一次真实事故是 esbuild 偶发超时,build.mjs 按设计静默回退裸拼接 —— 产物依旧
+   是合法、能跑的 576KB 单文件,唯一的信号是控制台一行 WARN 和检查数变化,结果
+   在那次发布里被直接放过。这个开关把"回退本身"钉成硬失败:只要走到 catch 分支
+   (esbuild 路径失败),不管产物实际多大,直接 exit 1 打印 fallbackReason。故意不按
+   体积门槛判断 —— 裸拼接产物完全可能小于 480KB(比如某次改动本身就在瘦身),体积
+   合格不代表 minify 没有静默失败,两件事必须分开判断。 */
+const requireMinify = process.argv.includes('--require-minify') || !!process.env.CI;
+
 const shell = readFileSync('src/shell.html','utf8');
 const css = readFileSync('src/styles.css','utf8');
 const jsRaw = JS_ORDER.map(p => `/* == ${p} == */\n` + readFileSync(p,'utf8')).join('\n');
@@ -34,6 +43,10 @@ try {
   minified = false;
   fallbackReason = (err && err.message) ? err.message.split('\n')[0] : String(err);
   cssOut = css; jsOut = jsRaw;
+  if (requireMinify) {
+    console.error(`FAIL: --require-minify set, esbuild minify unavailable, refusing raw-concat fallback (${fallbackReason})`);
+    process.exit(1);
+  }
   console.warn(`WARN: esbuild minify unavailable, falling back to raw concat (${fallbackReason})`);
 }
 

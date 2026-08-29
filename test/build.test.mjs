@@ -69,5 +69,22 @@ if (wasMinified) {
   console.warn(`WARN: 本次跑的是 raw-concat 回退(esbuild 不可用),跳过 480KB 断言,实测 ${kb.toFixed(1)}KB`);
 }
 
+/* --require-minify(终审复审建议追加,见 plan-p1.md「P2 待办追加」):
+   T17 的自动回退是把双刃剑 —— 离线/无 npm 网络时保住"仍能出个能跑的 index.html",
+   但也意味着 esbuild 偶发超时之类的瞬时故障会被静默吞掉,直到有人碰巧盯着检查数
+   变化才发现。本轮真实发生过一次:esbuild 超时 → 裸拼接 576KB 产物悄悄发布。
+   这里直接用真实 flag 再跑一次 build.mjs,断言 stdout 里出现 "-> minified "
+   (注意尾随空格,把它和 "RAW (fallback)" 分支的文案在字符串层面隔开) —— 这样
+   往后不管谁改了这行日志文案,只要断言的检查数一并跟着掉,就不会静默失效。 */
+{
+  const flagProc = spawnSync('node', ['build.mjs', '--require-minify'], { encoding: 'utf8', cwd: new URL('..', import.meta.url) });
+  const flagOut = flagProc.stdout || '';
+  const flagErr = flagProc.stderr || '';
+  if (flagOut.trim()) console.log(flagOut.trim());
+  if (flagErr.trim()) console.error(flagErr.trim());
+  ok(flagProc.status === 0, `build.mjs --require-minify 应以退出码 0 结束(实际 ${flagProc.status})`);
+  ok(flagOut.includes('-> minified '), `build.mjs --require-minify 的 stdout 应包含 "-> minified "(实际:\n${flagOut})`);
+}
+
 console.log(`checks: ${checks}, failures: ${fails}`);
 process.exit(fails ? 1 : 0);
