@@ -378,7 +378,7 @@ function offerRepay(done){
 /* 简易两选一确认框,借 #dossier 弹层与既有判决纸样式(不新增 CSS)。 */
 function clerkConfirm(title,body,okLab,cancelLab,onOk,onCancel){
  var d=document.getElementById("dossier");
- d.innerHTML='<div class="verdict cold"><div class="vpaper">'
+ d.innerHTML='<div class="verdict cold" role="dialog" aria-modal="true" aria-label="'+_mkEsc(title)+'"><div class="vpaper">'
   +'<div class="stamp">'+_mkEsc(title)+'</div>'
   +'<p class="vbecause">'+_mkEsc(body)+'</p>'
   +'<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">'
@@ -386,8 +386,17 @@ function clerkConfirm(title,body,okLab,cancelLab,onOk,onCancel){
   +'<button class="vbtn" data-a="no">'+_mkEsc(cancelLab)+'</button></div></div></div>';
  d.onclick=null; d.classList.remove("hidden"); d.style.removeProperty("--dz-dx");
  d.style.removeProperty("--dz-dy"); d.style.removeProperty("--dz-k");
+ /* T16 a11y:确认框补焦点陷阱(共用 market-ui 的 _modalFocus)+ Esc = 「算了」。
+    #dossier 是常驻容器,摘除仍归 closeDossier 管,这里的 teardown 只收监听、还焦点。
+    closed 挡的是 220ms 淡出期间的第二次 Esc(点击已被 closeDossier 的 pointer-events 挡住)。 */
+ var teardownFocus=_modalFocus(d,null);
+ var closed=false;
  /* T18:关掉时不再是零帧消失 —— 判决纸淡出 220ms 之后才跑回调 */
- var fin=function(fn){ closeDossier(function(){ if(typeof fn==="function") fn(); }); };
+ var fin=function(fn){ if(closed)return; closed=true;
+  document.removeEventListener("keydown",onKey,true); teardownFocus();
+  closeDossier(function(){ if(typeof fn==="function") fn(); }); };
+ var onKey=function(e){ if(e.key==="Escape"){ e.stopPropagation(); sfx("pluck"); fin(onCancel); } };
+ document.addEventListener("keydown",onKey,true);
  d.querySelector('[data-a="ok"]').onclick=function(){ sfx("stamp"); fin(onOk); };
  d.querySelector('[data-a="no"]').onclick=function(){ sfx("pluck"); fin(onCancel); };  /* was: tick(880Hz 方波) */
 }

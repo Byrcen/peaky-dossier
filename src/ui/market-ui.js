@@ -300,11 +300,12 @@ function mktApplySettled(card, m, bet, res){
   return card;
 }
 
-/* ---------- 焦点管理(review fix:betSlip / ledgerPage / endingLetter 三个 aria-modal 遮罩共用) ----------
-   _modalFocus(dlg, onTeardown) → teardown()
+/* ---------- 焦点管理(review fix:betSlip / ledgerPage / endingLetter / clerkConfirm 四个 aria-modal 遮罩共用) ----------
+   _modalFocus(dlg, onTeardown, initialSel) → teardown()
    dlg 是那个挂了 role="dialog" aria-modal="true" 的元素。打开时记住 document.activeElement,
    等 dlg 真正挂进文档(走 fxOnMount,纯构造器返回时它可能还没被调用方 appendChild)后,
-   把焦点送进去(优先 dlg 内第一个可聚焦控件,没有就退回 dlg 本身,补一个 tabindex="-1" 撑住),
+   把焦点送进去(initialSel 命中的控件优先 —— betSlip 用它把初始焦点从 header 里的 ×
+   挪到第一个选项;否则 dlg 内第一个可聚焦控件;都没有就退回 dlg 本身,补一个 tabindex="-1" 撑住),
    并挂一个 Tab 循环陷阱(Tab 到最后一个绕回第一个,Shift+Tab 反向)。
    调用方在自己的每一条关闭路径上(确认/取消/Esc/遮罩点击/×,视各组件实际有哪些)都调同一个
    teardown():它会摘掉 Tab 监听、跑 onTeardown()(通常就是"把 dlg 从 DOM 里摘掉"这段),
@@ -319,14 +320,14 @@ function _modalFocusables(dlg){
     return el.offsetParent !== null || el === document.activeElement;
   });
 }
-function _modalFocus(dlg, onTeardown){
+function _modalFocus(dlg, onTeardown, initialSel){
   var prevFocus = (typeof document !== 'undefined') ? document.activeElement : null;
   var onKeydown = null, done = false;
   if (dlg && !dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
 
   fxOnMountSafe(dlg, function(){
     if (done || !dlg) return;
-    var first = _modalFocusables(dlg)[0];
+    var first = (initialSel && dlg.querySelector(initialSel)) || _modalFocusables(dlg)[0];
     try { (first || dlg).focus(); } catch(e){}
     onKeydown = function(e){
       if (e.key !== 'Tab') return;
@@ -438,7 +439,7 @@ function betSlip(m, odds, seatMoney, onConfirm, onCancel, originEl){
     /* T18 #10:原来是零帧 removeChild。现在整层带着单子飘回牌上去。 */
     if (typeof fadeOutAndRemove === 'function') fadeOutAndRemove(ov, 'slip-out', 240);
     else if (ov.parentNode) ov.parentNode.removeChild(ov);/*motion-ok:预览页无过渡层时的兜底*/
-  });
+  }, '.slip-opt');/* T16 a11y:初始焦点给第一个选项,不给 header 里的 ×(键盘用户进来是为了押,不是为了关) */
   function close(){
     if (closed) return; closed = true;
     document.removeEventListener('keydown', onKey, true);
