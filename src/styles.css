@@ -102,14 +102,48 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .sc-nav{position:absolute;bottom:46px;right:24px;display:flex;gap:8px;z-index:5}
 .sc-nav button,.sc-back{font-family:var(--stencil);font-size:12px;color:#e7c98a;background:rgba(20,16,10,.7);border:1px solid #4a3a28;border-radius:6px;padding:7px 12px;cursor:pointer}
 .sc-back{position:absolute;bottom:46px;left:24px;z-index:5}
-#title{position:relative;height:100vh;overflow:hidden;border:none;border-radius:0;background:var(--soot)}
+/* ═══ 封面「卷宗桌面」(v4 T19) ═══════════════════════════════════════════
+   一张正俯视的办公桌。画在 SVG 里(SVG_COVER),题字与三张纸签在 HTML 层。
+   两层的对位靠三个变量:SVG 以 xMidYMid slice 铺满 #title,coverFit() 把那次
+   slice 的缩放 --ck 与偏移 --cx/--cy 算出来,HTML 层整块套一个
+   translate(cx,cy) scale(ck) —— 于是纸签可以直接写画面坐标(left:960px),
+   像真钉在桌上一样跟着画走,窗口怎么变都不会和木纹脱开。
+   --cuy 是纸签那一层单独的纵向偏移:超宽窗口 slice 会切掉画面上下,切掉的正是
+   纸签那一带,这时整块上移,别的不动。 */
+#title{position:relative;height:100vh;overflow:hidden;border:none;border-radius:0;background:#0c0a08;
+ --ck:1;--cx:0px;--cy:0px;--cuk:1;--cux:0px;--cuy:0px}
 .t-bg{position:absolute;inset:0;z-index:0}
 .t-bg svg{width:100%;height:100%;display:block}
-.t-fg{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse 72% 64% at 50% 46%, rgba(8,5,3,.66) 0%, rgba(8,5,3,.32) 48%, rgba(8,5,3,0) 74%)}
-.t-h{font-family:var(--disp);font-weight:700;font-size:42px;color:#f4ead7;margin:0 0 6px}
-.t-sub{font-family:var(--stencil);font-size:14px;letter-spacing:2px;color:#caa64a;margin-bottom:28px}
-.t-start{font-family:var(--stencil);font-size:16px;color:#1a130c;background:var(--brass);border:none;border-radius:6px;padding:12px 26px;cursor:pointer;letter-spacing:1px}
-.t-resume{display:block;margin-top:14px;font-family:var(--type);font-size:13px;color:#cbb78c;background:none;border:none;cursor:pointer;text-decoration:underline}
+.t-fg,.t-ui{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;pointer-events:none}
+.t-fg{transform:translate(var(--cx),var(--cy)) scale(var(--ck))}
+.t-ui{z-index:3;transform:translate(var(--cux),var(--cuy)) scale(var(--cuk))}
+.t-slot{position:absolute;white-space:nowrap;transform:rotate(var(--rot,0deg))}
+.t-slot.t-c{transform:translateX(-50%) rotate(var(--rot,0deg))}
+.t-ui .t-slot>*{pointer-events:auto}
+/* 题字:不是浮在画上的一块牌子,是墨压进牛皮里的凹字 —— 上缘一线纸光,下缘一道墨沟 */
+.t-plate{text-align:center}
+.t-h{font-family:"Songti SC","STSong","Noto Serif SC",var(--disp);font-weight:900;color:#241a0e;margin:0;
+ line-height:1.14;white-space:nowrap;text-shadow:0 1px 0 rgba(246,232,196,.32),0 -1px 1px rgba(20,10,2,.4)}
+.t-rule{height:2px;background:linear-gradient(90deg,transparent,#8a744e 18%,#8a744e 82%,transparent);opacity:.75}
+.t-sub{font-family:var(--type);color:#7c1f17;margin:0;white-space:nowrap}
+/* 纸签 = 桌上压着的纸条:斜排线纹 + 一层压得住暗桌的落影 */
+.tag{position:relative;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+ border:none;border-radius:0;padding:0 18px;cursor:pointer;
+ background:#dcc794 linear-gradient(180deg,rgba(255,244,214,.35),rgba(120,90,40,.14));
+ box-shadow:0 7px 16px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.5)}
+.tag::before{content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(-34deg,rgba(60,40,14,.07) 0 1px,transparent 1px 4px)}
+.t-start{font-family:"Songti SC","STSong",var(--serif);font-weight:900;color:#241407;
+ border:2.5px solid #8e1f16;outline:2.5px solid #8e1f16;outline-offset:-8px}
+.t-start:hover{background-color:#e9d6a6}
+.t-start .arr{color:#8e1f16;font-style:normal;letter-spacing:0;margin-left:.42em}
+.t-free,.t-resume{font-family:var(--type);color:#3a2c14;background:#c9b283;letter-spacing:2px;text-decoration:none}
+.t-free:hover,.t-resume:hover{background-color:#d9c396}
+#title .lang{display:flex;gap:6px;border:none;border-radius:0;overflow:visible}
+#title .lang button{font-family:var(--type);font-size:12px;padding:4px 10px;background:#1d150c;color:#a3906a;
+ border:1px solid #4a3a28;box-shadow:0 4px 9px rgba(0,0,0,.55)}
+#title .lang button:hover{color:#dcc794}
+#title .lang button.active{background:#c9b283;color:#241407;font-weight:bold;border-color:#c9b283}
 .sc-prop{position:absolute;z-index:7;width:56px;height:56px;transform:translate(-50%,-50%);cursor:pointer}
 .sc-prop svg{width:56px;height:56px;display:block;position:relative;z-index:2;transition:transform .2s;background:rgba(8,6,4,.5);border-radius:50%;box-shadow:0 0 0 2px rgba(227,187,80,.55),0 2px 7px rgba(0,0,0,.6)}
 .sc-prop:hover svg{transform:scale(1.18)}
@@ -140,7 +174,6 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @media (prefers-reduced-motion: reduce){.sc-art,#scene.in .sc-art,.sc-cap,#scene.in .sc-cap{transition:none!important;transform:none!important;opacity:1!important}.sc-prop .halo{animation:none!important;opacity:.5!important}}
 /* === 案头条 / 判决纸(开盘夜与还债确认框共用) === */
 .cb-back{font-family:var(--stencil);font-size:12px;color:#cdbfa3;background:#241b12;border:1px solid #4a3a28;border-radius:6px;padding:5px 10px;cursor:pointer}
-.t-free{display:block;margin-top:14px;font-family:var(--stencil);font-size:13px;color:#cbb78c;background:#241b12;border:1px solid #4a3a28;border-radius:6px;padding:8px 18px;cursor:pointer}
 .casehead{padding:10px 14px;background:#17120d}
 .case-title{font-family:var(--stencil);letter-spacing:.04em;color:var(--amber);font-size:16px}
 .case-brief{color:#d9c8a4;font-size:13px;max-width:680px;margin:4px 0 8px;line-height:1.5}
@@ -240,15 +273,36 @@ svg.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
  95.2%,97%{opacity:0;left:var(--scr-x3,45%)}97.6%,99%{opacity:1;left:var(--scr-x3,45%)}100%{opacity:0}}
 .fx-burn{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse 120% 105% at 50% 46%,transparent 62%,rgba(122,42,10,.14) 88%,rgba(150,60,14,.2) 100%)}
 @media (prefers-reduced-motion: reduce){#scene.in .sc-art{animation:none}.fx-scratch{animation:none;opacity:0}}
-/* 封面:纸质标题卡+肖像条 */
-.t-plate{background:linear-gradient(170deg,rgba(236,224,192,.95),rgba(214,196,152,.95));border:1px solid #9a865d;padding:22px 34px 18px;margin-bottom:24px;
- box-shadow:0 16px 38px rgba(0,0,0,.55);position:relative;clip-path:polygon(0 3px,4% 0,96% 1px,100% 5px,100% 96%,97% 100%,3% 99%,0 95%)}
-.t-plate .t-h{color:#2b2015;margin-top:6px}
-.t-plate .t-sub{color:#7c5a2c;margin-bottom:2px}
-.t-strip{display:flex;justify-content:center;gap:10px;margin:-40px 0 8px}
-.t-ph{width:52px;background:var(--paper);padding:3px 3px 8px;border:1px solid #b6a47a;box-shadow:0 4px 9px rgba(0,0,0,.5);display:block}
-.t-ph svg{display:block;width:100%;height:auto}
-@media (max-width:640px){.t-plate{padding:16px 20px 12px}.t-strip{margin-top:-30px}.t-ph{width:40px}}
+/* —— 封面的动:两种,一次性的「落桌」与常驻的「屋里还有人」 ——
+   落桌只在到达标题屏时播一次(#title.t-settle 由 renderTitle 挂;切中英是原地
+   重绘,不重播 —— 桌子不该因为换个语言再摔一次)。顺序写在 JS 里(--cd):
+   桌面亮起 → 台灯 → 散件 → 案卷夹落地 → 四张照片一张一张钉上去 → 红线拉起来 →
+   火漆封压住线尾 → 题字与纸签落到桌上。全程只有 transform / opacity。
+   常驻的四样:灯池呼吸、烟头明灭、烟带上飘、灯池里的浮尘。它们不等入场,
+   一进来就在动 —— 这张桌子不是一张图,是刚刚有人离席。 */
+@keyframes cvSettle{0%{opacity:0;transform:translateY(var(--cdy,-16px)) scale(1.014)}
+ 62%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes cvFade{0%{opacity:0}100%{opacity:1}}
+@keyframes cvDrop{0%{opacity:0;transform:translateY(-10px) scale(1.022)}
+ 64%{opacity:1}100%{opacity:1;transform:none}}
+.cv-s{transform-box:fill-box;transform-origin:50% 50%}
+#title.t-settle .cv-s{animation:cvSettle .46s var(--cd,0s) cubic-bezier(.22,.78,.32,1) both}
+#title.t-settle .cv-f{animation:cvFade .5s var(--cd,0s) ease both}
+#title.t-settle .t-slot>*{animation:cvDrop .42s var(--cd,0s) cubic-bezier(.2,.74,.3,1) both}
+/* 台灯:6.4s 一次的极缓呼吸。快一点就成了闪烁的坏灯泡,那是另一个故事。 */
+@keyframes cvLamp{0%,100%{opacity:1}50%{opacity:.9}}
+.cv-lamp{animation:cvLamp 6.4s ease-in-out infinite}
+@keyframes cvEmber{0%,100%{opacity:.82;transform:scale(1)}44%{opacity:1;transform:scale(1.2)}}
+.cv-ember{transform-box:fill-box;transform-origin:50% 50%;animation:cvEmber 2.4s ease-in-out infinite}
+/* 烟:整幅唯一的 filter 就挂在它身上,所以它只许动 transform 与 opacity */
+@keyframes cvSmoke{0%{opacity:0;transform:translateY(16px) skewX(0deg) scale(.94)}
+ 20%{opacity:.9}64%{transform:translateY(-24px) skewX(3.5deg) scale(1.04)}
+ 100%{opacity:0;transform:translateY(-62px) skewX(-2.5deg) scale(1.14)}}
+.cv-smoke{transform-box:fill-box;transform-origin:50% 100%;animation:cvSmoke 12s linear infinite}
+/* 浮尘:只在灯池那一带看得见,各自错开 —— 一起浮就成了下雪 */
+@keyframes cvDust{0%{opacity:0;transform:translateY(12px)}
+ 26%,68%{opacity:var(--do,.12)}100%{opacity:0;transform:translateY(-36px)}}
+.cv-dust{animation:cvDust 7.6s var(--cd,0s) linear infinite}
 /* === v4 market UI === (Task 9a:账房席玩法组件层 —— 盘口卡/落注浮层/命运签/结算层/账页/席位厅/双轨屏/结局信)
    本段以下全部为新增,原有规则一律未改。三席皮肤 token 见 §0,reduced-motion 兜底集中在 §11。 */
 
@@ -1130,6 +1184,12 @@ svg.strings.pulling path{animation:yarnPull .22s cubic-bezier(.5,0,.8,.5) both}
  .track-card.stamped::after{opacity:0!important}
  /* 粉笔错拍等待位:reduced 下不排队,直接写好 */
  .fx-chalk-wait{clip-path:none!important;opacity:1!important}
+ /* 封面:落桌不播(renderTitle 连 .t-settle 都不挂,这里是第二道保险),
+    常驻的四样也全停 —— 停下来的那一帧就是构图本身:灯是亮的、烟是竖着的、
+    尘埃停在灯池里、烟头是红的。"即时但正确",不是"什么都没有"。 */
+ #title.t-settle .cv-s,#title.t-settle .cv-f,#title.t-settle .t-slot>*
+  {animation:none!important;opacity:1!important;transform:none!important}
+ .cv-lamp,.cv-ember,.cv-smoke,.cv-dust{animation:none!important}
  /* 按钮 transition */
  .thb,.sgb,.vbtn,.evchip,.mkt-bet,.fate-bet,.seat-enter,.sc-back,.sc-nav button,
  .lg-x,.el-close,.slip-ok,.slip-cancel,.slip-opt,.slip-tier,.cb-back,.mapbtn,.mutebtn,

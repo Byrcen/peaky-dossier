@@ -15,20 +15,100 @@ function examineEvidence(sceneId,origin){
 /* scout 幕里那颗"回案子"的按钮:route.caseId 没动过,回去还是同一夜的盘口板。 */
 function backToCaseBoard(){ trSound("drawer"); stopAmbient(); go({screen:"board", sceneId:null, sceneMode:null}); }
 
-/* ---------- 标题页 ---------- */
-function renderTitle(r){
+/* ---------- 标题页「卷宗桌面」 ----------
+   画在 SVG 里(src/art/tableaus.js · SVG_COVER),字与三个入口在 HTML 层。
+   两层要对得上:SVG 用 xMidYMid slice 铺满这一屏,HTML 层就得知道那次 slice 的
+   缩放与偏移是多少 —— coverFit() 把它算成 #title 上的 --ck/--cx/--cy,
+   于是纸签可以直接写画面坐标(left:960px),像钉在桌上一样跟着画走。
+   纸签是真 <button>:类名/handler/i18n 一个没换,换的只是它长什么样。 */
+var CV_MQ=null,_cvPortrait=false,_cvLang=null,_cvBound=false,_cvSettleT=0;
+function coverPortrait(){
+ if(!CV_MQ && typeof matchMedia==="function") CV_MQ=matchMedia("(max-width:720px)");
+ return !!(CV_MQ&&CV_MQ.matches);
+}
+/* slice 的换算。
+   麻烦在于 slice 默认**居中**裁:窗口比画面宽,上下各切掉一条,而下面那一条正是
+   纸签所在。第一版把纸签整块上移躲开,结果纸签压到夹面上,比被切还难看。
+   现在改成「整张画往上挪」—— 切上面那条:上面是台灯与烟灰缸,少露一点不心疼;
+   照片、题字、纸签的相对关系一格没动,还是同一张构图。挪的量由 viewBox 的
+   y 起点承担(SVG 与 HTML 层因此天然同步),上限两条:
+     · 不能把画的下沿抬进屏幕(会露出底色)
+     · 不能把照片那一排的上沿裁掉(O.top)
+   挪到头还塞不下(2.8:1 那种超宽窗口),最后一步才让纸签那一块自己缩,
+   缩到 0.5k 打住 —— 再小就不是"能按下去的东西"了。 */
+function coverFit(){
+ var el=document.getElementById("title"); if(!el) return;
+ var P=_cvPortrait?CV_LAY.m:CV_LAY.d,O=P.ov,W=el.clientWidth,H=el.clientHeight;
+ if(!W||!H) return;
+ var k=Math.max(W/P.w,H/P.h),y0=(H-P.h*k)/2,
+     sh=Math.min(0,Math.max((H-8)-(y0+(O.uy+O.uh)*k),y0,-(y0+O.top*k))),
+     y=y0+sh,uy=y+O.uy*k,uk=k,avail=H-8-uy;
+ if(avail<O.uh*k){ uk=Math.max(Math.min(k,avail/O.uh),k*0.5); uy=H-8-O.uh*uk; }
+ var sv=el.querySelector(".t-bg svg");
+ if(sv) sv.setAttribute("viewBox","0 "+(-sh/k).toFixed(2)+" "+P.w+" "+P.h);
+ el.style.setProperty("--ck",k);
+ el.style.setProperty("--cx",((W-P.w*k)/2)+"px");
+ el.style.setProperty("--cy",y+"px");
+ el.style.setProperty("--cuk",uk);
+ el.style.setProperty("--cux",(W/2-P.w*uk/2)+"px");
+ el.style.setProperty("--cuy",(uy-O.uy*uk)+"px");
+}
+function coverBind(){
+ if(_cvBound||typeof window==="undefined") return; _cvBound=true;
+ window.addEventListener("resize",coverFit);
+ /* 跨过 720px 那条线是**换构图**(2×2 肖像 + 纵排纸签),不是换 CSS —— 得重画。 */
+ if(CV_MQ&&CV_MQ.addEventListener) CV_MQ.addEventListener("change",function(){
+  if(route&&route.screen==="title") renderTitle(route,1); else coverFit();
+ });
+}
+/* 一张纸签 = 定位槽(位置/歪斜)+ 里头那个真按钮(落桌动画挂在它身上)。
+   两者必须分开:槽上的 rotate 与动画的 transform 写在同一个元素上会互相覆盖。 */
+function cvSlot(pos,center,html){
+ return '<span class="t-slot'+(center?' t-c':'')+'" style="left:'+pos[0]+'px;top:'+pos[1]+'px;--rot:'
+  +(pos[5]==null?0:pos[5])+'deg;--cd:'+(pos[6]||0)+'s">'+html+'</span>';
+}
+function renderTitle(r,quiet){
  var el=document.getElementById("title");
+ _cvPortrait=coverPortrait();
+ var P=_cvPortrait?CV_LAY.m:CV_LAY.d,O=P.ov,en=!nZH();
  /* 三入口:入席(选轨→席位厅) / 警方档案室(自由板,原样保留) / 继续 */
  var canResume=state.track||state.lastBeat;
- var resume=canResume? '<button class="t-resume">'+t("resume")+' &#8250;</button>':'';
- el.innerHTML='<div class="t-bg">'+SVG_COVER()+'</div><div class="t-fg"><div class="t-plate">'
-  +'<div class="t-strip">'+["tommy","polly","alfie","campbell"].map(function(id,i){
-     return '<span class="t-ph" style="transform:rotate('+((i%2?1:-1)*(3+i))+'deg)"><svg viewBox="0 0 86 84">'+portraitSvg(id)+'</svg></span>';
-   }).join("")+'</div>'
-  +'<h1 class="t-h">浴血黑帮 · 卷宗</h1><div class="t-sub">'+t("subtitle")+'</div></div>'
-  +'<button class="t-start">'+nT("入席","Take a seat")+' &#9656;</button>'
-  +'<button class="t-free">'+t("freeBrowse")+'</button>'+resume
-  +'<div class="lang" style="margin-top:22px"><button data-l="zh"'+(lang==="zh"?' class="active"':'')+'>中</button><button data-l="en"'+(lang==="en"?' class="active"':'')+'>EN</button></div></div>';
+ var tagCss=function(a){ return 'min-width:'+a[2]+'px;height:'+a[3]+'px;font-size:'+a[4]+'px'; };
+ /* 居中的字被字距在右侧多顶出一格 —— 负 margin 把那一格收回来,否则整行左偏半格。 */
+ var mr=function(ls){ return ';margin-right:-'+ls+'px'; };
+ /* 英文副题比中文长一倍:字距收掉,竖屏还得再降一号 —— 否则整行顶到夹子的左右边。 */
+ var subLs=en?1:O.sls, subFs=(en&&O.ssEn)?O.ssEn:O.ss;
+ var resume=canResume? cvSlot(O.rs.concat([0.5]),0,
+   '<button class="t-resume tag tag-sm" style="'+tagCss(O.rs)+'">'+t("resume")+' &#8250;</button>'):'';
+ /* 没有存档时只剩一张小纸签 —— 让它自己居中,别在中轴左边孤零零挂着 */
+ var frP=canResume? O.fr : [O.tx,O.fr[1],O.fr[2],O.fr[3],O.fr[4],O.fr[5]];
+ el.innerHTML='<div class="t-bg">'+SVG_COVER(_cvPortrait)+'</div>'
+  +'<div class="t-fg" style="width:'+P.w+'px;height:'+P.h+'px">'
+  +cvSlot([O.tx,O.ty,0,0,0,O.rot,0.28],1,
+     '<div class="t-plate"><h1 class="t-h" style="font-size:'+O.hs+'px;letter-spacing:'+O.hls+'px'+mr(O.hls)+'">浴血黑帮 · 卷宗</h1>'
+     +'<div class="t-rule" style="margin:'+(O.hls)+'px '+O.rw+'px '+(O.hls-2)+'px"></div>'
+     +'<div class="t-sub" style="font-size:'+subFs+'px;letter-spacing:'+subLs+'px'+mr(subLs)+'">'+t("subtitle")+'</div></div>')
+  +'</div>'
+  +'<div class="t-ui" style="width:'+P.w+'px;height:'+P.h+'px">'
+  +cvSlot(O.st.concat([0.42]),1,'<button class="t-start tag tag-lg" style="'+tagCss(O.st)
+     +';letter-spacing:'+(en?3:10)+'px;padding-left:'+(en?18:28)+'px">'+nT("入席","Take a seat")+'<i class="arr">&#9656;</i></button>')
+  +cvSlot(frP.concat([0.5]),!canResume,'<button class="t-free tag tag-sm" style="'+tagCss(O.fr)+'">'+t("freeBrowse")+'</button>')
+  +resume
+  +cvSlot([O.lg[0],O.lg[1],0,0,0,0,0.58],1,'<div class="lang"><button data-l="zh"'+(lang==="zh"?' class="active"':'')
+     +'>中</button><button data-l="en"'+(lang==="en"?' class="active"':'')+'>EN</button></div>')
+  +'</div>';
+ /* 落桌入场只在"到达这一屏"时播。切中英是原地重绘 —— 桌子不该再摔一次。 */
+ var relang=(_cvLang!==null&&_cvLang!==lang); _cvLang=lang;
+ clearTimeout(_cvSettleT); el.classList.remove("t-settle");
+ if(!quiet&&!relang&&!trReduced()){
+  void el.offsetWidth; el.classList.add("t-settle");
+  /* 演完就把类摘掉。不是洁癖 —— 入场用的是 fill:both,元素在自己那份 --cd 延时里
+     停在 opacity:0。只要有一种情况让动画时间轴不往前走(后台标签页被冻住、
+     无头环境不产帧、某些浏览器的节流),那一帧就是**永久**的:封面上会缺照片、
+     缺红线、缺火漆封。摘掉类之后元素回到自己本来的样子,动画跑没跑过都一样。 */
+  _cvSettleT=setTimeout(function(){ el.classList.remove("t-settle"); },1250);
+ }
+ coverBind(); coverFit();
  /* T18:标题页的三个入口原来全是哑巴(audit #1/#2)。入席 = 划一根火柴;
     进档案室 / 继续 = 拉开抽屉。声音由过渡层在画面开始那一帧打出去。 */
  el.querySelector(".t-start").onclick=function(){ trSound("strike"); enterSeats(); };

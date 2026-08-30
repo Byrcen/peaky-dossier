@@ -126,6 +126,51 @@ function runSuite(){
     });
   });
 
+  /* ===== 封面「卷宗桌面」(T19) =====
+     封面和 37 幕吃同一套纪律,所以在同一套体检里过一遍:一个 filter、四张脸来自
+     portraitSvg、两套构图的排布表键名对齐(往一边加了道具却忘了另一边,这里就炸)、
+     coverFit 要读的四个字段都在、SVG 里的印刷文字跟着语言走。 */
+  const COVERS = [['桌面', G.SVG_COVER(), G.CV_LAY.d], ['竖屏', G.SVG_COVER(1), G.CV_LAY.m]];
+  COVERS.forEach(function(pair){
+    const tag = pair[0], s = pair[1], P = pair[2];
+    ok(/^<svg class="bg" viewBox="0 0 \d+ \d+"/.test(s), tag + '封面:输出是一个带 viewBox 的 <svg>');
+    ok(s.indexOf('viewBox="0 0 ' + P.w + ' ' + P.h + '"') === 0 + s.indexOf('viewBox'),
+       tag + '封面:viewBox 与 CV_LAY 对得上(' + P.w + 'x' + P.h + ')');
+    ok(s.indexOf('preserveAspectRatio="xMidYMid slice"') > -1, tag + '封面:slice 铺满(coverFit 的换算按这个来)');
+    ok((s.match(/<filter /g) || []).length === 1, tag + '封面:整幅只许一个 filter(烟)');
+    ok((s.match(/<svg x="-43"/g) || []).length === 4, tag + '封面:四张脸都来自 portraitSvg,不是另画的一套');
+    ['cv-lamp', 'cv-ember', 'cv-smoke', 'cv-dust'].forEach(function(c){
+      ok(s.indexOf('class="' + c + '"') > -1, tag + '封面:常驻动效钩子 .' + c + ' 在(styles.css §封面 挂动画)');
+    });
+    ok((s.match(/class="cv-s"/g) || []).length >= 6, tag + '封面:落桌入场的 .cv-s 至少 6 处(夹子+四张照片+火漆封)');
+    ok(s.indexOf('class="cv-f"') > -1, tag + '封面:淡入层 .cv-f 在');
+    ok(s.indexOf('--cdy:') > -1, tag + '封面:落桌位移 --cdy 随幅面下发');
+    ok(/--do:/.test(s), tag + '封面:浮尘的 --do 在(reduced-motion 停下来时靠它保住亮度)');
+    ['uy', 'uh', 'top', 'tx'].forEach(function(k){
+      ok(typeof P.ov[k] === 'number', tag + '构图:coverFit 要读的 ov.' + k + ' 得是数');
+    });
+    ok(P.ov.top < P.ph[0][1] && P.ov.uy > P.fold[1], tag + '构图:保护上沿在照片之上、纸签块在夹子之下');
+  });
+  /* 两张排布表必须同构 —— 少一个键就是某个道具只在一种屏上有 */
+  const kd = Object.keys(G.CV_LAY.d).sort().join(','), km = Object.keys(G.CV_LAY.m).sort().join(',');
+  ok(kd === km, 'CV_LAY 两套构图的键名一致(缺:' + kd.split(',').filter(function(k){ return km.indexOf(k) < 0; }).join('|') + ')');
+  ok(Object.keys(G.CV_LAY.d.ov).sort().join(',').replace(/,?ssEn/, '') === Object.keys(G.CV_LAY.m.ov).sort().join(',').replace(/,?ssEn/, ''),
+     'CV_LAY.ov 两套一致(ssEn 只竖屏有,允许)');
+  ok(G.CV_CAST.length === 4 && G.CV_CAST.every(function(c){ return G.charById(c[0]); }),
+     'CV_CAST 四个人都在 CHARACTERS 里(封面认得的脸,点进去还是同一个人)');
+  /* SVG 里的印刷文字跟着语言走(HTML 层的纸签由 route.test/i18n 管) */
+  const wasLang = G.lang;
+  G.lang = 'zh'; const zh = G.SVG_COVER();
+  G.lang = 'en'; const en = G.SVG_COVER();
+  G.lang = wasLang;
+  ok(zh.indexOf('赔 率 单') > -1 && zh.indexOf('机 密') > -1, '封面中文:赔率单 / 机密');
+  ok(en.indexOf('ODDS SHEET') > -1 && en.indexOf('CONFIDENTIAL') > -1, '封面英文:ODDS SHEET / CONFIDENTIAL');
+  ok(en.indexOf('机 密') < 0 && en.indexOf('赔 率 单') < 0, '封面英文里没有漏译的中文印刷体');
+  /* 同一种语言两次调用应当逐字相同(木纹/污渍走 idRand 定种子;
+     只有 clipPath 的自增序号会变 —— eShade 的 ecl# 与 portraits.js 的 hcl#) */
+  const norm = function(x){ return x.replace(/ecl\d+/g, 'ecl').replace(/hcl\d+/g, 'hcl'); };
+  ok(norm(G.SVG_COVER()) === norm(zh), '封面是确定性的 —— 同一把种子,每次刷新同一张桌子');
+
   return { checks, fails };
 }
 
