@@ -1,0 +1,22 @@
+# CI:构建 + 全套测试(plan-p1「P2 待办追加」第 1 条)。
+# --require-minify 在 CI 里是硬门:esbuild 拿不到/超时导致静默回退裸拼接时,
+# 这里直接红,而不是靠人眼盯 "RAW (fallback)" 字样(build.mjs 顶部记着那次真实事故)。
+# 仓库对 npm 零依赖(esbuild 走 npx --yes),所以没有 install 步骤,也没有 lockfile 缓存。
+name: CI
+on:
+  push:
+    branches: [main, v4-p1]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build (minify is mandatory in CI)
+        run: node build.mjs --require-minify
+      - name: Test (10 suites)
+        run: node test/all.mjs

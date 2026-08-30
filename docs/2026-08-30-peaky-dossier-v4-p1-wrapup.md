@@ -9,7 +9,7 @@
 - **内容**：全双语——39 条账房批注、9 评语、5 结局信、Polly 谶语；两道用户口吻门通过
 - **美术**：37 幕铜版插画全部重绘（打样三选一→34 份分镜→三包并行→一致性审查→P1 修饰）+ 「卷宗桌面」新封面（v1 美术全部退役）+ 新 og 分享卡
 - **动效（T18）**：28 道切换缝全部材质化——两相路由、灼烧显影（结算→揭晓）、跨夜题卡节拍、胶片过片门、纸页对称、命运签纸条、世界内音效（tick 退役）
-- **工程**：src/ 26 模块 + esbuild 构建（`node build.mjs`，`--require-minify` 响亮失败）；产物单 index.html **469.4KB / 480 预算（余 10.6KB！）**；`node test/all.mjs` = 10 套件 10526 项检查；dev 用 `dev.html` + 静态服务器（launch.json "peaky"）
+- **工程**：src/ 26 模块 + esbuild 构建（`node build.mjs`，`--require-minify` 响亮失败）；产物单 index.html **470.0KB / 480 预算（余 10.0KB！）**；`node test/all.mjs` = 11 套件 10542 项检查；dev 用 `dev.html` + 静态服务器（launch.json "peaky"）；GitHub Actions CI（build --require-minify + 全套测试）
 - **部署**：GitHub Byrcen/peaky-dossier → Vercel 自动发布 peaky-dossier.vercel.app
 
 ## 立即待办（按优先级）
@@ -20,7 +20,13 @@
 
 ## P2 待办（计划文档「P2 待办」节有完整清单）
 
-督察席（约 16 盘口/质询/污点册/腐化经济/归档幕结局）、看牌人席（P3）、串关拖线交互（chain 盘现为三选一文本）、多热点 UI 接线（37 幕 hotspots 数据已就位但 UI 未消费）、`--require-minify` 进 CI、21 配角变体肖像激活、做庄模式（远期）、大电影章节（season:7 接口已留）
+督察席（约 16 盘口/质询/污点册/腐化经济/归档幕结局）、看牌人席（P3）、串关拖线交互（chain 盘现为三选一文本）、多热点 UI 接线（37 幕 hotspots 数据已就位但 UI 未消费）、21 配角变体肖像激活、做庄模式（远期）、大电影章节（season:7 接口已留）
+
+## 2026-08-30 追记（本次 session 收掉的两件）
+
+- **T16 a11y 三处收尾**（plan P2 待办 #3）：betSlip 初始焦点从 × 移到第一个选项（`_modalFocus` 加 `initialSel` 三参）；ledgerPage / endingLetter 补 Esc 关闭（照抄 betSlip 的 capture onKey，含 closed 守卫与监听摘除）；clerkConfirm 补焦点陷阱 + role="dialog"/aria-modal + Esc=「算了」（走 onCancel）。四处均在 dev 与压缩产物两个页面里做过真实 DOM 走查（焦点落位/Tab 绕回/Esc 单次触发/焦点归还）。接线钉进 `test/a11y.test.mjs`（16 项，新套件已注册进 all.mjs）
+- **`--require-minify` 进 CI**（plan「P2 待办追加」#1）：新增 `.github/workflows/ci.yml`——push（main/v4-p1）与 PR 上跑 `node build.mjs --require-minify` + `node test/all.mjs`。「P2 待办追加」#2（CASES[].steps 死数据）此前已在 `1f69af9` 完成
+- 体积代价：+0.6KB（470.0/480），「体积腾挪」在 P2 大件排期前仍是先手项
 
 ## 工作方式备忘（本期验证有效）
 

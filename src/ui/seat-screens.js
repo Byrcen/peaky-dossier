@@ -291,11 +291,18 @@ function endingLetter(letterDef, seatState, computed, onClose){
     if (typeof fadeOutAndRemove === 'function') fadeOutAndRemove(el, 'el-out', 400);
     else if (el.parentNode) el.parentNode.removeChild(el);/*motion-ok:预览页无过渡层时的兜底*/
   });
-  var x = el.querySelector('.el-close');
-  if (x) x.addEventListener('click', function(){
+  /* T16 a11y:Esc 也能合上结局信 —— onKey 写法照抄 betSlip(document capture + stopPropagation) */
+  var closed = false;
+  function close(){
+    if (closed) return; closed = true;
+    document.removeEventListener('keydown', onKey, true);
     teardownFocus();
     if (typeof onClose === 'function') onClose();
-  });
+  }
+  function onKey(e){ if (e.key === 'Escape'){ e.stopPropagation(); close(); } }
+  document.addEventListener('keydown', onKey, true);
+  var x = el.querySelector('.el-close');
+  if (x) x.addEventListener('click', close);
   fxOnMountSafe(el, function(){ _mkSfx('page'); _mkFx(el.querySelector('.el-sheet'), 'fx-page'); });
   return el;
 }
